@@ -337,49 +337,135 @@
   /* PRINT & BOOKLET VIEW */
   #print-view {
     display: none;
-    max-width: 900px;
+    max-width: 860px;
     margin: 0 auto;
     padding: 20px;
     background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .print-toolbar {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     justify-content: space-between;
     align-items: center;
     padding: 14px 16px;
     background: #fdf8f0;
     border: 1.5px solid var(--border);
     border-radius: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
-  .booklet-grid {
+  .mode-switch {
+    display: inline-flex;
+    background: #efe5d6;
+    padding: 4px;
+    border-radius: 999px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .mode-btn.active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .booklet-sheet {
+    background: #fff;
+    margin: 0 auto;
+  }
+  /* 1-Page Compact 8-Panel Grid (2 cols x 4 rows = fits 1 A4 sheet) */
+  .booklet-grid.mode-1page {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 8px;
+    height: 274mm;
+    max-height: 1035px;
   }
-  .booklet-panel {
-    border: 1.5px solid #2c241e;
-    border-radius: 12px;
-    padding: 14px;
+  .booklet-grid.mode-1page .booklet-panel {
+    border: 1.5px dashed #8c7b6b;
+    border-radius: 10px;
+    padding: 8px 12px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
     text-align: center;
-    min-height: 250px;
+    overflow: hidden;
+  }
+  .booklet-grid.mode-1page .booklet-panel svg {
+    width: 118px;
+    height: 84px;
+    flex-shrink: 0;
+  }
+  .booklet-grid.mode-1page .panel-text {
+    font-size: 11.5px;
+    line-height: 1.3;
+    font-weight: 600;
+    margin: 0;
+  }
+  /* 2-Page Large 4-Panel per sheet Grid (2 cols x 2 rows per A4 sheet) */
+  .booklet-grid.mode-2page {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .booklet-grid.mode-2page .booklet-panel {
+    border: 1.5px dashed #8c7b6b;
+    border-radius: 14px;
+    padding: 16px 18px;
+    height: 130mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
     page-break-inside: avoid;
     break-inside: avoid;
   }
-  .booklet-panel svg {
-    width: 140px;
-    height: 120px;
+  .booklet-grid.mode-2page .booklet-panel:nth-child(4) {
+    page-break-after: always;
+    break-after: page;
+  }
+  .booklet-grid.mode-2page .booklet-panel svg {
+    width: 210px;
+    height: 155px;
+  }
+  .booklet-grid.mode-2page .panel-text {
+    font-size: 15px;
+    line-height: 1.4;
+    font-weight: 600;
+    margin: 0;
+  }
+  .panel-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.85);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
   }
   @media print {
     header, main, .modal-backdrop, .print-toolbar { display: none !important; }
-    #print-view { display: block !important; padding: 0; }
-    body { background: #fff; }
+    #print-view { display: block !important; padding: 0; max-width: 100%; }
+    body { background: #fff; margin: 0; }
+    .booklet-grid.mode-1page { height: 275mm; max-height: none; }
   }
 </style>
 </head>
@@ -442,15 +528,21 @@
   <div class="print-toolbar">
     <div>
       <strong>🖨️ Print- & Hæftevisning (A4)</strong><br>
-      <small>Tip på iPad: Tryk på <b>Udskriv nu</b> eller brug Safaris <b>Del (↑) → Udskriv</b>.</small>
+      <small>Vælg hæftestørrelse • Klip langs de stiplede linjer og hæft sammen.</small>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btn-mode-1page" onclick="setPrintMode('1page')">📄 1 A4-ark (Lomme-hæfte)</button>
+      <button class="mode-btn" id="btn-mode-2page" onclick="setPrintMode('2page')">📖 2 A4-ark (Store sider)</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button class="btn btn-primary" onclick="window.print()">🖨️ Udskriv nu</button>
-      <button class="btn" onclick="downloadSingleBook()">💾 Gem hæfte som fil</button>
+      <button class="btn" onclick="downloadSingleBook()">💾 Gem hæfte</button>
       <button class="btn" onclick="closePrintView()">← Tilbage</button>
     </div>
   </div>
-  <div class="booklet-grid" id="booklet-grid"></div>
+  <div class="booklet-sheet">
+    <div class="booklet-grid mode-1page" id="booklet-grid"></div>
+  </div>
 </div>
 
 <script>
@@ -761,19 +853,35 @@ document.addEventListener("keydown", e => {
 });
 
 // Print & Booklet View
+let printMode = "1page";
+
+function setPrintMode(mode) {
+  printMode = mode;
+  document.getElementById("btn-mode-1page").classList.toggle("active", mode === "1page");
+  document.getElementById("btn-mode-2page").classList.toggle("active", mode === "2page");
+  const grid = document.getElementById("booklet-grid");
+  grid.className = "booklet-grid mode-" + mode;
+}
+
 function buildBookletHTML(book) {
-  const cover = `<div class="booklet-panel" style="background:${book.pal.bg}">
-    <small>SNUTTE-BOG #${book.id}</small>
+  const cover = `<div class="booklet-panel" style="background:${book.pal.bg};border-style:solid;border-color:#2c241e">
+    <span class="panel-kicker">SNUTTE-BOG #${book.id} • FORSIDE</span>
     ${getSVG(book.icon, book.pal, 0)}
-    <strong style="font-size:16px">${book.title}</strong>
-    <small>De Store Små Bøger • Lomme-Hæfte</small>
+    <strong class="panel-text" style="font-size:1.05em">${book.title}</strong>
+    <span style="font-size:10px;color:#5c4b3b;font-weight:700">De Store Små Bøger • Lomme-Hæfte</span>
   </div>`;
-  const pages = book.pages.map((txt, i) => `<div class="booklet-panel">
-    <small>Side ${i + 1}</small>
+  const pages = book.pages.map((txt, i) => `<div class="booklet-panel" style="background:#fff">
+    <span class="panel-kicker">Side ${i + 1} af 6</span>
     ${getSVG(book.icon, book.pal, i)}
-    <p style="margin:6px 0 0;font-weight:600;font-size:13px">${txt}</p>
+    <p class="panel-text">${txt}</p>
   </div>`).join("");
-  return cover + pages;
+  const backCover = `<div class="booklet-panel" style="background:${book.pal.bg}">
+    <span class="panel-kicker">BAGSIDE • SLUT</span>
+    <div style="font-size:28px">📚✨</div>
+    <p class="panel-text">Tak fordi du læste med i<br><b>${book.title}</b></p>
+    <span style="font-size:10px;color:#5c4b3b">Klip langs de stiplede linjer og hæft siderne sammen</span>
+  </div>`;
+  return cover + pages + backCover;
 }
 
 function openPrintView() {
@@ -781,7 +889,9 @@ function openPrintView() {
   document.getElementById("reader-modal").classList.remove("open");
   document.getElementById("main-header").style.display = "none";
   document.getElementById("main-view").style.display = "none";
-  document.getElementById("booklet-grid").innerHTML = buildBookletHTML(currentBook);
+  const grid = document.getElementById("booklet-grid");
+  grid.className = "booklet-grid mode-" + printMode;
+  grid.innerHTML = buildBookletHTML(currentBook);
   document.getElementById("print-view").style.display = "block";
   window.scrollTo(0, 0);
 }
@@ -795,7 +905,7 @@ function closePrintView() {
 function downloadSingleBook() {
   if (!currentBook) return;
   const doc = `<!DOCTYPE html><html lang="da"><head><meta charset="UTF-8"><title>${currentBook.title}</title>
-  <style>body{font-family:sans-serif;max-width:800px;margin:20px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.booklet-panel{border:1.5px solid #222;border-radius:10px;padding:12px;text-align:center;page-break-inside:avoid}svg{width:140px;height:110px}</style>
+  <style>@page{size:A4 portrait;margin:10mm}body{font-family:-apple-system,sans-serif;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(4,1fr);gap:8px;height:275mm}.booklet-panel{border:1.5px dashed #8c7b6b;border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center}.panel-kicker{font-size:10px;font-weight:800;background:#fff;padding:2px 8px;border-radius:999px;border:1px solid #ddd}.panel-text{font-size:11.5px;line-height:1.3;font-weight:600;margin:0}svg{width:118px;height:84px}</style>
   </head><body><div class="grid">${buildBookletHTML(currentBook)}</div></body></html>`;
   const blob = new Blob([doc], { type: "text/html" });
   const a = document.createElement("a");
