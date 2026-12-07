@@ -583,7 +583,7 @@
       </div>
       <div class="reader-actions">
         <button class="btn" id="speak-btn" onclick="speakPage()">🔊 Læs højt</button>
-        <button class="btn" onclick="openPrintView()">🖨️ Print</button>
+        <button class="btn" onclick="openPrintView()">📄 Gem PDF</button>
         <button class="btn btn-close" onclick="closeReader()">✕ Luk</button>
       </div>
     </div>
@@ -614,8 +614,7 @@
       <button class="mode-btn" id="btn-mode-2page" onclick="setPrintMode('2page')">📖 Store højtlæsningssider</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Udskriv nu</button>
-      <button class="btn" onclick="downloadSingleBook()">💾 Gem hæfte</button>
+      <button class="btn btn-primary" onclick="saveAsPDF()">📄 Gem hele bogen som PDF</button>
       <button class="btn" onclick="closePrintView()">← Tilbage</button>
     </div>
   </div>
@@ -1132,16 +1131,364 @@ function closePrintView() {
   document.getElementById("main-view").style.display = "";
 }
 
-function downloadSingleBook() {
+function saveAsPDF() {
   if (!currentBook) return;
-  const doc = `<!DOCTYPE html><html lang="da"><head><meta charset="UTF-8"><title>${currentBook.title}</title>
-  <style>@page{size:A4 portrait;margin:10mm}body{font-family:-apple-system,sans-serif;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.booklet-panel{border:1.5px dashed #8c7b6b;border-radius:10px;padding:8px 11px;min-height:50mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;page-break-inside:avoid}.panel-kicker{font-size:9.5px;font-weight:800;background:#fff;padding:2px 8px;border-radius:999px;border:1px solid #ddd}.panel-text{font-size:10.5px;line-height:1.28;font-weight:600;margin:0}svg{width:125px;height:78px}</style>
-  </head><body><div class="grid">${buildBookletHTML(currentBook)}</div></body></html>`;
-  const blob = new Blob([doc], { type: "text/html" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `snuttebog-${currentBook.id}.html`;
-  a.click();
+  const origTitle = document.title;
+  document.title = `Snuttebog-${currentBook.id}-${currentBook.title.replace(/[^a-zA-Z0-9æøåÆØÅ ]/g, '').trim()}`;
+  window.print();
+  setTimeout(() => { document.title = origTitle; }, 1000);
+}
+
+initCats();
+  renderGrid();
+}
+
+function resetFilters() {
+  currentCat = "all";
+  document.getElementById("search-input").value = "";
+  initCats();
+  renderGrid();
+}
+
+function updateCounter() {
+  document.getElementById("read-counter").textContent = `⭐ Læst: ${readBooks.length} / ${BOOKS.length}`;
+}
+
+function renderGrid() {
+  const q = document.getElementById("search-input").value.trim().toLowerCase();
+  const filtered = BOOKS.filter(b => {
+    const matchCat = currentCat === "all" || b.cat === currentCat;
+    const matchQ = !q || b.title.toLowerCase().includes(q) || b.pages.some(p => p.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+
+  const grid = document.getElementById("book-grid");
+  const empty = document.getElementById("empty-state");
+  document.getElementById("status-text").textContent =
+    filtered.length === BOOKS.length
+      ? `Viser alle ${BOOKS.length} Lomme-Hæfter på hylden`
+      : `Viser ${filtered.length} af ${BOOKS.length} Snutte-Bøger`;
+
+  if (!filtered.length) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  grid.innerHTML = filtered.map(b => {
+    const isRead = readBooks.includes(b.id);
+    return `<div class="book-card theme-${b.cat}" onclick="openBook(${b.id})">
+      <div class="cover-art" style="background:${b.theme.bg}">
+        <span class="theme-pill" style="color:${b.theme.accent}">${b.theme.badge}</span>
+        ${getSceneSVG(b, -1)}
+      </div>
+      <div class="book-meta">
+        <div class="book-top">
+          <span>BOG #${b.id}</span>
+          ${isRead ? '<span class="read-tag">⭐ LÆST</span>' : `<span>${b.pages.length} SIDER</span>`}
+        </div>
+        <div class="book-title">${b.title}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openBook(id) {
+  currentBook = BOOKS.find(b => b.id === id);
+  currentPage = 0;
+  const box = document.getElementById("reader-box");
+  box.className = "reader-box theme-" + currentBook.cat;
+  document.getElementById("reader-modal").classList.add("open");
+  renderPage();
+}
+
+function openRandomBook() {
+  const rand = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+  openBook(rand.id);
+}
+
+function closeReader() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById("reader-modal").classList.remove("open");
+}
+
+function renderPage() {
+  if (!currentBook) return;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById("reader-theme-tag").textContent = `${currentBook.theme.badge} • Bog #${currentBook.id}`;
+  document.getElementById("reader-theme-tag").style.color = currentBook.theme.accent;
+  document.getElementById("reader-title").textContent = currentBook.title;
+  document.getElementById("page-art").style.background = currentBook.theme.bg;
+  document.getElementById("page-art").innerHTML = getSceneSVG(currentBook, currentPage);
+  document.getElementById("page-num-label").textContent = `Side ${currentPage + 1} af ${currentBook.pages.length}`;
+  document.getElementById("page-text").textContent = currentBook.pages[currentPage];
+
+  document.getElementById("prev-btn").disabled = currentPage === 0;
+  document.getElementById("prev-btn").style.opacity = currentPage === 0 ? "0.45" : "1";
+
+  const isLast = currentPage === currentBook.pages.length - 1;
+  const nextBtn = document.getElementById("next-btn");
+  nextBtn.textContent = isLast ? "Færdig ✓" : "Næste →";
+  nextBtn.style.background = currentBook.theme.accent;
+  nextBtn.style.borderColor = currentBook.theme.accent;
+
+  document.getElementById("page-dots").innerHTML = currentBook.pages.map((_, i) =>
+    `<span class="dot ${i === currentPage ? 'active' : ''}" style="${i === currentPage ? 'background:' + currentBook.theme.accent : ''}"></span>`
+  ).join("");
+
+  if (isLast && !readBooks.includes(currentBook.id)) {
+    readBooks.push(currentBook.id);
+    localStorage.setItem("dssb_read_v5", JSON.stringify(readBooks));
+    updateCounter();
+    renderGrid();
+  }
+}
+
+function changePage(delta) {
+  if (!currentBook) return;
+  const next = currentPage + delta;
+  if (next < 0) return;
+  if (next >= currentBook.pages.length) {
+    closeReader();
+    return;
+  }
+  currentPage = next;
+  renderPage();
+}
+
+function speakPage() {
+  if (!currentBook || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(currentBook.pages[currentPage]);
+  u.lang = "da-DK";
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+let touchStartX = 0;
+const swipeArea = document.getElementById("reader-swipe-area");
+swipeArea.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+swipeArea.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 45) changePage(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("reader-modal").classList.contains("open")) return;
+  if (e.key === "ArrowRight") changePage(1);
+  if (e.key === "ArrowLeft") changePage(-1);
+  if (e.key === "Escape") closeReader();
+});
+
+let printMode = "1page";
+
+function setPrintMode(mode) {
+  printMode = mode;
+  document.getElementById("btn-mode-1page").classList.toggle("active", mode === "1page");
+  document.getElementById("btn-mode-2page").classList.toggle("active", mode === "2page");
+  const grid = document.getElementById("booklet-grid");
+  grid.className = "booklet-grid mode-" + mode;
+}
+
+function buildBookletHTML(book) {
+  const cover = `<div class="booklet-panel" style="background:${book.theme.bg};border-style:solid;border-color:${book.theme.accent}">
+    <span class="panel-kicker" style="color:${book.theme.accent}">${book.theme.badge} • SNUTTE-BOG #${book.id}</span>
+    ${getSceneSVG(book, -1)}
+    <strong class="panel-text" style="font-size:1.05em">${book.title}</strong>
+    <span style="font-size:9.5px;color:#5c4b3b;font-weight:700">De Store Små Bøger • ${book.pages.length} sider</span>
+  </div>`;
+  const pages = book.pages.map((txt, i) => `<div class="booklet-panel" style="background:#fff">
+    <span class="panel-kicker">Side ${i + 1} af ${book.pages.length}</span>
+    ${getSceneSVG(book, i)}
+    <p class="panel-text">${txt}</p>
+  </div>`).join("");
+  const backCover = `<div class="booklet-panel" style="background:${book.theme.bg}">
+    <span class="panel-kicker">BAGSIDE • SLUT</span>
+    <div style="font-size:24px">📚✨</div>
+    <p class="panel-text">Tak fordi du læste med i<br><b>${book.title}</b></p>
+    <span style="font-size:9.5px;color:#5c4b3b">Klip langs de stiplede linjer og hæft siderne sammen</span>
+  </div>`;
+  return cover + pages + backCover;
+}
+
+function openPrintView() {
+  if (!currentBook) return;
+  document.getElementById("reader-modal").classList.remove("open");
+  document.getElementById("main-header").style.display = "none";
+  document.getElementById("main-view").style.display = "none";
+  const grid = document.getElementById("booklet-grid");
+  grid.className = "booklet-grid mode-" + printMode;
+  grid.innerHTML = buildBookletHTML(currentBook);
+  document.getElementById("print-view").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function closePrintView() {
+  document.getElementById("print-view").style.display = "none";
+  document.getElementById("main-header").style.display = "";
+  document.getElementById("main-view").style.display = "";
+}
+
+function saveAsPDF() {
+  if (!currentBook) return;
+  const origTitle = document.title;
+  document.title = `Snuttebog-${currentBook.id}-${currentBook.title.replace(/[^a-zA-Z0-9æøåÆØÅ ]/g, '').trim()}`;
+  window.print();
+  setTimeout(() => { document.title = origTitle; }, 1000);
+}
+
+function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  const lines = [];
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + ' ';
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      lines.push(line.trim());
+      line = words[n] + ' ';
+    } else {
+      line = testLine;
+    }
+  }
+  lines.push(line.trim());
+  lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+  return lines.length;
+}
+
+function svgStringToImage(svgStr) {
+  return new Promise((resolve, reject) => {
+    const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = err => { URL.revokeObjectURL(url); reject(err); };
+    img.src = url;
+  });
+}
+
+function triggerJPGDownload(canvas, filename) {
+  canvas.toBlob(blob => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }, 'image/jpeg', 0.94);
+}
+
+async function saveCurrentPageAsJPG() {
+  if (!currentBook) return;
+  const W = 1200, H = 960;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Card background
+  ctx.fillStyle = currentBook.theme.bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Outer border
+  ctx.strokeStyle = currentBook.theme.accent;
+  ctx.lineWidth = 14;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+
+  // Header metadata
+  ctx.fillStyle = currentBook.theme.accent;
+  ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`${currentBook.theme.badge}  •  BOG #${currentBook.id}  •  SIDE ${currentPage + 1} AF ${currentBook.pages.length}`, W / 2, 74);
+
+  ctx.fillStyle = '#261e18';
+  ctx.font = 'bold 34px Georgia, serif';
+  ctx.fillText(currentBook.title, W / 2, 122, W - 120);
+
+  // Draw SVG illustration
+  const svgStr = getSceneSVG(currentBook, currentPage);
+  const img = await svgStringToImage(svgStr);
+  const artW = 860, artH = 545;
+  const artX = (W - artW) / 2, artY = 152;
+  ctx.drawImage(img, artX, artY, artW, artH);
+  ctx.strokeStyle = 'rgba(38,30,24,0.18)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(artX, artY, artW, artH);
+
+  // Text box at bottom
+  const boxX = 90, boxY = 722, boxW = W - 180, boxH = 185;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(38,30,24,0.15)';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = '#261e18';
+  ctx.font = '600 30px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  wrapCanvasText(ctx, currentBook.pages[currentPage], W / 2, boxY + 56, boxW - 70, 42);
+
+  triggerJPGDownload(canvas, `snuttebog-${currentBook.id}-side-${currentPage + 1}.jpg`);
+}
+
+async function saveBookletAsJPG() {
+  if (!currentBook) return;
+  const cols = 2;
+  const totalPanels = currentBook.pages.length + 2;
+  const rows = Math.ceil(totalPanels / cols);
+  const pW = 820, pH = 620, gap = 28, pad = 44;
+  const canvas = document.createElement('canvas');
+  canvas.width = pad * 2 + cols * pW + (cols - 1) * gap;
+  canvas.height = pad * 2 + rows * pH + (rows - 1) * gap;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const panels = [
+    { type: 'cover', label: `${currentBook.theme.badge} • SNUTTE-BOG #${currentBook.id}`, text: currentBook.title, svgIdx: -1, bg: currentBook.theme.bg },
+    ...currentBook.pages.map((txt, i) => ({ type: 'page', label: `SIDE ${i + 1} AF ${currentBook.pages.length}`, text: txt, svgIdx: i, bg: '#ffffff' })),
+    { type: 'back', label: 'BAGSIDE • SLUT', text: `Tak fordi du læste med i "${currentBook.title}" – De Store Små Bøger`, svgIdx: -1, bg: currentBook.theme.bg }
+  ];
+
+  for (let idx = 0; idx < panels.length; idx++) {
+    const p = panels[idx];
+    const r = Math.floor(idx / cols);
+    const c = idx % cols;
+    const x = pad + c * (pW + gap);
+    const y = pad + r * (pH + gap);
+
+    ctx.fillStyle = p.bg;
+    ctx.beginPath();
+    ctx.roundRect(x, y, pW, pH, 20);
+    ctx.fill();
+
+    ctx.save();
+    ctx.setLineDash([10, 8]);
+    ctx.strokeStyle = p.type === 'cover' ? currentBook.theme.accent : '#8c7b6b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, pW, pH);
+    ctx.restore();
+
+    ctx.fillStyle = currentBook.theme.accent;
+    ctx.font = 'bold 20px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(p.label, x + pW / 2, y + 42);
+
+    const img = await svgStringToImage(getSceneSVG(currentBook, p.svgIdx));
+    ctx.drawImage(img, x + (pW - 440) / 2, y + 64, 440, 280);
+
+    ctx.fillStyle = '#261e18';
+    ctx.font = p.type === 'cover' ? 'bold 26px Georgia, serif' : '600 22px -apple-system, sans-serif';
+    wrapCanvasText(ctx, p.text, x + pW / 2, y + 390, pW - 70, 32);
+  }
+
+  triggerJPGDownload(canvas, `snuttebog-${currentBook.id}-komplet.jpg`);
 }
 
 initCats();
