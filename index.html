@@ -1,1533 +1,812 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>De Store Små Bøger – Snutte-Bøger &amp; Lomme-Hæfter</title>
-  <style>
-    :root {
-      --cream: #FDF6E7;
-      --card: #FFFDF7;
-      --border: #EADBC0;
-      --ink: #2D2622;
-      --muted: #6A5C52;
-      --coral: #FF6B5B;
-      --teal: #38B2AC;
-      --gold: #FFE66D;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--cream);
-      color: var(--ink);
-      line-height: 1.5;
-      min-height: 100vh;
-    }
-    .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
-    
-    /* Header */
-    header {
-      background: var(--card);
-      border-bottom: 4px solid var(--border);
-      padding: 20px 0;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      box-shadow: 0 4px 16px rgba(45,38,34,0.06);
-    }
-    .header-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .badge {
-      display: inline-block;
-      background: #FFF0C2;
-      color: #8A5A00;
-      border: 2px solid #F3D587;
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    h1 { font-size: clamp(24px, 4vw, 36px); font-weight: 900; letter-spacing: -0.02em; }
-    .subtitle { color: var(--muted); font-size: 15px; max-width: 620px; margin-top: 4px; }
-    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    
-    .btn {
-      border: 3px solid var(--ink);
-      border-radius: 16px;
-      padding: 10px 16px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-      box-shadow: 0 4px 0 var(--ink);
-      background: var(--card);
-      color: var(--ink);
-      text-decoration: none;
-    }
-    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-    .btn-coral { background: var(--coral); color: #FFF; }
-    .btn-teal { background: #A8E6CF; }
-    .btn-gold { background: var(--gold); }
-    .stat-pill {
-      background: #E8F6F3;
-      border: 2px solid #BCE3DC;
-      color: #1F5E54;
-      padding: 10px 14px;
-      border-radius: 16px;
-      font-weight: 800;
-      font-size: 14px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>De Store Små Bøger – Snutte-Bøger & Lomme-Hæfter</title>
+<style>
+  :root {
+    --bg: #fdf8f0;
+    --card: #ffffff;
+    --ink: #2c241e;
+    --muted: #6f6257;
+    --accent: #e06d53;
+    --accent-dark: #c4553c;
+    --gold: #f5b942;
+    --border: #eadfce;
+    --shadow: 0 6px 20px rgba(44, 36, 30, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 16px;
+  }
+  .badge {
+    display: inline-block;
+    background: #f3e8d8;
+    color: #5c4b3b;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(28px, 5vw, 42px);
+    margin: 0 0 8px;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 16px;
+    margin: 0 0 18px;
+    max-width: 680px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 15px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .progress-pill {
+    background: #fff7e6;
+    border: 1px solid #f3d79b;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 420px;
+  }
+  .search-wrap input {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  .cats {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    white-space: nowrap;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cat-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 8px 20px 60px;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 18px;
+  }
+  .book-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(44, 36, 30, 0.12);
+  }
+  .cover-art {
+    height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1.5px solid var(--border);
+  }
+  .cover-art svg {
+    width: 115px;
+    height: 115px;
+  }
+  .book-meta {
+    padding: 13px 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .book-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .read-tag {
+    color: #b7791f;
+    background: #fef3c7;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .book-title {
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    display: none;
+  }
 
-    /* Filter & Søgning */
-    .controls { padding: 20px 0 10px; display: flex; flex-direction: column; gap: 14px; }
-    .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .search-input {
-      flex: 1;
-      min-width: 240px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      border: 3px solid var(--border);
-      background: var(--card);
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--ink);
-      outline: none;
-    }
-    .search-input:focus { border-color: var(--teal); }
-    .cats { display: flex; flex-wrap: wrap; gap: 8px; }
-    .cat-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 2px solid var(--border);
-      background: var(--card);
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      color: var(--muted);
-    }
-    .cat-btn.active {
-      background: var(--ink);
-      color: #FFF;
-      border-color: var(--ink);
-    }
+  /* FULLSCREEN FIT READER MODAL (100dvh so controls never clip on landscape iPad) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(32, 26, 21, 0.72);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    z-index: 1000;
+  }
+  .modal-backdrop.open { display: flex; }
+  .reader-box {
+    background: var(--bg);
+    width: 100%;
+    max-width: 820px;
+    height: calc(100dvh - 20px);
+    max-height: 760px;
+    border-radius: 22px;
+    border: 2px solid var(--ink);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .reader-header {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    background: #fff;
+    border-bottom: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .reader-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+  .reader-title {
+    font-weight: 800;
+    font-size: clamp(14px, 2.2vw, 17px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .reader-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .reader-actions .btn {
+    padding: 6px 11px;
+    font-size: 13px;
+  }
+  .btn-close {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .reader-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+  .page-art {
+    flex: 1 1 auto;
+    min-height: 0;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .page-art svg {
+    width: 100%;
+    height: 100%;
+    max-width: 360px;
+    max-height: 100%;
+  }
+  .page-text-box {
+    flex: 0 0 auto;
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 16px;
+    text-align: center;
+    font-size: clamp(15px, 2.2vw, 18px);
+    font-weight: 600;
+    line-height: 1.42;
+  }
+  .reader-footer {
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    background: #fff;
+    border-top: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #dfd3c3;
+    transition: all 0.15s;
+  }
+  .dot.active {
+    width: 22px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
 
-    /* Bogreol */
-    .shelf-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 12px 0 16px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--muted);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 18px;
-      padding-bottom: 48px;
-    }
-    .book-card {
-      background: var(--card);
-      border: 3px solid var(--ink);
-      border-radius: 18px;
-      overflow: hidden;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 5px 5px 0 var(--ink);
-      transition: transform 0.15s ease;
-      position: relative;
-    }
-    .book-card:hover { transform: translateY(-4px); }
-    .book-spine {
-      position: absolute;
-      left: 0; top: 0; bottom: 0;
-      width: 10px;
-      background: rgba(45,38,34,0.16);
-      border-right: 2px solid rgba(45,38,34,0.25);
-      z-index: 2;
-    }
-    .book-cover-art {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-bottom: 3px solid var(--ink);
-      display: block;
-    }
-    .book-body { padding: 12px 12px 14px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-    .book-num {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .book-title { font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--ink); }
-
-    /* Modal Læser */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(45,38,34,0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .reader-box {
-      background: var(--card);
-      border: 4px solid var(--ink);
-      border-radius: 26px;
-      width: 100%;
-      max-width: 720px;
-      max-height: 92vh;
-      overflow-y: auto;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-      display: flex;
-      flex-direction: column;
-    }
-    .reader-top {
-      padding: 14px 18px;
-      border-bottom: 3px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: #FFF8E8;
-    }
-    .reader-title { font-weight: 900; font-size: 16px; }
-    .reader-stage { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
-    .page-svg-wrap {
-      border: 3px solid var(--ink);
-      border-radius: 20px;
-      overflow: hidden;
-      background: #FFF;
-      box-shadow: 0 6px 0 var(--border);
-    }
-    .page-svg-wrap svg { width: 100%; height: auto; display: block; }
-    .page-text-box {
-      background: #FFFDF7;
-      border: 3px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      font-size: clamp(17px, 2.5vw, 21px);
-      font-weight: 700;
-      text-align: center;
-      color: var(--ink);
-    }
-    .reader-nav {
-      padding: 14px 20px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      border-top: 3px solid var(--border);
-      background: #FFF8E8;
-    }
-    .dots { display: flex; gap: 6px; }
-    .dot {
-      width: 12px; height: 12px;
-      border-radius: 999px;
-      background: var(--border);
-      border: 2px solid var(--ink);
-      cursor: pointer;
-    }
-    .dot.active { background: var(--coral); transform: scale(1.2); }
-
-    .empty {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--card);
-      border: 3px solid var(--border);
-      border-radius: 24px;
-      display: none;
-    }
-    footer {
-      background: var(--card);
-      border-top: 4px solid var(--border);
-      padding: 24px 16px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* =====================================================================
-       SYNLIG PRINT- & HÆFTEVISNING (OPTMIERET TIL SAFARI & ONEDRIVE)
-       ===================================================================== */
-    #print-view {
-      display: none;
-      background: #FFFFFF;
-      min-height: 100vh;
-      padding: 20px 16px 48px;
-    }
-    body.is-printing-mode {
-      background: #FFFFFF;
-    }
-    body.is-printing-mode header,
-    body.is-printing-mode main,
-    body.is-printing-mode footer,
-    body.is-printing-mode .modal-backdrop {
-      display: none !important;
-    }
-    body.is-printing-mode #print-view {
-      display: block;
-    }
-    .print-toolbar {
-      max-width: 820px;
-      margin: 0 auto 20px;
-      background: #FFF8E8;
-      border: 3px solid var(--ink);
-      border-radius: 20px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 5px 0 var(--ink);
-    }
-    .print-toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .print-help-banner {
-      background: #E8F6F3;
-      border: 2px solid #BCE3DC;
-      color: #1F5E54;
-      border-radius: 14px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.45;
-    }
-    .booklet-sheet {
-      max-width: 820px;
-      margin: 0 auto;
-      background: #FFFFFF;
-    }
-    .print-cover {
-      border: 3px solid #2D2622;
-      border-radius: 18px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 18px;
-      background: #FFFDF7;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .print-cover-badge {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #6A5C52;
-      margin-bottom: 4px;
-    }
-    .print-cover h2 {
-      font-size: 22px;
-      font-weight: 900;
-      margin-bottom: 10px;
-      color: #2D2622;
-    }
-    .print-cover-art {
-      max-width: 260px;
-      margin: 0 auto;
-      border: 2px solid #2D2622;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .print-cover-art svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .print-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    @media (max-width: 560px) {
-      .print-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .print-page-card {
-      border: 2px solid #2D2622;
-      border-radius: 14px;
-      padding: 12px;
-      background: #FFFFFF;
-      break-inside: avoid;
-      page-break-inside: avoid;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .print-page-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: #6A5C52;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-    .print-page-svg {
-      border: 2px solid #2D2622;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-    .print-page-svg svg {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-    .print-page-text {
-      font-size: 14px;
-      font-weight: 700;
-      line-height: 1.4;
-      text-align: center;
-      color: #2D2622;
-    }
-
-    @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-      html, body {
-        background: #FFFFFF !important;
-        color: #000000 !important;
-        height: auto !important;
-        overflow: visible !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .no-print, header, main, footer, .modal-backdrop {
-        display: none !important;
-      }
-      #print-view {
-        display: block !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        overflow: visible !important;
-        height: auto !important;
-      }
-      .booklet-sheet {
-        max-width: 100% !important;
-        box-shadow: none !important;
-      }
-      .print-grid {
-        grid-template-columns: 1fr 1fr !important;
-        gap: 12px !important;
-      }
-      .print-cover, .print-page-card {
-        box-shadow: none !important;
-        break-inside: avoid !important;
-        page-break-inside: avoid !important;
-      }
-    }
-  </style>
+  /* PRINT & BOOKLET VIEW */
+  #print-view {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #fff;
+  }
+  .print-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: #fdf8f0;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+  .booklet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .booklet-panel {
+    border: 1.5px solid #2c241e;
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    text-align: center;
+    min-height: 250px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .booklet-panel svg {
+    width: 140px;
+    height: 120px;
+  }
+  @media print {
+    header, main, .modal-backdrop, .print-toolbar { display: none !important; }
+    #print-view { display: block !important; padding: 0; }
+    body { background: #fff; }
+  }
+</style>
 </head>
 <body>
 
-  <header>
-    <div class="container header-inner">
-      <div>
-        <div class="badge">📚 Alle 61 illustrerede småbøger • Snutte-Bøger &amp; Lomme-Hæfter</div>
-        <h1>De Store Små Bøger</h1>
-        <p class="subtitle">Hyggelige godnathistorier og Lomme-Hæfter for små og store om kaniner på kontoret, kloge skraldespande, drilske apps og en meget blød kontorhund.</p>
-      </div>
-      <div class="header-actions">
-        <button class="btn btn-coral" onclick="openRandomBook()">🎲 Tilfældig godnathistorie</button>
-        <div class="stat-pill">⭐ Læst: <span id="readCounter">0</span> / <span id="totalCounter">61</span></div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="controls">
-      <div class="search-row">
-        <input id="searchInput" class="search-input" type="search" placeholder="🔍 Søg i alle 61 Snutte-Bøger (f.eks. kanin, Snusenberg, Pelle, tog, app)..." oninput="handleSearch(this.value)" />
-      </div>
-      <div id="categoryBar" class="cats"></div>
-    </section>
-
-    <div class="shelf-meta">
-      <span id="resultCount">Viser alle 61 Lomme-Hæfter på hylden</span>
-      <span>Klik på en Snutte-Bog for at bladre 📖</span>
-    </div>
-
-    <div id="bookshelfGrid" class="grid"></div>
-
-    <div id="emptyState" class="empty">
-      <div style="font-size:44px;margin-bottom:8px;">🐰🔍</div>
-      <h2>Ingen bøger gemte sig dér!</h2>
-      <p style="margin:8px 0 16px;color:var(--muted);">Prøv at søge på et andet ord, eller vis hele bogreolen igen.</p>
-      <button class="btn btn-teal" onclick="resetFilters()">Vis alle 61 Snutte-Bøger</button>
-    </div>
-  </main>
-
-  <!-- Bøger læses i denne modal -->
-  <div id="readerModal" class="modal-backdrop" onclick="if(event.target===this) closeReader()">
-    <div class="reader-box">
-      <div class="reader-top">
-        <div class="reader-title" id="modalBookTitle">Bogtitel</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-gold" onclick="speakCurrentPage()" title="Læs højt">🔊 Læs højt</button>
-          <button class="btn btn-teal" onclick="openPrintView()" title="Åbn hæfte til udskrift">🖨️ Print bog</button>
-          <button class="btn btn-coral" onclick="closeReader()">✕ Luk</button>
-        </div>
-      </div>
-      <div class="reader-stage">
-        <div class="page-svg-wrap" id="modalIllustration"></div>
-        <div class="page-text-box" id="modalPageText"></div>
-      </div>
-      <div class="reader-nav">
-        <button class="btn" id="prevBtn" onclick="changePage(-1)">⬅️ Forrige</button>
-        <div class="dots" id="pageDots"></div>
-        <button class="btn btn-teal" id="nextBtn" onclick="changePage(1)">Næste ➡️</button>
-      </div>
+<header id="main-header">
+  <div class="badge">📚 Alle 61 illustrerede småbøger • Snutte-Bøger & Lomme-Hæfter</div>
+  <h1>De Store Små Bøger</h1>
+  <p class="subtitle">Hyggelige godnathistorier og Lomme-Hæfter for små og store om kaniner på kontoret, kloge skraldespande, drilske apps og en meget klog kontorhund.</p>
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openRandomBook()">🎲 Tilfældig godnathistorie</button>
+    <div class="progress-pill" id="read-counter">⭐ Læst: 0 / 61</div>
+    <div class="search-wrap">
+      <input type="search" id="search-input" placeholder="🔍 Søg i alle 61 Snutte-Bøger..." oninput="renderGrid()">
     </div>
   </div>
+  <div class="cats" id="cat-bar"></div>
+</header>
 
-  <!-- Synlig Print- & Hæftevisning (optimeret til Safari & OneDrive på iPad/iPhone) -->
-  <section id="print-view" aria-label="Print- og hæftevisning">
-    <div class="print-toolbar no-print">
-      <div class="print-toolbar-actions">
-        <button class="btn" onclick="closePrintView()">← Tilbage til bogen</button>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <button class="btn btn-gold" onclick="downloadBookletFile()">💾 Gem hæfte som fil</button>
-          <button class="btn btn-coral" onclick="triggerBrowserPrint()">🖨️ Udskriv nu</button>
-        </div>
+<main id="main-view">
+  <div class="status-bar">
+    <span id="status-text">Viser alle 61 Lomme-Hæfter på hylden</span>
+    <span>Tryk eller swipe i en Snutte-Bog for at bladre 📖</span>
+  </div>
+  <div class="grid" id="book-grid"></div>
+  <div class="empty-state" id="empty-state">
+    <h3>Ingen bøger gemte sig dér!</h3>
+    <p>Prøv at søge på et andet ord, eller vis hele bogreolen igen.</p>
+    <button class="btn btn-primary" onclick="resetFilters()">Vis alle 61 Snutte-Bøger</button>
+  </div>
+</main>
+
+<!-- FULLSCREEN-FIT READER -->
+<div class="modal-backdrop" id="reader-modal" onclick="if(event.target===this) closeReader()">
+  <div class="reader-box">
+    <div class="reader-header">
+      <div class="reader-title-wrap">
+        <div class="reader-title" id="reader-title">#1 • Titel</div>
       </div>
-      <div class="print-help-banner">
-        💡 <strong>Tip til iPad &amp; Safari:</strong> Åbner udskrift ikke automatisk, når du trykker <em>Udskriv nu</em>? Tryk på <strong>Del-ikonet (↑)</strong> i Safari og vælg <strong>Udskriv</strong> – eller tryk på <strong>Gem hæfte som fil</strong> for at åbne hæftet som sit eget dokument.
+      <div class="reader-actions">
+        <button class="btn" id="speak-btn" onclick="speakPage()">🔊 Læs højt</button>
+        <button class="btn" onclick="openPrintView()">🖨️ Print</button>
+        <button class="btn btn-close" onclick="closeReader()">✕ Luk</button>
       </div>
     </div>
-    <div id="print-booklet-content" class="booklet-sheet"></div>
-  </section>
-
-  <footer>
-    <strong>De Store Små Bøger • Alle 61 illustrerede Snutte-Bøger &amp; Lomme-Hæfter</strong>
-    <p style="margin-top:4px;">Skabt med varme pastelfarver, håndtegnede vektorillustrationer og et glimt i øjet.</p>
-  </footer>
-
-  <script>
-    const CATEGORIES = [
-      { id: 'alle', label: '📚 Alle bøger' },
-      { id: 'bureaukrati', label: '🗂️ Kontor & Regler' },
-      { id: 'digital', label: '📱 Apps & Skærme' },
-      { id: 'trafik', label: '🚂 Tog, Bus & Vej' },
-      { id: 'klima', label: '🌱 Klima & Natur' },
-      { id: 'velfaerd', label: '🏥 Skole, Sundhed & By' }
-    ];
-
-    const PALETTES = [
-      { sky: '#FFF3E2', ground: '#B7E4C7', accent: '#FF6B5B', card: '#FFD6A5' },
-      { sky: '#F1EEFF', ground: '#A8E6CF', accent: '#6C5CE7', card: '#BDB2FF' },
-      { sky: '#EBF4FF', ground: '#CAFFBF', accent: '#3A86FF', card: '#A0C4FF' },
-      { sky: '#F2FFF0', ground: '#FFE66D', accent: '#2D6A4F', card: '#CAFFBF' },
-      { sky: '#FFF0F0', ground: '#BDE0FE', accent: '#E63946', card: '#FFADAD' },
-      { sky: '#EDFCFF', ground: '#FFD6A5', accent: '#0077B6', card: '#9BF6FF' }
-    ];
-
-    // Kompakte data for alle 61 bøger: [titel, kategori, motiv, [6 sider tekst]]
-    const RAW_BOOKS = [
-      ["Kontorkaninen Karl administrerer Kontorkaninen Kim", "bureaukrati", "bunny", [
-        "Her er Kontorkaninen Karl. Han har pudset sine runde briller og gjort sit fine stempel klar.",
-        "Overfor sidder Kontorkaninen Kim. Kim skal bruge en ny blyant, så han udfylder en gul blanket.",
-        "Karl læser blanketten nøje, tæller ørerne efter og giver den et stort, grønt godkendt-stempel!",
-        "Men så opdager Karl, at hans egen stempelpude er tør. Nu må Kim administrere Karls ansøgning om blæk.",
-        "De stempler, vinker med poterne og skriver fine referater hele dagen lang fra morgen til aften.",
-        "Til sidst har ingen fået tegnet en streg, men begge kaniner er meget stolte over dagens flotte arbejde!"
-      ]],
-      ["Den store affaldsprofessor: Mie sorterer til doktorgraden", "klima", "girl", [
-        "Lille Mie elsker skraldespande! I entreen står der nu fjorten forskellige spande med farvede låg.",
-        "Når far spiser en leverpostejmad, tager Mie sit forstørrelsesglas frem. Skal folien i metal eller blød plast?",
-        "Mie læser i den tykke sorteringsbog med rynket pande. Et lille stykke ost gør alting meget svært!",
-        "Mor må vente tyve minutter med sit æbleskrog, mens Mie måler fugtigheden på kaffefilteret.",
-        "Endelig falder dommen: Folien vaskes i lunkent vand og lægges højtideligt i spand nummer ni.",
-        "Far klapper i hænderne og giver Mie en guldpap-hat. Nu er hun ægte doktor i affaldssortering!"
-      ]],
-      ["Mellemlederen Mikkel og det manglende mandat", "bureaukrati", "man", [
-        "Mikkel har en fin mappe under armen og et meget venligt smil, når han går til møde.",
-        "På kontoret spørger alle Mikkel: 'Må vi købe en ny kaffekande, Mikkel?' Mikkel kigger i sin mappe.",
-        "Åh nej! Mellemlederen Mikkel leder i alle lommer, men hans mandat er blevet væk i en arbejdsgruppe.",
-        "Uden et mandat tør Mikkel hverken sige ja eller nej, så han nikker klogt og lover at nedsætte et udvalg.",
-        "Udvalget mødes hver torsdag og drikker lunkent postevand, mens de leder efter det forsvundne mandat.",
-        "Til sidst finder de det under en potteplante, men nu skal de først holde et møde om, hvordan det skal bruges!"
-      ]],
-      ["Telefonsvareren synger: Nationalsangen for små og store", "digital", "phone", [
-        "Mor ringer til kommunen for at spørge om en bortløben havetrampolin. Båååt, siger telefonen.",
-        "En venlig robotstemme siger: 'Du er nummer 47 i køen. Lyt imens til vores festlige ventemusik!'",
-        "Pludselig gjalder nationalsangen ud af højttaleren med trompeter og klokkespil i hele stuen!",
-        "Lille Villads rejser sig op i sofaen og synger med, mens mor rører i havregrøden med telefonen på skulderen.",
-        "Efter sytten vers af 'Der er et yndigt land' kommer der en lille pause: 'Tak for din tålmodighed!'",
-        "Da de endelig når til nummer ét i køen, er klokken blevet fire, og kontoret er gået hjem for i dag."
-      ]],
-      ["Skinne-Sofie og de sorte tog", "trafik", "train", [
-        "Skinne-Sofie står på perronen med sin røde rygsæk og venter på det hurtige morgentog.",
-        "Oppe på den store tavle blinker det gult: 'Forsinket 5 minutter. Forsinket 15 minutter.'",
-        "Sofie kigger ned ad sporet, men i stedet for nye lyntog kommer et gammelt, sort damptog prustende!",
-        "Togføreren stikker hovedet ud og råber: 'Vi kører på kul i dag, fordi køreledningen driller i blæsevejr!'",
-        "Tøf-tøf-tøf! Alle passagererne vinker ud ad vinduerne, mens de tøffer langsomt forbi markerne.",
-        "Sofie kommer lidt sent i skole, men hun har den allerbedste historie med i penalhuset!"
-      ]],
-      ["Beredskabsbamsen opdaterer sin LinkedIn", "digital", "bear", [
-        "Beredskabsbamsen har tre dåser makrel, en lommelygte og en dunk vand stående klar i sit skab.",
-        "I stedet for at øve sig på at tænde lommelygten, sætter bamsen sig ved sin lille bærbare computer.",
-        "'Jeg er stolt og ydmyg over at dele min nye strategi for robuste bamsekram,' skriver han online.",
-        "Alle de andre kontordyr trykker på 'Synes godt om' og skriver, hvor inspirerende bamsen er!",
-        "Pludselig går strømmen i hele skoven, og skærmen bliver helt sort. Bamsen leder efter sin lommelygte.",
-        "Men batterierne var brugt op på at tage selfies til internettet. Godt han i det mindste har makrel!"
-      ]],
-      ["Callcenter-Carla og det store \"det kan jeg desværre ikke sige\"", "digital", "girl", [
-        "Carla sidder med sit fine headset på og smiler ned i mikrofonen. Ring-ring, siger telefonen!",
-        "'Goddag, hvornår kommer min pakke?' spørger en herre. Carla kigger på sin skærm med tusind koder.",
-        "'Det kan jeg desværre ikke sige,' svarer Carla blidt og trykker på en blå knap på tastaturet.",
-        "Næste opkald er en dame, der spørger om vej. Carla smiler og siger: 'Det kan jeg desværre ikke sige!'",
-        "Carla har nemlig kun adgang til side ét i systemet, og svarene bor på side to i en anden by.",
-        "Når Carla går hjem fra arbejde og bliver spurgt, hvad de skal have til aftensmad, svarer hun det samme!"
-      ]],
-      ["Ole og Oline flytter længere væk, så de kan komme tættere på", "trafik", "car", [
-        "Ole og Oline bor i en lille lejlighed i byen, men drømmer om en have med æbletræer og gyngestativ.",
-        "De pakker alle flyttekasserne og kører langt ud på landet, hvor markerne er grønne og brede.",
-        "'Nu har vi masser af ro og plads!' jubler Oline og sætter sig på terrassen med en kop te.",
-        "Men næste morgen skal de på arbejde i byen, på indkøb i nabobyen og til svømning tyve kilometer væk.",
-        "Nu sidder Ole og Oline i deres lille røde bil i tre timer hver eneste dag for at nå det hele.",
-        "Heldigvis kan de vinke til hinanden i bakspejlet og synge sange på den lange landevej!"
-      ]],
-      ["Mig og min selvbetjening kl. 03.00", "digital", "phone", [
-        "Udenfor sover månen og alle fuglene, og klokken på væggen siger prik tre om natten.",
-        "Men far kan ikke sove, for han kommer i tanke om, at han skal melde flytning på nettet.",
-        "Han tænder skærmen, finder sin kodebrik frem og logger ind i den store, digitale selvbetjening.",
-        "Klik, klik, tast, tast! Skærmen beder om en adgangskode med et stort bogstav, et tal og en krusedulle.",
-        "Klokken halv fire råber skærmen: 'Fejl 404 – prøv igen i åbningstiden!' Far sukker dybt i sin morgenkåbe.",
-        "Han lister tilbage under dynen og drømmer om dengang, man bare kunne gå ned på posthuset om dagen."
-      ]],
-      ["Bedstemors Digitalpost", "digital", "grandma", [
-        "Bedstemor elsker rigtige breve med frimærker, som postbuddet putter ind ad brevsprækken.",
-        "Men i dag siger barnebarnet Sofus: 'Bedstemor, du har fået et vigtigt brev i din Digitalpost!'",
-        "De finder tabletten frem. Bedstemor tager sine læsebriller på og trykker forsigtigt på skærmen.",
-        "Først skal de finde en kode, så et billede af et trafiklys, og så en besked på telefonen.",
-        "Endelig åbner brevet sig! Der står med små bogstaver: 'Vi har opdateret vores privatlivspolitik.'",
-        "Bedstemor griner hjerteligt og finder i stedet sin kagedåse med vaniljekranse frem til dem begge!"
-      ]],
-      ["Færre er flere: Kommunens Kodeordsbog", "bureaukrati", "bunny", [
-        "På rådhuset har de lavet en ny regel: Nu skal alting være meget nemmere og helt papirløst!",
-        "Derfor får alle medarbejdere udleveret en tyk, grøn bog på firehundrede sider med nye kodeord.",
-        "Hver mandag morgen skal man skifte sit kodeord til noget, man aldrig har brugt før i hele sit liv.",
-        "Søren skriver sit kodeord på en gul seddel, gemmer sedlen i en skuffe og låser skuffen med en nøgle.",
-        "Men nøglen ligger inde i en boks, som kræver et helt andet kodeord for at blive åbnet!",
-        "Til sidst bruger hele kontoret formiddagen på at gætte hinandens koder og spise trøstekager."
-      ]],
-      ["Kulturelitens skadedyrsjæger", "velfaerd", "man", [
-        "I det fine, hvide teaterhus går direktøren rundt med halstørklæde og drikker lillebitte kaffe.",
-        "Pludselig råber han højt: 'Åh skræk! Der er kravlet en folkelig komedie ind i vores fine foyer!'",
-        "Straks tilkaldes den berømte skadedyrsjæger med støvsuger, finkæmmer og et meget strengt blik.",
-        "Han leder under fløjlsstolene efter klapsalver, der lyder alt for glade og nemme at forstå.",
-        "Han fanger tre vittigheder i et sommerfuglenet og lukker dem ud i regnvejret på torvet.",
-        "Nu er teatersalen helt stille og alvorlig igen, præcis som det fine program havde lovet!"
-      ]],
-      ["Parkerings-Palle og kongeriget af apps", "digital", "car", [
-        "Parkerings-Palle vil bare ind til bageren og købe to sprøde rundstykker til søndagsmorgen.",
-        "Han parkerer sin lille blå bil og kigger på skiltet. Her skal man betale med en parkerings-app!",
-        "Palle åbner app nummer ét, men den virker kun på den anden side af gaden ved apoteket.",
-        "Han henter app nummer to, indtaster sin nummerplade, sit kort og sin mors pigenavn.",
-        "Da Palle endelig får grønt lys på telefonen og løber ind til bageren, er rundstykkerne udsolgt!",
-        "Palle køber en tør krydderbolle i stedet og kører hjem til sin egen indkørsel, hvor der er gratis."
-      ]],
-      ["Mille booker tid hos kommunen for at spørge hvorfor ingen har tid", "bureaukrati", "girl", [
-        "Mille har et helt simpelt spørgsmål om sin nye cykelskur-tilladelse, så hun ringer til rådhuset.",
-        "'Vi har desværre ikke tid til at tale i telefon, du skal booke en samtale på nettet,' lyder svaret.",
-        "Mille finder en ledig tid tre uger senere en tirsdag formiddag klokken kvart over ti.",
-        "På dagen møder Mille op med sin madpakke og sætter sig over for sagsbehandleren.",
-        "'Goddag,' siger Mille. 'Jeg vil bare gerne spørge, hvorfor I aldrig har tid til at svare?'",
-        "Sagsbehandleren smiler venligt og siger: 'Det er fordi vi sidder i møder hele dagen om tidsbestilling!'"
-      ]],
-      ["Statuen der ventede på sin skamstøtte (og de 12 milliarder, der forsvandt)", "bureaukrati", "man", [
-        "Midt på torvet står en tom sokkel af fin granit og venter på en helt ny, flot statue.",
-        "Borgmesteren havde lovet, at her skulle stå et kunstværk, der kunne ses helt fra månen.",
-        "Men en dag opdager regnedrengen på kontoret, at tolv milliarder kroner er trillet ned i et sort hul!",
-        "Ingen ved helt, hvem der tog pengene, eller hvilket hul de forsvandt ned i.",
-        "Så i stedet for en glinsende guldstatue sætter de et lille skilt op på soklen: 'Her skulle have stået noget.'",
-        "Duerne er nu ligeglade – de synes soklen er et glimrende sted at sidde og kurre i solen!"
-      ]],
-      ["Postnummerlotteriet: Hvor bor du, og hvad får du?", "velfaerd", "girl", [
-        "Velkommen til det store Postnummerlotteri! Drej på hjulet og se, hvor du bor i landet.",
-        "Bor du i nummer 2100, får du tre nye cykelstier, en svømmehal og en bager på hvert hjørne!",
-        "Bor du i nummer 7850, får du en bus hver anden torsdag og et posthus inde i købmandens fryser.",
-        "Børnene i klasse 3.B sammenligner deres postnumre i frikvarteret som glansbilleder.",
-        "'Jeg bytter to vindmøller for en tandlæge uden ventetid!' råber Frederik i skolegården.",
-        "Heldigvis er himlen lige blå og mælkebøtterne lige gule, uanset hvilket tal der står på postkassen!"
-      ]],
-      ["Dr. Bamse og det telefonløse sundhedsvæsen", "velfaerd", "bear", [
-        "Lille Ida har fået ondt i halsen og røde prikker på næsen, så far ringer til Dr. Bamse.",
-        "Men telefonen siger: 'Du kan ikke længere ringe til lægen. Beskriv dine prikker i vores chat-robot!'",
-        "Far skriver i chatten: 'Ida har røde prikker og siger av.' Robotten svarer: 'Prøv at genstarte din router.'",
-        "Far prøver igen og sender et billede af Idas tunge. Nu skal han udfylde tyve spørgsmål om kostvaner.",
-        "Endelig skriver Dr. Bamse tilbage: 'Kom ned i klinikken klokken to, så kigger jeg på dig med mit stetoskop!'",
-        "Ida får et fint plaster med en giraf på, og det virker meget bedre end en chat-robot!"
-      ]],
-      ["Den lille kanon uden kugler", "bureaukrati", "man", [
-        "På kasernens gårdsplads står en skinnende grøn kanon og ser meget modig og vigtig ud.",
-        "Generalen pudser løbet hver morgen og viser den stolt frem for alle gæsterne på besøg.",
-        "'Den kan skyde helt over bakken!' siger generalen med dyb stemme og stram kasket.",
-        "Men da de skal holde øvelse om fredagen, kigger soldaterne ned i den store trækasse.",
-        "Kassen er helt tom! De havde nemlig sparet kuglerne væk for at få råd til nye flotte uniformer.",
-        "Så da øvelsen går i gang, råber hele delingen i kor: 'BANG!' – og det lyder næsten lige så højt!"
-      ]],
-      ["Forsvarsminister Frida og pressebilledet", "bureaukrati", "girl", [
-        "Forsvarsminister Frida skal på besøg ude ved kysten, og hun har tre fotografer med i bussen.",
-        "Hun tager en stor grøn hjelm på og kigger alvorligt ud over vandet gennem en kæmpe kikkert.",
-        "Klik-klik-klik! Fotograferne tager hundrede billeder fra venstre, fra højre og nedefra.",
-        "'Husk at få den store båd med i baggrunden!' siger Frida og retter på sin fine jakke.",
-        "Billedet kommer på forsiden af alle aviserne med store bogstaver om handlekraft og styrke.",
-        "Bagefter tager Frida hjelmen af, spiser en isvaffel og kører hjem til sit skrivebord igen."
-      ]],
-      ["Fuldkornsfar og de skræmmende rugbrød", "velfaerd", "man", [
-        "Fuldkornsfar elsker kerner! Jo mørkere og tungere brødet er, jo gladere bliver far.",
-        "Hver søndag bager han et rugbrød så fuldt af hørfrø og solsikkekerner, at det vejer fire kilo.",
-        "Når lille Alma skal have sin madpakke med i børnehave, kan hun næsten ikke løfte tasken!",
-        "I spisepausen må Alma bruge begge hænder for at bide igennem skorpen på sin leverpostejmad.",
-        "'Det giver stærke tænder og gode ben!' råber far og spiser en hel skål klid til dessert.",
-        "Om fredagen smugler mor en blød bolle med chokolade ned i tasken, og det er ugens bedste dag!"
-      ]],
-      ["Digital Dorthe og det store ordforråd", "digital", "girl", [
-        "Digital Dorthe arbejder i et glashus og kan næsten ikke sige et almindeligt dansk ord længere.",
-        "Når hun spiser frokost, kalder hun sin ostemad for 'en agil ernærings-løsning på rugbrødsplatform'.",
-        "Når hun går en tur i parken, siger hun, at hun 'skalerer sin iltoptagelse i grønne rammer'.",
-        "Ingen af de andre ved bordet forstår helt, hvad Dorthe mener, men alle nikker høfligt.",
-        "En dag taber Dorthe sin kaffekop på gulvet. Nu glemmer hun alle de fine ord på et splitsekund!",
-        "'AV FOR POKKER!' råber Dorthe helt almindeligt – og alle på kontoret klapper i hænderne!"
-      ]],
-      ["Vindmøllen Vibe og det kulfyrede kraftværk", "klima", "windmill", [
-        "Oppe på bakken står den slanke, hvide vindmølle Vibe og svinger glad med sine lange vinger.",
-        "Nede ved fjorden står det gamle, tykke kraftværk Otto og pruster en lille røgsky op mod himlen.",
-        "'Se hvor hurtigt jeg drejer, Otto!' råber Vibe. 'Jeg laver grøn strøm til hele byen helt uden sod!'",
-        "Otto brummer venligt: 'Det gør du rigtig godt, Vibe. Jeg hviler mig bare hernede i varmen.'",
-        "Men en aften lægger vinden sig helt, og Vibes vinger står bomstille i det mørke vejr.",
-        "Så vågner gamle Otto op, fyrer op under kedlen og sørger for, at alle børn kan få læst godnathistorie!"
-      ]],
-      ["Humaniora-Hugo tæller sine employability metrics", "bureaukrati", "man", [
-        "Hugo elsker gamle bøger, digte og historier om riddere og filosoffer fra gamle dage.",
-        "Men på universitetet siger den store tavle, at Hugo nu skal tælle sine 'employability metrics'.",
-        "Hugo tager sin lommeregner frem og prøver at regne ud, hvor mange point et godt digt giver i erhvervslivet.",
-        "Han tegner kurver og søjler over, hvor hurtigt han kan læse en bog og drikke en kop kaffe samtidig.",
-        "Da Hugo kommer til jobsamtale, spørger chefen slet ikke om kurverne, men om Hugo kan skrive en god historie.",
-        "Hugo smiler bredt, pakker sin lommeregner væk og fortæller en historie, der får hele rummet til at grine!"
-      ]],
-      ["Hver gang Rasmus laver en reform, kommer der tre nye styrelser", "bureaukrati", "man", [
-        "Minister Rasmus elsker at rydde op! 'Nu laver vi en stor reform, så alting bliver meget enklere!'",
-        "Han slår to gamle kontorer sammen og klipper et rødt bånd over med en stor guldsaks.",
-        "Men næste morgen står der tre helt nye styrelser ude på gangen med nymalede skilte på døren.",
-        "Der er Styrelsen for Forenkling, Styrelsen for Sammenhæng og Styrelsen for Overblik over Styrelser.",
-        "Alle tre styrelser ansætter en direktør og bestiller nye kontorstole med ekstra bløde armlæn.",
-        "Rasmus klør sig i nakken og beslutter, at han nok må lave en ny reform i næste uge!"
-      ]],
-      ["Høringssvaret, der råbte ud i skoven", "klima", "girl", [
-        "I Lilleby skal der bygges en kæmpe motorvej lige igennem den gamle troldeskov.",
-        "Borgerne sætter sig sammen og skriver et langt, klogt høringssvar på halvtreds sider.",
-        "De skriver om pindsvinene, de gamle egetræer og den stille skovsti, hvor børnehaven går tur.",
-        "De sender brevet ind til ministeriet og venter spændt ved postkassen hver eneste dag.",
-        "Inde på kontoret bliver brevet lagt i en mappe med titlen 'Modtaget og taget til efterretning'.",
-        "Næste forår kommer gravkøerne alligevel, men pindsvinene flytter ind i borgmesterens have i stedet!"
-      ]],
-      ["Færgen, toilettet og de mange apps", "digital", "ship", [
-        "Familien Hansen er på vej på sommerferie med den store hvide færge over det blå vand.",
-        "Lille Emil får pludselig meget travlt og løber hen mod døren med det lille skilt på.",
-        "Men døren er låst! På væggen hænger en QR-kode: 'Scan her for at købe adgang til toilettet.'",
-        "Far famler efter sin telefon, men ude midt på havet er der ingen internetforbindelse!",
-        "Emil hopper fra det ene ben til det andet, mens far holder telefonen helt op mod loftet efter signal.",
-        "Heldigvis kommer matrosen forbi med en gammeldags messingnøgle og låser op med et blink i øjet!"
-      ]],
-      ["Jobcenter-Jonas i parallelbureaukratiets land", "bureaukrati", "man", [
-        "Jonas vil bare gerne have et arbejde som gartner, så han kan plante blomster i parken.",
-        "Han går hen på jobcentret, hvor han møder en venlig dame med en stor kalender.",
-        "'Først skal du på et kursus i at skrive en ansøgning,' siger hun og giver ham en mødeindkaldelse.",
-        "Næste uge skal Jonas til samtale om kurset, og ugen efter skal han evaluere samtalen om kurset.",
-        "Jonas har nu så travlt med at gå til møder på jobcentret, at han slet ikke har tid til at søge arbejde!",
-        "En dag møder han gartneren på gaden, giver hånd og får jobbet på stedet – helt uden blanketter!"
-      ]],
-      ["Kassetænkeren Kasper finder helheden", "bureaukrati", "man", [
-        "Kasper elsker firkantede kasser! På hans skrivebord står der grønne, blå og gule kasser i snorlige rækker.",
-        "'Børnene hører til i den gule kasse, og vejene hører til i den blå kasse,' siger Kasper bestemt.",
-        "Men en dag skal skolebussen køre børnene ad den nye vej, og nu passer tingene ikke i kasserne!",
-        "Kasper kigger på den blå kasse og den gule kasse, som ikke må tale sammen ifølge reglerne.",
-        "Så tager Kasper en stor saks, klipper siderne af alle kasserne og limer dem sammen til et stort hus.",
-        "'Se!' smiler Kasper. 'Nu kan bussen køre lige til døren, og alting hænger sammen!'"
-      ]],
-      ["Klimaklaus og de tusind hashtags", "klima", "man", [
-        "Klimaklaus sidder i sin bløde lænestol og er meget bekymret for isbjørnene på Nordpolen.",
-        "Han tager sin telefon og skriver et langt opslag med tusind grønne hjerter og hashtags.",
-        "#RedKloden #GrønFremtid #MereVind, skriver Klaus, mens hans store fjernsyn kører i baggrunden.",
-        "Bagefter bestiller Klaus tre nye pakker med tøj fra den anden side af jorden med ekspresfly.",
-        "Da buddet ringer på døren med pakkerne, giver Klaus ham en grøn klistermærke-stjerne med på vejen.",
-        "Isbjørnene på Nordpolen venter stadig på, at Klaus slukker for sin tørretumbler!"
-      ]],
-      ["Klimanationalisten kigger på sin egen navle", "klima", "man", [
-        "I et lille land ved havet sidder en klog mand og kigger ned på sin egen fine navle.",
-        "'Hvis bare vi slukker lyset i vores egen stue, så bliver hele verden reddet!' siger han stolt.",
-        "Han lukker gardinerne for, hvad der sker i de store lande langt borte over bjergene.",
-        "Hver dag måler han med en lille lineal, hvor ren luften er lige over hans egen hæk.",
-        "Da naboens skorsten ryger, sætter han et stort skilt op i sin egen have om, hvor dygtig han er.",
-        "Men vinden blæser som den vil, og skyerne kender heldigvis ingen landegrænser!"
-      ]],
-      ["Klip og klap, og nu er der ikke mere", "bureaukrati", "scissors", [
-        "På rådhuset sidder spareudvalget med en stor, blank saks og et glad smil.",
-        "Klip! Så røg mælken i børnehaven. Klap! Så røg bussen efter klokken seks om aftenen.",
-        "'Se hvor mange penge vi sparer!' jubler de og klipper et lille stykke af bibliotekets åbningstid.",
-        "Næste år tager de saksen frem igen. Klip! Nu er der kun én gynge tilbage på legepladsen.",
-        "Til sidst har de klippet så meget, at der kun er saksen og mødebordet tilbage i hele byen.",
-        "Så må de ud at købe ny tape for at lime det hele sammen igen!"
-      ]],
-      ["Kommunens nye logo og det lukkede svømmebad", "velfaerd", "ship", [
-        "Børnene i Søby elsker at plaske i det varme vand i byens gamle svømmebad.",
-        "Men en mandag hænger der en stor hængelås på døren. Taget trænger til en ny skrue, så badet er lukket.",
-        "Ugen efter holder borgmesteren en kæmpe fest på torvet med balloner og hornmusik!",
-        "Kommunen har nemlig brugt tre millioner kroner på et helt nyt, bølgeblåt logo på brevpapiret.",
-        "'Se, de tre blå streger symboliserer vand og bevægelse!' siger borgmesteren stolt i mikrofonen.",
-        "Børnene kigger på de tre blå streger og spørger, om man kan øve sig i at svømme crawl på dem!"
-      ]],
-      ["Kloakken, der aldrig kom med i klimaplanen", "klima", "girl", [
-        "Byrådet har lavet en glinsende klimaplan med solceller på taget og vilde blomster i rabatten.",
-        "Nede under jorden ligger den gamle kloak Niels og hoster i de trange rør.",
-        "'Halløj hernede!' råber Niels op gennem dækslet. 'Jeg er alt for lille, når det regner meget!'",
-        "Men oppe på kontoret synes de, at kloakker er kedelige og slet ikke passer til den flotte brochure.",
-        "En sommerdag kommer der et kæmpe tordenvejr, og regnen plasker ned over hele byen.",
-        "Niels gør sit allerbedste, men vandet bobler op på gaden – og næste dag kommer Niels øverst på planen!"
-      ]],
-      ["Kommunikationsafdelingen blev større end hele byen", "bureaukrati", "man", [
-        "I begyndelsen var der kun én mand i Lilleby, der skrev byens avis på en gammel skrivemaskine.",
-        "Men så skulle byen have en strategi for fortællinger, billeder og glade opslag på nettet.",
-        "Der blev ansat en pressechef, fire tekstforfattere, tre fotografer og en ekspert i gode overskrifter.",
-        "Snart måtte de bygge et helt nyt højhus til alle dem, der skulle fortælle om, hvad byen lavede.",
-        "Til sidst var der så mange mennesker på kommunikationskontoret, at der næsten ingen var tilbage til at feje gaden.",
-        "Men billederne af den ufejede gade så helt fantastiske ud i det nye magasin!"
-      ]],
-      ["Højtillidsland, nogen? Nej, tak, jeg tjekker lige", "bureaukrati", "bunny", [
-        "I et hyggeligt land mod nord plejede man at sige: 'Vi stoler på hinanden, et ord er et ord!'",
-        "Men en dag skulle bageren bevise, at hans rundstykker var runde, med tre underskrifter og et stempel.",
-        "Pædagogen skulle tjekke en liste, læreren skulle udfylde et skema, og postbuddet skulle tage et foto af pakken.",
-        "Alle gik rundt med en lille blok og tjekkede, om naboen nu også gjorde tingene helt rigtigt.",
-        "Til sidst brugte alle mere tid på at kontrollere hinanden end på at bage boller og lege.",
-        "En dag smed de tjeklisterne ud i skraldespanden og stolede på hinanden igen – og sikke en tid de fik!"
-      ]],
-      ["Ministeren der sagde det med en pressemeddelelse", "bureaukrati", "man", [
-        "Hvis der sker noget svært ude i landet, ved ministeren præcis, hvad han skal gøre.",
-        "Han sætter sig ikke i bilen, og han ringer ikke, men han skriver en lynhurtig pressemeddelelse!",
-        "'Jeg ser med stor alvor på sagen og følger udviklingen tæt,' står der med fede bogstaver.",
-        "Når brevet er sendt ud til alle aviserne, læner ministeren sig tilbage med en kop varm kakao.",
-        "Han føler, at han allerede har løst hele problemet, bare fordi ordene står så pænt på papiret.",
-        "Ude i virkeligheden står problemet stadig og venter på, at nogen kommer med en skovl!"
-      ]],
-      ["Den nye app og de forsvundne mennesker", "digital", "phone", [
-        "På biblioteket, på banegården og i banken stod der før i tiden venlige mennesker bag en skranke.",
-        "De sagde godmorgen, hjalp med at finde en bog eller vekslede en tier til fem to-kroner.",
-        "En dag kom der en stor lastbil med blanke skærme og et skilt: 'Hent vores nye smarte app!'",
-        "Pludselig var alle skrankerne tomme, og der stod kun en lille robot, der blinkede med et blåt øje.",
-        "Bedstefar kiggede ind ad døren og råbte: 'Halløj, er her nogen?' Men kun skærmen svarede: 'Tryk 1.'",
-        "Heldigvis mødtes alle naboerne ude på bænken i solen og snakkede sammen i stedet!"
-      ]],
-      ["Bussen, der aldrig kom: En fortælling om at stå udenfor", "trafik", "bus", [
-        "Ved det lille grønne busstoppested ude ved skoven står Maja med sin skoletaske og sin madpakke.",
-        "På køreplanen står der, at bus 42 kommer klokken otte, men klokken bliver både kvart over og halv.",
-        "Maja kigger ned ad den tomme landevej, hvor kun en fasan spankulerer roligt over asfalten.",
-        "Inde i byen havde de regnet ud på en computer, at der var for få passagerer på ruten.",
-        "Så de havde nedlagt bussen, men glemt at tage skiltet ned ved Majas stoppested!",
-        "Heldigvis kommer naboen Poul forbi på sin traktor med anhænger og kører Maja helt til skoleporten!"
-      ]],
-      ["Hjemmesiden, hvor telefonnummeret gemte sig", "digital", "phone", [
-        "Far har købt en ny vaskemaskine, der hopper rundt i bryggerset som en glad kænguru.",
-        "Han går ind på firmaets hjemmeside for at finde et telefonnummer, så han kan få hjælp.",
-        "Men telefonnummeret er en sand mester i gemmeleg! Det ligger hverken på forsiden eller under 'Kontakt'.",
-        "Far klikker på 'Ofte stillede spørgsmål', 'Hjælp til selvhjælp' og 'Vores grønne vision'.",
-        "Helt nede i bunden, gemt bag tre små prikker med lysegrå skrift, titter nummeret endelig frem!",
-        "Da far ringer op, siger en stemme: 'Vi henviser til vores hjemmeside!' – og maskinen hopper videre!"
-      ]],
-      ["Milliardsystemet, som ingen kunne finde ud af", "digital", "phone", [
-        "Der var engang et kæmpestort computersystem, som kostede lige så mange penge som tusind slotte.",
-        "Det skulle kunne regne alting ud på et splitsekund og gøre arbejdet til en leg for alle.",
-        "Da det endelig blev tændt med fanfare og kransekage, blinkede skærmen lilla og sagde: 'BIP-BÅT!'",
-        "Ingen på hele kontoret kunne finde knappen til at udskrive en helt almindelig kvittering.",
-        "Hver gang nogen trykkede på mellemrumstasten, bestilte computeren ti paller viskelædere til Bornholm.",
-        "Til sidst fandt de en gammel lommeregner i skuffen, og så fik de endelig styr på regnskabet!"
-      ]],
-      ["Pendler-Pelle og det evige signalfejl", "trafik", "train", [
-        "Pendler-Pelle har sin egen faste plads i toget med termokop og krydsord hver eneste morgen.",
-        "Han kender alle stationerne på ruten, men allermest kender han sætningen over højttaleren:",
-        "'Kære passagerer, vi holder stille på grund af en signalfejl længere fremme på strækningen.'",
-        "Pelle har lavet en lille sang om signalfejlen, som han nynner, mens køerne på marken kigger ind.",
-        "Han når at løse tre krydsord, spise to æbler og strikke et halvt halstørklæde på turen.",
-        "Da toget endelig triller ind på perronen, krammer alle passagererne hinanden som gamle venner!"
-      ]],
-      ["Plejehjemsmaden og synden i kartoflerne", "velfaerd", "grandma", [
-        "På Solsikken Plejehjem elsker Fru Jensen en god, varm frikadelle med brun sovs og kartofler.",
-        "Men en dag kommer der en ny madplan fra et centralkøkken halvtreds kilometer væk.",
-        "Maden kommer i gennemsigtige plastikbakker, som skal varmes op i en maskine med et bip.",
-        "Kartoflerne er helt blege og smager mest af pap, og sovsen har glemt at blive brun.",
-        "Fru Jensen kigger på sin tallerken og sukker: 'Hvor er duften af stegt flæsk og persille blevet af?'",
-        "Næste søndag tager hendes søn en rigtig gryde med hjemmelavet kartoffelmos med, og hele gangen spiser med!"
-      ]],
-      ["Pædagog Pia skriver om børnene, mens børnene leger alene", "velfaerd", "girl", [
-        "I Børnehaven Mariehønen vil Pia allerhelst bygge huler med puder og læse historier på gulvet.",
-        "Men i dag skal Pia udfylde et stort skema på computeren om, hvor gode børnene er til at lege.",
-        "Mens Pia skriver fine ord om 'motorisk udfoldelse', bygger Emil og Ida et tårn af alle stolene.",
-        "Pia taster løs om 'sociale kompetencer', mens Villads prøver at give guldfisken leverpostej.",
-        "Pludselig lyder der et kæmpe rabalder fra puderummet! Pia lukker computeren med et smæk.",
-        "Hun løber ind og bygger verdens største hule sammen med børnene – og skemaet må vente til i morgen!"
-      ]],
-      ["Reformtempoet og den store rystetur", "bureaukrati", "car", [
-        "Hop ind i den store reform-rutsjebane! Spænd sikkerhedsselen, for nu går det stærkt!",
-        "Mandag laver vi skolen om, tirsdag vender vi hospitalet på hovedet, og onsdag flytter vi skiltene.",
-        "Lærerne og sygeplejerskerne holder godt fast i bordkanten, mens alting ryster og snurrer rundt.",
-        "Lige som alle har vænnet sig til de nye regler, råber direktøren: 'Nu drejer vi til venstre i stedet!'",
-        "Alle er helt rundforvirrede og har glemt, hvad de egentlig skulle lave før frokost.",
-        "Endelig trykker nogen på stopknappen, så alle kan få lov til at gøre deres arbejde i fred og ro!"
-      ]],
-      ["Regnearkskongen og hans uendelige faner", "bureaukrati", "man", [
-        "I sit høje tårn sidder Regnearkskongen med en krone af papirclips og et tastatur af guld.",
-        "Han elsker tal! Han har lavet et regneark med firehundrede faner i alle regnbuens farver.",
-        "I fane 12 står der, hvor mange blyanter der er i landet, og i fane 89 står der, hvor lange de er.",
-        "Hvis et tal er grønt, smiler kongen. Hvis et tal er rødt, rynker han brynene og laver en ny fane.",
-        "Men en dag kigger kongen ud ad vinduet og opdager, at virkeligheden slet ikke ligner hans felter.",
-        "Han lukker regnearket ned, går ned i haven og tæller rigtige jordbær i stedet!"
-      ]],
-      ["Ressourceforløbet: Den lange vej til ingenting", "bureaukrati", "man", [
-        "Søren har fået ondt i ryggen og kan ikke længere løfte de tunge kasser på lageret.",
-        "Nu skal Søren ud på det lange ressourceforløb for at finde ud af, hvad hans ryg kan holde til.",
-        "Først går han en tur i skoven med en konsulent, så klipper han papirfigurer i fire uger.",
-        "Derefter skal han vente seks måneder på en lægeerklæring, der bliver væk i posten.",
-        "Årene går, og Søren bliver ældre og ældre, mens hans mappe på kontoret bliver tykkere og tykkere.",
-        "Til sidst finder Søren selv en lille stol ved søen, hvor han sælger is til glade børn i solen!"
-      ]],
-      ["Robusthed: En historie om, hvad der blev skåret væk", "bureaukrati", "scissors", [
-        "På det store møde siger chefen: 'Nu skal vores organisation være ekstra robust og slank!'",
-        "De skærer ekstravagten væk, de skærer lageret af gummihandsker væk, og de skærer pausen væk.",
-        "'Se hvor hurtigt og effektivt det hele kører nu!' siger de og klapper hinanden på skulderen.",
-        "Men en tirsdag bliver to medarbejdere forkølede på samme tid, og der er ingen til at tage over.",
-        "Nu står det hele stille, fordi der ikke var nogen plads tilbage til en lille smule uheld.",
-        "De lærer, at ægte robusthed er at have lidt ekstra hænder og lidt ekstra tid i baghånden!"
-      ]],
-      ["Sagen, der blev ældre end sin sagsbehandler", "bureaukrati", "bunny", [
-        "I arkivets allerbagerste skuffe ligger en gul mappe med rødt bånd om fra helt gamle dage.",
-        "Den handler om et lille plankeværk, der blev bygget tre centimeter for tæt på en hæk.",
-        "Sagsbehandleren Poul fik sagen, da han var helt ung og havde masser af krøller på hovedet.",
-        "Poul gik på pension, og unge Katrine overtog mappen, skrev tre breve og sendte den til vurdering.",
-        "Sagen holdt fødselsdag hvert år med lys i lagkagen nede i kælderen under rådhuset.",
-        "Da sagens ejer til sidst kom forbi, var plankeværket for længst rådnet væk af sig selv!"
-      ]],
-      ["Scan-selv-monsteret i supermarkedet", "digital", "bear", [
-        "Mor og lille Noah er nede i supermarkedet for at købe mælk, bananer og en pakke kiks.",
-        "Alle de almindelige kasser er lukkede, så de må hen til det store Scan-selv-monster!",
-        "Mor kører bananerne hen over stregkoden. BIIIP! 'Uventet vare i pakkeområdet!' råber monsteret.",
-        "Mor løfter bananerne op og lægger dem ned igen. BIIIP! Nu blinker en rød lampe over deres hoveder.",
-        "Noah gemmer sig bag mors ben, mens de venter på en medarbejder med et nøglekort til at redde dem.",
-        "Endelig slipper de fri med deres mælk og kiks – og Noah synes, det var mere spændende end tivoli!"
-      ]],
-      ["Signalfejl: Hele landets historie", "trafik", "train", [
-        "Der var engang et lille land med tusind broer, grønne marker og et meget langt jernbanespor.",
-        "Hver morgen skulle togene køre fra øst til vest med glade mennesker, der skulle på arbejde og i skole.",
-        "Men hver gang det regnede, sneede, blæste eller solen skinnede for kraftigt, blinkede det rødt.",
-        "'Signalfejl!' stod der i avisen om mandagen, om onsdagen og hele søndagen med.",
-        "De købte nye kabler, nye computere og nye kasketter til togførerne, men lamperne drillede stadig.",
-        "Til sidst lærte hele landet at tage en god bog med i tasken – og nyde turen i ro og mag!"
-      ]],
-      ["Skattevejledningen på 438.375 sider: godnathistorien der aldrig slutter", "bureaukrati", "grandma", [
-        "Lille Sofie kan ikke falde i søvn, så far tager en helt særlig bog ned fra den øverste hylde.",
-        "Det er den store Skattevejledning på firehundrede-og-otteogtredive-tusinde sider!",
-        "Far sætter sig på sengekanten og begynder at læse op med sin allerblødeste godnatstemme:",
-        "'Paragraf 14, stykke 3, litra B om fradrag for befordring ved særlige erhvervsmæssige forhold...'",
-        "Allerede på side to gaber Sofies bamse kæmpestort, og på side fire lukker Sofie øjnene.",
-        "Far når kun til side syv, før han selv falder i søvn oven på dynen – og der er stadig 438.368 sider igen!"
-      ]],
-      ["Supercykelstien til Lille Landsby (hvor bussen holdt op med at køre)", "trafik", "bicycle", [
-        "I Lille Landsby langt ude på landet blev den gamle rutebil sparet væk en kold vinterdag.",
-        "Folk kløede sig i nakken: Hvordan skulle bedstemor nu komme ind til lægen i den store by?",
-        "Kommunen fik en strålende idé! De malede en bred, orange stribe på landevejen: En supercykelsti!",
-        "'Nu kan I bare cykle de tyve kilometer i modvind og regnvejr!' sagde borgmesteren glad.",
-        "Bedstemor tog sin cykelhjelm på, hoppede op på sin gamle havelåge og trådte i pedalerne.",
-        "Hun kom frem med røde kinder og stærke ben – men hun savnede nu stadig det varme bussæde!"
-      ]],
-      ["Telefonkøen og den digitale selvbetjening", "digital", "phone", [
-        "Bååt, bååt, bååt! Velkommen til den evige telefonkø, hvor tiden går helt i stå.",
-        "En venlig stemme siger hvert tiende sekund: 'Vidste du, at du kan klare det hele på vores hjemmeside?'",
-        "Mads har allerede prøvet hjemmesiden i to timer, og den sendte ham hen til telefonnummeret!",
-        "Nu sidder Mads i en cirkel af båt-lyde og klavermusik, mens hans kaffe bliver helt kold.",
-        "Da der endelig er nogen, der tager røret, bliver forbindelsen afbrudt med et lille klik.",
-        "Mads går en lang tur i skoven i stedet – der er der nemlig aldrig kø!"
-      ]],
-      ["De tomme kaserner og de fyldte konsulentkontrakter", "bureaukrati", "man", [
-        "Ude ved heden ligger en stor, rød kaserne med knuste ruder og mælkebøtter i gårdspladsen.",
-        "Her boede før i tiden hundrede soldater, der pudsede støvler og marcherede i takt.",
-        "Nu er kasernen tom, men inde i byen sidder tyve konsulenter i fine jakkesæt ved et glastavle-bord.",
-        "De skriver en rapport på trehundrede sider om, hvordan man bedst kan bruge den tomme kaserne.",
-        "Rapporten koster det samme som ti nye tage til bygningen, men den har meget flotte farvegrafer.",
-        "Imens flytter en familie af ugler ind på kasernens loft og holder fest hver eneste nat!"
-      ]],
-      ["Cykel-Camilla planlægger hele landets veje fra Indre By", "trafik", "bicycle", [
-        "Cykel-Camilla bor i en smart lejlighed midt i Indre By og elsker sin lette racercykel.",
-        "Fra sit vindue kan hun se tre caféer, en metrostation og en cykelsti med varme i asfalten.",
-        "Camilla har fået til opgave at planlægge alle vejene i hele landet – også helt ude på vestkysten!",
-        "'Hvorfor har folk derude så store biler?' spørger Camilla og tegner en cykelsti tværs over en pløjemark.",
-        "Da mælkemanden skal hente mælk hos bondemanden, er landevejen lavet om til en smal sti med blomsterkummer.",
-        "Camilla tager ud på besøg i gummistøvler og opdager, at en traktor altså fylder lidt mere end en ladcykel!"
-      ]],
-      ["Kaffebar-Katrine styrer Udkantsdanmark fra Islands Brygge", "bureaukrati", "girl", [
-        "På Islands Brygge sidder Katrine ved vandet med en stor kop kaffe med havremælk og skum.",
-        "På sin bærbare computer styrer hun projekter for små øer og landsbyer langt mod vest.",
-        "Katrine laver en plan for, hvordan fiskerne i Thyborøn skal holde 'netværksmøder med fokus på synergi'.",
-        "Hun har aldrig været i Thyborøn, men hun har set et rigtig flot billede af en kutter på internettet.",
-        "Da fiskerne får Katrines plan med posten, bruger de papiret til at pakke friske rødspætter ind i.",
-        "Og rødspætterne smager helt fortrinligt!"
-      ]],
-      ["\"Verdensklasse!\" råbte kommunen, og det var kun middelmådigt", "bureaukrati", "man", [
-        "I Rødbyholm har de bygget en helt almindelig rundkørsel med tre små buske i midten.",
-        "Men da borgmesteren holder tale, råber han ud over pladsen: 'DET ER VERDENSKLASSE!'",
-        "Alting i kommunen er nu i verdensklasse: Skraldespandene, cykelstativerne og de lunkne frikadeller i kantinen.",
-        "Børnene i skolen begynder også at bruge ordet, når de har lavet en helt almindelig tegning.",
-        "'Min leverpostejmad er i verdensklasse i dag!' råber lille Lukas i spisepausen.",
-        "Til sidst har de brugt ordet så mange gange, at de må finde på et nyt ord, når noget virkelig er godt!"
-      ]],
-      ["Den sidste kædebutik i den tomme bymidte", "velfaerd", "girl", [
-        "I den gamle gågade i Lillekøbing plejede der at være både slagter, bager, boghandel og legetøjsbutik.",
-        "Men folk begyndte at købe alting på internettet eller i det store center ude ved motorvejen.",
-        "En efter en lukkede butikkerne, og nu står der kun én stor kædebutik tilbage midt på torvet.",
-        "Her kan man købe både sokker, stegepander, hundemad og plastikblomster til samme lave pris.",
-        "Ekspedienten keder sig lidt og vinker glad til duerne ude på den stille gågade.",
-        "En dag beslutter byens børn at åbne en rigtig limonadebod foran butikken – og pludselig kommer alle ud i solen!"
-      ]],
-      ["Vindmøllelandet, der gik i sort", "klima", "windmill", [
-        "Langt mod nord lå et land, der havde bygget tusindvis af høje, hvide vindmøller overalt.",
-        "Når vinden blæste, var der så meget strøm, at de næsten gav den væk gratis til naboerne.",
-        "De var så stolte af møllerne, at de rev de gamle kraftværker ned, fordi de syntes, de var gammeldags.",
-        "En kold vinteraften lagde tågen sig tungt over landet, og ikke en eneste vindmølle drejede rundt.",
-        "Klik! Lyset gik ud i alle husene, og el-bilerne stod stille i garagerne i det kolde mørke.",
-        "Folk tændte stearinlys, pakkede sig ind i uldtæpper og lærte, at det er klogt at have strøm til vindstille dage også!"
-      ]],
-      ["Den skudte problemborger: Om Pelle, der lå lige, hvor han faldt", "bureaukrati", "man", [
-        "Her er Pelle. Pelle bor lige ved skovkanten og har en termokande, en sammenrullet avis og et meget nysgerrigt blik.",
-        "En tirsdag går Pelle helt hen til det fine kommunale hegn. Han stiller et besværligt spørgsmål om et budget uden at være sky.",
-        "Bag en busk kigger Reguleringstilsynet i sin store kikkert. 'Åh nej,' hvisker han, 'den borger udviser uhensigtsmæssig adfærd i beboelseszone!'",
-        "Tilsynet finder sit reglement frem og siger højt og myndigt: 'PANG! Med hjemmel i paragraf 14 er du nu reguleret for manglende skyhed!'",
-        "Pelle bliver så overvældet af paragrafferne, at han lægger sig til at tage en meget lang lur lige dér i græsset, hvor han faldt.",
-        "Der kommer gul afspærringsstrimmel om Pelles sko, og kontoret skriver en tyk rapport om, at roen nu er genoprettet i hele kommunen."
-      ]],
-      ["Hunden Snusenberg, Head of Emotional Support", "velfaerd", "dog", [
-        "Mød hunden Snusenberg! Han er en blød og gylden kontorhund med et fint navneskilt: 'Head of Emotional Support'.",
-        "I stedet for flere hænder eller højere løn har ledelsen ansat Snusenberg til at logre glad ved kaffemaskinen. Vuf-vuf!",
-        "Når sagsbehandleren har 400 sager og sukker tungt, kommer Snusenberg hen med sin varme, våde snude og en blød pote.",
-        "Til trivselsmødet sidder Snusenberg med på en stol og spiser en lille godbid, mens de voksne klistrer gule lapper på tavlen.",
-        "Om eftermiddagen sover Snusenberg trygt og snorker stille under skrivebordet, mens bunken af sager vokser op til loftet.",
-        "Direktøren giver Snusenberg et klap på hovedet og skriver et opslag om, at arbejdsmiljøet aldrig har været blødere!"
-      ]]
-    ];
-
-    const BOOKS = RAW_BOOKS.map((b, idx) => ({
-      id: idx + 1,
-      title: b[0],
-      category: b[1],
-      hero: b[2],
-      pages: b[3],
-      palette: PALETTES[idx % PALETTES.length]
-    }));
-
-    // =========================================================================
-    // MODULÆR SVG-ILLUSTRATOR (TEGNER EN CHARMERENDE SCENE TIL HVER SIDE)
-    // =========================================================================
-    function buildIllustrationSVG(book, pageIndex) {
-      const p = book.palette;
-      const seed = (book.id * 17 + pageIndex * 31) % 100;
-      const sunX = 60 + (seed * 2.6);
-      const cloudOffset = (seed % 40) - 20;
-
-      let character = '';
-      const cx = 195 + ((pageIndex % 3) - 1) * 28;
-      const cy = 185;
-
-      if (book.hero === 'bunny') {
-        character = `
-          <g transform="translate(${cx},${cy})">
-            <ellipse cx="-12" cy="-58" rx="8" ry="26" fill="#FFF" stroke="#2D2622" stroke-width="3.5" transform="rotate(-8 -12 -58)"/>
-            <ellipse cx="12" cy="-58" rx="8" ry="26" fill="#FFF" stroke="#2D2622" stroke-width="3.5" transform="rotate(8 12 -58)"/>
-            <ellipse cx="-12" cy="-58" rx="4" ry="17" fill="#FFC2D1" transform="rotate(-8 -12 -58)"/>
-            <ellipse cx="12" cy="-58" rx="4" ry="17" fill="#FFC2D1" transform="rotate(8 12 -58)"/>
-            <rect x="-22" y="-12" width="44" height="48" rx="16" fill="${p.accent}" stroke="#2D2622" stroke-width="3.5"/>
-            <polygon points="0,-8 -6,12 0,20 6,12" fill="#FFE66D" stroke="#2D2622" stroke-width="2.5"/>
-            <circle cx="0" cy="-26" r="24" fill="#FFF" stroke="#2D2622" stroke-width="3.5"/>
-            <circle cx="-8" cy="-28" r="3" fill="#2D2622"/><circle cx="8" cy="-28" r="3" fill="#2D2622"/>
-            <polygon points="-4,-21 4,-21 0,-16" fill="#FF8FA3"/>
-            <path d="M -6 -14 Q 0 -9 6 -14" fill="none" stroke="#2D2622" stroke-width="2.5" stroke-linecap="round"/>
-          </g>`;
-      } else if (book.hero === 'bear') {
-        character = `
-          <g transform="translate(${cx},${cy})">
-            <circle cx="-20" cy="-44" r="10" fill="#C68B59" stroke="#2D2622" stroke-width="3.5"/>
-            <circle cx="20" cy="-44" r="10" fill="#C68B59" stroke="#2D2622" stroke-width="3.5"/>
-            <rect x="-26" y="-10" width="52" height="50" rx="18" fill="${p.accent}" stroke="#2D2622" stroke-width="3.5"/>
-            <circle cx="0" cy="-26" r="25" fill="#C68B59" stroke="#2D2622" stroke-width="3.5"/>
-            <ellipse cx="0" cy="-20" rx="11" ry="8" fill="#F3D5B5"/>
-            <circle cx="-9" cy="-30" r="3" fill="#2D2622"/><circle cx="9" cy="-30" r="3" fill="#2D2622"/>
-            <circle cx="0" cy="-22" r="3.5" fill="#2D2622"/>
-            <path d="M -6 -16 Q 0 -11 6 -16" fill="none" stroke="#2D2622" stroke-width="2.5" stroke-linecap="round"/>
-          </g>`;
-      } else if (book.hero === 'dog') {
-        character = `
-          <g transform="translate(${cx},${cy})">
-            <path d="M 24 18 Q 48 0 42 -16" fill="none" stroke="#E9A84C" stroke-width="10" stroke-linecap="round"/>
-            <path d="M 24 18 Q 48 0 42 -16" fill="none" stroke="#2D2622" stroke-width="3" stroke-linecap="round"/>
-            <rect x="-28" y="-8" width="56" height="48" rx="20" fill="#F4B95A" stroke="#2D2622" stroke-width="3.5"/>
-            <rect x="-22" y="-10" width="44" height="9" rx="4" fill="#FF6B5B" stroke="#2D2622" stroke-width="2.5"/>
-            <rect x="-18" y="-2" width="36" height="16" rx="4" fill="#FFFDF7" stroke="#2D2622" stroke-width="2.5"/>
-            <text x="0" y="9" text-anchor="middle" font-weight="800" font-size="7.5" fill="#2D2622">SUPPORT</text>
-            <circle cx="0" cy="-28" r="24" fill="#F4B95A" stroke="#2D2622" stroke-width="3.5"/>
-            <ellipse cx="-24" cy="-22" rx="8" ry="18" fill="#D99438" stroke="#2D2622" stroke-width="3" transform="rotate(12 -24 -22)"/>
-            <ellipse cx="24" cy="-22" rx="8" ry="18" fill="#D99438" stroke="#2D2622" stroke-width="3" transform="rotate(-12 24 -22)"/>
-            <ellipse cx="0" cy="-20" rx="12" ry="9" fill="#FDE4B8"/>
-            <circle cx="-9" cy="-31" r="3.2" fill="#2D2622"/><circle cx="9" cy="-31" r="3.2" fill="#2D2622"/>
-            <ellipse cx="0" cy="-22" rx="5" ry="3.5" fill="#2D2622"/>
-            <path d="M -6 -15 Q 0 -9 6 -15" fill="none" stroke="#2D2622" stroke-width="2.5" stroke-linecap="round"/>
-          </g>`;
-      } else if (book.hero === 'train' || book.hero === 'bus' || book.hero === 'car') {
-        const bodyCol = book.hero === 'train' ? '#3D405B' : (book.hero === 'bus' ? '#FFE66D' : '#FF6B5B');
-        character = `
-          <g transform="translate(${cx - 55}, 135)">
-            <rect x="0" y="15" width="120" height="62" rx="14" fill="${bodyCol}" stroke="#2D2622" stroke-width="3.5"/>
-            <rect x="14" y="26" width="26" height="22" rx="5" fill="#BDE0FE" stroke="#2D2622" stroke-width="2.5"/>
-            <rect x="48" y="26" width="26" height="22" rx="5" fill="#BDE0FE" stroke="#2D2622" stroke-width="2.5"/>
-            <rect x="82" y="26" width="26" height="22" rx="5" fill="#BDE0FE" stroke="#2D2622" stroke-width="2.5"/>
-            <circle cx="28" cy="80" r="14" fill="#2D2622"/><circle cx="28" cy="80" r="6" fill="#FFF"/>
-            <circle cx="92" cy="80" r="14" fill="#2D2622"/><circle cx="92" cy="80" r="6" fill="#FFF"/>
-          </g>`;
-      } else if (book.hero === 'windmill') {
-        character = `
-          <g transform="translate(${cx}, 165)">
-            <polygon points="-22,65 -8,-40 8,-40 22,65" fill="#FFF" stroke="#2D2622" stroke-width="3.5"/>
-            <g transform="translate(0,-40) rotate(${pageIndex * 28})">
-              <rect x="-4" y="-58" width="8" height="116" rx="4" fill="#FFE66D" stroke="#2D2622" stroke-width="3"/>
-              <rect x="-58" y="-4" width="116" height="8" rx="4" fill="#FFE66D" stroke="#2D2622" stroke-width="3"/>
-              <circle cx="0" cy="0" r="9" fill="${p.accent}" stroke="#2D2622" stroke-width="3"/>
-            </g>
-          </g>`;
-      } else if (book.hero === 'phone') {
-        character = `
-          <g transform="translate(${cx}, 165)">
-            <rect x="-34" y="-56" width="68" height="112" rx="16" fill="#2D2622"/>
-            <rect x="-27" y="-44" width="54" height="86" rx="8" fill="#BDE0FE"/>
-            <circle cx="-10" cy="-12" r="4" fill="#2D2622"/><circle cx="10" cy="-12" r="4" fill="#2D2622"/>
-            <path d="M -10 6 Q 0 16 10 6" fill="none" stroke="#2D2622" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="0" cy="49" r="4" fill="#FFF"/>
-          </g>`;
-      } else if (book.hero === 'ship') {
-        character = `
-          <g transform="translate(${cx}, 175)">
-            <rect x="-35" y="-28" width="70" height="32" rx="8" fill="#FFF" stroke="#2D2622" stroke-width="3.5"/>
-            <rect x="-12" y="-48" width="24" height="22" rx="4" fill="${p.accent}" stroke="#2D2622" stroke-width="3"/>
-            <polygon points="-68,4 68,4 48,38 -48,38" fill="#3A86FF" stroke="#2D2622" stroke-width="3.5"/>
-          </g>`;
-      } else if (book.hero === 'bicycle') {
-        character = `
-          <g transform="translate(${cx}, 185)">
-            <circle cx="-38" cy="18" r="22" fill="none" stroke="#2D2622" stroke-width="4.5"/>
-            <circle cx="38" cy="18" r="22" fill="none" stroke="#2D2622" stroke-width="4.5"/>
-            <polyline points="-38,18 -6,-12 24,-12 38,18" fill="none" stroke="${p.accent}" stroke-width="4.5" stroke-linejoin="round"/>
-            <line x1="-6" y1="-12" x2="4" y2="18" stroke="${p.accent}" stroke-width="4.5"/>
-          </g>`;
-      } else if (book.hero === 'scissors') {
-        character = `
-          <g transform="translate(${cx}, 168)">
-            <line x1="-45" y1="-25" x2="35" y2="25" stroke="#ADB5BD" stroke-width="9" stroke-linecap="round"/>
-            <line x1="-45" y1="25" x2="35" y2="-25" stroke="#CED4DA" stroke-width="9" stroke-linecap="round"/>
-            <circle cx="42" cy="-28" r="15" fill="none" stroke="${p.accent}" stroke-width="6"/>
-            <circle cx="42" cy="28" r="15" fill="none" stroke="${p.accent}" stroke-width="6"/>
-          </g>`;
-      } else {
-        const hairCol = book.hero === 'grandma' ? '#CED4DA' : (book.hero === 'girl' ? '#D4A373' : '#5C3A21');
-        const isLyingPelle = (book.id === 60 && pageIndex === 4);
-        const rot = isLyingPelle ? 'rotate(-90)' : '';
-        character = `
-          <g transform="translate(${cx},${isLyingPelle ? 210 : cy}) ${rot}">
-            <rect x="-22" y="-8" width="44" height="48" rx="16" fill="${p.accent}" stroke="#2D2622" stroke-width="3.5"/>
-            <circle cx="0" cy="-28" r="23" fill="#FFDFC4" stroke="#2D2622" stroke-width="3.5"/>
-            <path d="M -23 -32 Q 0 -56 23 -32 Q 14 -42 -14 -42 Z" fill="${hairCol}" stroke="#2D2622" stroke-width="3"/>
-            <circle cx="-8" cy="-28" r="3" fill="#2D2622"/><circle cx="8" cy="-28" r="3" fill="#2D2622"/>
-            <path d="M -6 -17 Q 0 -11 6 -17" fill="none" stroke="#2D2622" stroke-width="2.8" stroke-linecap="round"/>
-          </g>`;
-      }
-
-      const props = [
-        `<rect x="305" y="165" width="44" height="54" rx="8" fill="#FFFDF7" stroke="#2D2622" stroke-width="3"/><line x1="315" y1="182" x2="339" y2="182" stroke="#2D2622" stroke-width="3"/><line x1="315" y1="196" x2="339" y2="196" stroke="#2D2622" stroke-width="3"/>`,
-        `<rect x="302" y="175" width="46" height="44" rx="10" fill="#FFE66D" stroke="#2D2622" stroke-width="3"/><circle cx="325" cy="197" r="9" fill="${p.accent}"/>`,
-        `<circle cx="326" cy="155" r="26" fill="#52B788" stroke="#2D2622" stroke-width="3"/><rect x="321" y="180" width="10" height="42" fill="#8D5B4C" stroke="#2D2622" stroke-width="2.5"/>`,
-        `<rect x="296" y="102" width="76" height="44" rx="14" fill="#FFFDF7" stroke="#2D2622" stroke-width="3"/><text x="334" y="129" text-anchor="middle" font-weight="800" font-size="14" fill="${p.accent}">SIDE ${pageIndex + 1}</text>`,
-        `<path d="M 315 150 C 315 138 327 138 327 148 C 327 138 339 138 339 150 C 339 162 327 170 327 170 C 327 170 315 162 315 150 Z" fill="#FF6B5B" stroke="#2D2622" stroke-width="2.5"/>`,
-        `<polygon points="326,135 333,152 351,152 337,163 342,180 326,170 310,180 315,163 301,152 319,152" fill="#FFE66D" stroke="#2D2622" stroke-width="3"/>`
-      ];
-
-      return `
-        <svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg">
-          <rect width="400" height="260" fill="${p.sky}"/>
-          <circle cx="${sunX}" cy="46" r="22" fill="#FFE66D" opacity="0.9"/>
-          <g fill="#FFF" opacity="0.88" transform="translate(${cloudOffset},0)">
-            <circle cx="95" cy="48" r="14"/><circle cx="114" cy="43" r="18"/><circle cx="132" cy="49" r="13"/>
-          </g>
-          <path d="M 0 205 Q 130 182 260 204 T 400 198 L 400 260 L 0 260 Z" fill="${p.ground}"/>
-          ${character}
-          ${props[pageIndex % props.length]}
-        </svg>
-      `;
-    }
-
-    // =========================================================================
-    // APP-LOGIK & RENDERING
-    // =========================================================================
-    let activeCategory = 'alle';
-    let searchQuery = '';
-    let currentBook = null;
-    let currentPage = 0;
-    let readIds = new Set();
-
-    try {
-      const saved = JSON.parse(localStorage.getItem('snutteReadBooks') || '[]');
-      if (Array.isArray(saved)) readIds = new Set(saved);
-    } catch (e) {}
-
-    function updateCounters() {
-      document.getElementById('readCounter').textContent = readIds.size;
-      document.getElementById('totalCounter').textContent = BOOKS.length;
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById('categoryBar');
-      bar.innerHTML = CATEGORIES.map(c => `
-        <button class="cat-btn ${activeCategory === c.id ? 'active' : ''}" onclick="setCategory('${c.id}')">
-          ${c.label}
-        </button>
-      `).join('');
-    }
-
-    function setCategory(id) {
-      activeCategory = id;
-      renderCategories();
-      renderBookshelf();
-    }
-
-    function handleSearch(val) {
-      searchQuery = val.trim().toLowerCase();
-      renderBookshelf();
-    }
-
-    function resetFilters() {
-      activeCategory = 'alle';
-      searchQuery = '';
-      document.getElementById('searchInput').value = '';
-      renderCategories();
-      renderBookshelf();
-    }
-
-    function renderBookshelf() {
-      const filtered = BOOKS.filter(b => {
-        const matchCat = activeCategory === 'alle' || b.category === activeCategory;
-        const matchSearch = !searchQuery ||
-          b.title.toLowerCase().includes(searchQuery) ||
-          b.pages.some(txt => txt.toLowerCase().includes(searchQuery));
-        return matchCat && matchSearch;
-      });
-
-      const grid = document.getElementById('bookshelfGrid');
-      const empty = document.getElementById('emptyState');
-      const countEl = document.getElementById('resultCount');
-
-      countEl.textContent = filtered.length === BOOKS.length
-        ? `Viser alle ${BOOKS.length} Lomme-Hæfter på hylden`
-        : `Viser ${filtered.length} af ${BOOKS.length} Snutte-Bøger`;
-
-      if (filtered.length === 0) {
-        grid.innerHTML = '';
-        empty.style.display = 'block';
-        return;
-      }
-
-      empty.style.display = 'none';
-      grid.innerHTML = filtered.map(b => `
-        <article class="book-card" onclick="openBook(${b.id})">
-          <div class="book-spine"></div>
-          <div class="book-cover-art" style="background:${b.palette.card};">
-            ${buildIllustrationSVG(b, 0)}
-          </div>
-          <div class="book-body">
-            <div class="book-num">
-              <span>Bog #${b.id}</span>
-              <span>${readIds.has(b.id) ? '⭐ Læst' : '6 sider'}</span>
-            </div>
-            <h3 class="book-title">${b.title}</h3>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    function openBook(id) {
-      currentBook = BOOKS.find(b => b.id === id);
-      if (!currentBook) return;
-      currentPage = 0;
-      readIds.add(id);
-      try {
-        localStorage.setItem('snutteReadBooks', JSON.stringify([...readIds]));
-      } catch (e) {}
-      updateCounters();
-      renderBookshelf();
-      renderReaderPage();
-      document.getElementById('readerModal').classList.add('open');
-    }
-
-    function openRandomBook() {
-      const random = BOOKS[Math.floor(Math.random() * BOOKS.length)];
-      openBook(random.id);
-    }
-
-    function closeReader() {
-      try {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-      } catch (e) {}
-      document.getElementById('readerModal').classList.remove('open');
-    }
-
-    function changePage(delta) {
-      if (!currentBook) return;
-      const next = currentPage + delta;
-      if (next >= 0 && next < currentBook.pages.length) {
-        currentPage = next;
-        renderReaderPage();
-      }
-    }
-
-    function renderReaderPage() {
-      if (!currentBook) return;
-      document.getElementById('modalBookTitle').textContent = `#${currentBook.id} • ${currentBook.title}`;
-      document.getElementById('modalIllustration').innerHTML = buildIllustrationSVG(currentBook, currentPage);
-      document.getElementById('modalPageText').textContent = currentBook.pages[currentPage];
-
-      document.getElementById('prevBtn').disabled = currentPage === 0;
-      document.getElementById('prevBtn').style.opacity = currentPage === 0 ? '0.45' : '1';
-      document.getElementById('nextBtn').textContent = currentPage === currentBook.pages.length - 1 ? '🎉 Færdig!' : 'Næste ➡️';
-      document.getElementById('nextBtn').onclick = currentPage === currentBook.pages.length - 1 ? closeReader : () => changePage(1);
-
-      document.getElementById('pageDots').innerHTML = currentBook.pages.map((_, idx) => `
-        <div class="dot ${idx === currentPage ? 'active' : ''}" onclick="currentPage=${idx};renderReaderPage();"></div>
-      `).join('');
-    }
-
-    function speakCurrentPage() {
-      if (!currentBook) return;
-      try {
-        if (!window.speechSynthesis) return;
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(currentBook.pages[currentPage]);
-        utter.lang = 'da-DK';
-        utter.rate = 0.95;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // PRINT- & HÆFTEVISNING (OPTMIERET TIL SAFARI & ONEDRIVE PÅ IPAD/IPHONE)
-    // =========================================================================
-    function buildBookletInnerHTML(book) {
-      const pagesHtml = book.pages.map((text, idx) => `
-        <div class="print-page-card">
-          <div class="print-page-num">Side ${idx + 1} af ${book.pages.length}</div>
-          <div class="print-page-svg">${buildIllustrationSVG(book, idx)}</div>
-          <div class="print-page-text">${text}</div>
-        </div>
-      `).join('');
-
-      return `
-        <div class="print-cover">
-          <div class="print-cover-badge">De Store Små Bøger • Snutte-Bog #${book.id}</div>
-          <h2>${book.title}</h2>
-          <div class="print-cover-art">${buildIllustrationSVG(book, 0)}</div>
-        </div>
-        <div class="print-grid">
-          ${pagesHtml}
-        </div>
-      `;
-    }
-
-    function openPrintView() {
-      if (!currentBook) return;
-      try {
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-      } catch (e) {}
-
-      document.getElementById('print-booklet-content').innerHTML = buildBookletInnerHTML(currentBook);
-      document.body.classList.add('is-printing-mode');
-      window.scrollTo(0, 0);
-    }
-
-    function closePrintView() {
-      document.body.classList.remove('is-printing-mode');
-      window.scrollTo(0, 0);
-    }
-
-    function triggerBrowserPrint() {
-      try {
-        window.focus();
-        window.print();
-      } catch (e) {}
-    }
-
-    function downloadBookletFile() {
-      if (!currentBook) return;
-      const bookletMarkup = buildBookletInnerHTML(currentBook);
-      const safeSlug = currentBook.title
-        .toLowerCase()
-        .replace(/[^a-z0-9æøå]+/gi, '-')
-        .replace(/^-+|-+$/g, '')
-        .slice(0, 40) || ('snutte-bog-' + currentBook.id);
-
-      const standaloneHtml = `<!DOCTYPE html>
-<html lang="da">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${currentBook.title} – Printvenligt Lomme-Hæfte</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #FFFFFF;
-      color: #2D2622;
-      padding: 18px;
-    }
-    .top-bar {
-      max-width: 800px;
-      margin: 0 auto 16px;
-      padding: 12px 16px;
-      background: #FFF8E8;
-      border: 3px solid #2D2622;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .print-btn {
-      background: #FF6B5B;
-      color: #FFF;
-      border: 3px solid #2D2622;
-      border-radius: 14px;
-      padding: 10px 18px;
-      font-weight: 800;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .sheet { max-width: 800px; margin: 0 auto; }
-    .print-cover {
-      border: 3px solid #2D2622;
-      border-radius: 18px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 18px;
-      background: #FFFDF7;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    .print-cover-badge {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: #6A5C52;
-      margin-bottom: 4px;
-    }
-    .print-cover h2 { font-size: 22px; font-weight: 900; margin-bottom: 10px; }
-    .print-cover-art {
-      max-width: 260px;
-      margin: 0 auto;
-      border: 2px solid #2D2622;
-      border-radius: 12px;
-      overflow: hidden;
-    }
-    .print-cover-art svg { width: 100%; height: auto; display: block; }
-    .print-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
-    }
-    @media (max-width: 560px) { .print-grid { grid-template-columns: 1fr; } }
-    .print-page-card {
-      border: 2px solid #2D2622;
-      border-radius: 14px;
-      padding: 12px;
-      background: #FFFFFF;
-      break-inside: avoid;
-      page-break-inside: avoid;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .print-page-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: #6A5C52;
-      margin-bottom: 6px;
-      text-transform: uppercase;
-    }
-    .print-page-svg {
-      border: 2px solid #2D2622;
-      border-radius: 10px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-    .print-page-svg svg { width: 100%; height: auto; display: block; }
-    .print-page-text { font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center; }
-    @media print {
-      @page { size: A4 portrait; margin: 12mm; }
-      body { padding: 0; }
-      .top-bar { display: none !important; }
-      .print-grid { grid-template-columns: 1fr 1fr !important; }
-    }
-  </style>
-</head>
-<body>
-  <div class="top-bar">
-    <strong>De Store Små Bøger • Printklart Lomme-Hæfte</strong>
-    <button class="print-btn" onclick="window.print()">🖨️ Udskriv hæfte</button>
+    <div class="reader-body" id="reader-swipe-area">
+      <div class="page-art" id="page-art"></div>
+      <div class="page-text-box" id="page-text"></div>
+    </div>
+    <div class="reader-footer">
+      <button class="btn" id="prev-btn" onclick="changePage(-1)">← Forrige</button>
+      <div class="dots" id="page-dots"></div>
+      <button class="btn btn-primary" id="next-btn" onclick="changePage(1)">Næste →</button>
+    </div>
   </div>
-  <div class="sheet">${bookletMarkup}</div>
-</body>
-</html>`;
+</div>
 
-      try {
-        const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${safeSlug}.html`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-      } catch (e) {}
-    }
+<!-- PRINT / BOOKLET VIEW -->
+<div id="print-view">
+  <div class="print-toolbar">
+    <div>
+      <strong>🖨️ Print- & Hæftevisning (A4)</strong><br>
+      <small>Tip på iPad: Tryk på <b>Udskriv nu</b> eller brug Safaris <b>Del (↑) → Udskriv</b>.</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Udskriv nu</button>
+      <button class="btn" onclick="downloadSingleBook()">💾 Gem hæfte som fil</button>
+      <button class="btn" onclick="closePrintView()">← Tilbage</button>
+    </div>
+  </div>
+  <div class="booklet-grid" id="booklet-grid"></div>
+</div>
 
-    // Start straks ved indlæsning
-    updateCounters();
-    renderCategories();
-    renderBookshelf();
-  </script>
+<script>
+const CATEGORIES = [
+  { id: "all", label: "📚 Alle bøger" },
+  { id: "kontor", label: "🐰 Kontor & Reformer" },
+  { id: "digital", label: "📱 Apps & Digital" },
+  { id: "trafik", label: "🚂 Tog, Bus & Klima" },
+  { id: "hverdag", label: "🧸 Kommune & Hverdag" }
+];
+
+const PALETTES = [
+  { bg: "#fef1e6", hill: "#b8e0d2", accent: "#e06d53" },
+  { bg: "#eaf4fc", hill: "#cdeac0", accent: "#3b82f6" },
+  { bg: "#fdf2f8", hill: "#fde68a", accent: "#db2777" },
+  { bg: "#f3f0ff", hill: "#bbf7d0", accent: "#7c3aed" },
+  { bg: "#fffbeb", hill: "#fed7aa", accent: "#d97706" }
+];
+
+const BOOKS_RAW = [
+  ["Kontorkaninen Karl administrerer Kontorkaninen Kim", "kontor", "rabbit", "Her er Kontorkaninen Karl. Han har pudset sine runde briller og gjort sit fine stempel klar.", "Overfor ham sidder Kontorkaninen Kim. Kim har også et stempel og en meget vigtig mappe.", "Karl skriver et skema om, hvornår Kim må spise sin gulerod.", "Kim skriver et notat om, at Karls skema skal godkendes i udvalget.", "De stempler og arkiverer hele dagen, til skrivebordet bugner af papir.", "Til sidst husker ingen, hvad de lavede, men alle blanketter er udfyldt!"],
+  ["Den store affaldsprofessor: Mie sorterer til doktorgraden", "hverdag", "recycle", "Her er Mie. Hun står i sit køkken med elleve forskellige spande.", "En spand til blød plast, en til hård plast og en til plast, der måske er blød.", "Mie måler en yoghurtbæger-kant med lineal og slår op i et tykt leksikon.", "Hun læser en afhandling om, hvorvidt pizzabakken har en fedtplet.", "Nu har Mie sorteret i fire timer og har kun ét æbleskrog tilbage.", "Tillykke Mie! Du er nu doktor i affald, men skraldebilen kørte for en time siden."],
+  ["Mellemlederen Mikkel og det manglende mandat", "kontor", "rabbit", "Mød Mellemlederen Mikkel. Han har en fin skjorte og et meget venligt smil.", "Mikkel sidder midt mellem chefen på øverste etage og dem, der laver arbejdet.", "Når nogen spørger om lov, siger Mikkel: 'Lad os lige vende den opad.'", "Mikkel har en rygsæk fuld af møder, men slet ingen nøgle til skabet.", "Han nikker klogt og skriver tre stikord på en gul post-it.", "Ingen ved helt hvad Mikkel må bestemme, men han gør det med stor energi!"],
+  ["Telefonsvareren synger: Nationalsangen for små og store", "digital", "phone", "Bip-bop! Her er den venlige telefonsvarer, der elsker at tale længe.", "Du ringer bare for at spørge, hvornår biblioteket lukker i dag.", "Først skal du trykke 1 for dansk, 2 for selvbetjening og 3 for at vente.", "Så spiller telefonsvareren hele nationalsangen på blokfløjte og harpe.", "'Vidste du, at du kan finde svaret på vores hjemmeside?' synger stemmen.", "Da sangen er slut, er klokken fire, og kontoret er gået hjem."],
+  ["Skinne-Sofie og de sorte tog", "trafik", "train", "Her er Skinne-Sofie på perronen med sin madpakke og sin køreplan.", "Sofie venter på det røde lyntog, der skal køre hende hen til farmor.", "Pludselig blinker tavlen: 'Toget er forsinket på ubestemt tid.'", "Forbi suser et mystisk sort tog uden stop og uden passagerer.", "Højttaleren skratter: 'Vi indsætter en togbus om femogfyrre minutter.'", "Sofie spiser sin leverpostejmad på bænken og vinker til næste sorte tog."],
+  ["Beredskabsbamsen opdaterer sin LinkedIn", "kontor", "bear", "Her er Beredskabsbamsen. Han har sikkerhedshjelm på og tre dåser flåede tomater.", "Bamsen har lavet en vigtig tjekliste for vand, lommelygte og knækbrød.", "Men før han tjekker batterierne, åbner han sin bærbare computer.", "'Ydmyg og stolt over at dele min nye krise-strategi,' skriver bamsen.", "Han får fireogtyve likes fra andre bamser med bløde poter.", "Nu er bamsen helt klar til stormvejr — bare internettet ikke går ned!"],
+  ["Callcenter-Carla og det store 'det kan jeg desværre ikke sige'", "digital", "phone", "Callcenter-Carla har et smart headset på og en varm kop te.", "Telefonen ringer. En borger spørger, hvorfor hans sag står stille.", "Carla kigger på sin skærm, hvor der kun blinker en lille rød firkant.", "'Det kan jeg desværre ikke sige,' svarer Carla med sin blødeste stemme.", "Hun må ikke se i det andet system, og hun må ikke stille om til Morten.", "Carla smiler pænt i røret og ønsker en rigtig god dag alligevel."],
+  ["Ole og Oline flytter længere væk, så de kan komme tættere på", "trafik", "house", "Ole og Oline bor i en lille lejlighed, hvor barnevognen står i gangen.", "De vil gerne tættere på naturen, fuglene og en have med æbletræer.", "Så de pakker flyttekasserne og flytter tres kilometer ud på landet.", "Nu er de helt tæt på skoven — men meget langt væk fra deres arbejde.", "Hver morgen kører de i to timer for at komme ind til byen igen.", "Om aftenen vinker de træt til æbletræet i mørket."],
+  ["Mig og min selvbetjening kl. 03.00", "digital", "phone", "Det er midt om natten, og månen skinner ind ad vinduet.", "Alle sover, undtagen dig og din lysende computerskærm.", "Nu skal du melde flytning, søge tilskud og vælge ny læge på én gang.", "Du klikker dig gennem sytten faner og godkender med nøgle-app.", "Midt i det hele siger siden: 'Sessionen er udløbet, prøv igen.'", "Godnat og sov godt — du kan altid prøve igen i morgen nat!"],
+  ["Bedstemors Digitalpost", "digital", "mail", "Bedstemor elsker rigtige breve med frimærker og blåt blæk.", "Men nu kommer alle breve i en usynlig postkasse inde i telefonen.", "Pling! Der er kommet en vigtig besked med seks svære ord.", "Bedstemor finder sine læsebriller og trykker på tre forskellige koder.", "Brevet handler om, at hendes affaldsspand skifter farve til oktober.", "Bedstemor sukker og sætter en rigtig blomst i vasen i stedet."],
+  ["Færre er flere: Kommunens Kodeordsbog", "digital", "lock", "I kommunen skal alle passe rigtig godt på de hemmelige koder.", "Koden skal have stort bogstav, lille bogstav, et tal og et udråbstegn.", "Og hver måned skal man finde på en helt ny kode, man aldrig har brugt før.", "Snart kan ingen huske deres kode, så alle skriver den ned i en lille bog.", "Bogen ligger lige ved siden af tastaturet under kaffekoppen.", "Sikkerheden er i top — hvis bare ingen kigger under koppen!"],
+  ["Kulturelitens skadedyrsjæger", "hverdag", "house", "Her kommer skadedyrsjægeren med sin fine hat og et forstørrelsesglas.", "Han leder ikke efter mus, men efter ting, der ikke er fine nok.", "'Uha, her hænger et billede af en grædende klovn!' råber han.", "Han støvsuger rim, remser og almindelig hygge ud af stuen.", "Tilbage står en helt hvid væg og en meget dyr stol, man ikke må sidde i.", "Sådan! Nu er her plads til en udstilling, ingen helt forstår."],
+  ["Parkerings-Palle og kongeriget af apps", "digital", "car", "Parkerings-Palle vil bare købe en liter mælk nede på hjørnet.", "Han parkerer sin lille røde bil og kigger op på det høje skilt.", "På gaden skal han bruge blå app, på pladsen grøn app, og ved bageren gul app.", "Palle opretter en profil, indtaster nummerplade og venter på en sms-kode.", "Da parkeringen endelig er startet, er Palle blevet for træt til mælk.", "Han kører hjem igen og drikker et glas vand i stedet."],
+  ["Mille booker tid hos kommunen for at spørge hvorfor ingen har tid", "hverdag", "clock", "Mille har et lille spørgsmål, der tager præcis to minutter at svare på.", "Hun går hen på rådhuset, men døren er låst: 'Kun efter forudgående aftale.'", "Hjemme bestiller Mille en tid på nettet til om tre uger på en tirsdag.", "Endelig bliver det tirsdag, og Mille sætter sig over for sagsbehandleren.", "'Hvorfor har I aldrig tid?' spørger Mille venligt.", "'Fordi vi bruger hele dagen på at holde styr på tidsbestillingerne,' lyder svaret."],
+  ["Statuen der ventede på sin skamstøtte (og de 12 milliarder, der forsvandt)", "kontor", "statue", "Midt på torvet står en gammel statue af en mand med stor hat.", "En dag beslutter et udvalg, at statuen trænger til et forklarende skilt.", "De nedsætter en arbejdsgruppe, der holder møder i et helt år.", "Mens de diskuterer skrifttypen, triller tolv milliarder kroner ud ad bagdøren.", "Ingen opdager pengene, for alle kigger meget alvorligt på statuen.", "Statuen står helt stille og tænker sit under hatten."],
+  ["Postnummerlotteriet: Hvor bor du, og hvad får du?", "hverdag", "house", "Drej på det store lykkehjul med alle landets postnumre!", "Lander pilen på 2100, får du tre cykelstier og en økologisk bager.", "Lander pilen på 7680, får du langt til lægen og en færge, der sejler sjældent.", "Det er næsten samme land, men gevinsterne er meget forskellige.", "Børnene tegner deres egne veje med kridt ude på fortovet.", "Hvor landede din kugle i dag?"],
+  ["Dr. Bamse og det telefonløse sundhedsvæsen", "hverdag", "bear", "Dr. Bamse har hvid kittel på og stetoskop om sin bløde hals.", "Lillemus har ondt i øret og vil gerne tale med doktoren.", "Men telefonen er slukket — man skal først logge ind og udfylde et skema.", "Lillemus klikker på en tegning af et øre og svarer på tyve spørgsmål.", "Dr. Bamse sidder alene i venteværelset og savner nogen at tale med.", "Til sidst giver Dr. Bamse et rigtigt kram, og det virker med det samme."],
+  ["Den lille kanon uden kugler", "kontor", "cannon", "Her står den lille kanon på volden og ser meget modig ud.", "Den er nymalet, blankpudset og har et fint messingskilt på siden.", "En dag kommer generalen forbi og råber: 'Fyr et varselsskud!'", "Kanonen siger *klik*, for den har slet ingen kugler i maven.", "Kuglerne blev sparet væk for tre år siden til fordel for en ny strategi.", "Kanonen puster røg ud af næsen og lader som om den sagde BANG!"],
+  ["Forsvarsminister Frida og pressebilledet", "kontor", "camera", "Forsvarsminister Frida har fået en smart grøn jakke på i dag.", "Hun står foran en stor maskine sammen med tre fotografer.", "'Kig alvorligt mod horisonten!' råber fotografen og knipser løs.", "Frida peger ud mod havet, mens blitzen blinker i regnvejret.", "Billedet kommer på forsiden af avisen med store bogstaver.", "Så kører alle hjem i tørvejr igen."],
+  ["Fuldkornsfar og de skræmmende rugbrød", "hverdag", "bread", "Fuldkornsfar elsker kerner, frø og sundt brød til madpakken.", "Han står i supermarkedet og leder efter et helt almindeligt rugbrød.", "Men hylden er fuld af brød med navne som 'Kerne-Kraft' og 'Mørk Energi'.", "Et af brødene er så tungt, at det kan bruges som dørstopper.", "Børnene kigger forskrækket på de store solsikkekerner i madkassen.", "Fuldkornsfar smører et tyndt lag smør på og siger: 'Det gør jer stærke!'"],
+  ["Digital Dorthe og det store ordforråd", "digital", "rabbit", "Digital Dorthe kan sige ord, som næsten ingen andre forstår.", "Hun taler om 'synergi', 'agil proces' og 'brugerrejse i skyen'.", "Når hun mener en blyant, siger hun 'analogt skrive-interface'.", "Hendes kolleger nikker ivrigt, selvom de bare gerne vil vide, hvornår der er frokost.", "Dorthe tegner tre cirkler på tavlen, der hænger sammen med pile.", "Til frokost spiser hun en helt almindelig ostemad."],
+  ["Vindmøllen Vibe og det kulfyrede kraftværk", "trafik", "windmill", "Vindmøllen Vibe snurrer lystigt med sine lange hvide vinger.", "Når vinden blæser, laver Vibe masser af ren og fin strøm.", "Men en tirsdag lægger vinden sig helt til at sove i trætoppene.", "Vibes vinger står stille, og lamperne i byen begynder at blinke.", "Så vågner det gamle kulfyrede kraftværk ovre på den anden side af fjorden.", "Det puster en stor sky op og holder lyset tændt, til vinden vågner igen."],
+  ["Humaniora-Hugo tæller sine employability metrics", "kontor", "rabbit", "Humaniora-Hugo elsker gamle bøger, digte og kloge tanker.", "Men på universitetet skal Hugo nu måle sig selv i tal og søjler.", "Han tæller sine 'employability metrics' på en stor lommeregner.", "Hvordan regner man værdien af et godt digt ud i procent?", "Hugo tegner et søjlediagram, der ligner en lille kat med lange knurhår.", "Professorerne klapper, og Hugo læser et digt højt for regnearket."],
+  ["Hver gang Rasmus laver en reform, kommer der tre nye styrelser", "kontor", "house", "Rasmus synes, at tingene skal være meget nemmere og mere enkle.", "Så han sætter sig ved sit skrivebord og laver en stor, flot reform.", "Simsalabim! På marken skyder tre helt nye styrelser op af jorden.", "Den ene skal holde øje med den anden, og den tredje skal skrive rapporter.", "Rasmus klør sig i nakken og laver straks en ny forenklings-reform.", "Nu er der seks styrelser, og alle har deres eget flotte brevpapir."],
+  ["Høringssvaret, der råbte ud i skoven", "kontor", "tree", "Lille Høringssvar er skrevet med stor omhu på tyve pæne sider.", "Det bliver sendt af sted til ministeriet før tidsfristen kl. tolv.", "Høringssvaret råber: 'Halløjsa! Vi har fundet en fejl i planen!'", "Men inde i skoven af dokumenter er der ingen, der svarer.", "Loven var allerede skrevet færdig i tirsdags før morgenkaffen.", "Høringssvaret lægger sig til at sove under et stort bøgetræ."],
+  ["Færgen, toilettet og de mange apps", "trafik", "boat", "Tuut-tuut! Færgen sejler ud over de blå bølger mod den lille ø.", "Midt på turen skal lille Emil tisse på færgens toilet.", "Men døren til toilettet er låst med en digital kode og en QR-streg.", "Far skal hente færge-appen, oprette en konto og modtage en kode.", "Færgen når helt i havn, før døren siger *klik* og går op.", "Heldigvis nåede Emil det i aller-allersidste sekund!"],
+  ["Jobcenter-Jonas i parallelbureaukratiets land", "kontor", "rabbit", "Jobcenter-Jonas vil rigtig gerne hjælpe folk med at finde et godt arbejde.", "Men først skal han krydse af i syvogtyve bokse i sit computersystem.", "Bagefter skal han sende en indkaldelse til en samtale om næste samtale.", "Borgeren sidder overfor ham med en stak kurser i at skrive ansøgninger.", "De bruger hele timen på at planlægge mødet om fjorten dage.", "Til sidst vinker de farvel og går hver til sit i regnvejret."],
+  ["Kassetænkeren Kasper finder helheden", "kontor", "box", "Kassetænkeren Kasper elsker firkantede papkasser i snorlige rækker.", "Én kasse til sundhed, én kasse til skole og én kasse til veje.", "Når et problem ikke passer i en kasse, klipper Kasper hjørnerne af det.", "En dag vælter alle kasserne oven i hinanden midt på gulvet.", "Kasper opdager, at brikkerne faktisk danner ét stort puslespil!", "Han sætter sig ned på gulvet og ser på hele billedet på én gang."],
+  ["Klimaklaus og de tusind hashtags", "trafik", "phone", "Klimaklaus vil redde hele jordkloden fra sin bløde sofa.", "Han tager et billede af sin genbrugskop og skriver ti grønne hashtags.", "#GrønFremtid #RedVerden #BæredygtigTirsdag strømmer ud på nettet.", "Klaus får mange hjerter og føler sig som en ægte klimahelt.", "Bagefter bestiller han tre nye t-shirts med fly fra den anden side af jorden.", "Jordkloden drejer videre og håber, at Klaus snart går en tur i skoven."],
+  ["Klimanationalisten kigger på sin egen navle", "trafik", "windmill", "Her sidder Klimanationalisten og kigger ned på sin egen fine navle.", "Han tæller hver eneste vindmølle i sin egen baghave med stolthed.", "'Se hvor grønne og dygtige vi er her hos os!' råber han glad.", "At skorstenen bare er flyttet om på den anden side af hækken, ser han ikke.", "På papiret ser regnskabet helt eventyrligt og lysegrønt ud.", "Han klapper sig selv på maven og tager et stykke kage til."],
+  ["Klip og klap, og nu er der ikke mere", "hverdag", "scissors", "Klip, klip, klip! Her kommer saksen med de blanke blade.", "Hvert år skal der spares to procent på både kridtholdere og varme hænder.", "Først klipper vi en time af biblioteket og en busrute om søndagen.", "Næste år klipper vi fodboldbanens græs lidt sjældnere.", "Klip og klap, siger saksen, til der kun er håndtaget tilbage.", "Nu er budgettet i balance — der er bare ikke noget tilbage at bruge det på."],
+  ["Kommunens nye logo og det lukkede svømmebad", "hverdag", "pool", "Hurra! Kommunen har fået et helt nyt logo med tre blå bølger.", "Det har kostet to millioner kroner og har sit helt eget slogan.", "Børnene pakker deres badetøj og løber ned til svømmehallen.", "Men på døren hænger et skilt: 'Svømmebadet er lukket på grund af besparelser.'", "I stedet kan man beundre de tre flotte blå bølger på kommunens brevpapir.", "Børnene går hjem og plasker i badekarret i stedet."],
+  ["Kloakken, der aldrig kom med i klimaplanen", "trafik", "pipe", "Under gaden ligger gamle Kloak-Kaj og passer sit stille arbejde.", "Oppe på rådhuset laver de en flot klimaplan med solceller og el-løbehjul.", "Ingen husker at kigge ned under asfalten til gamle Kaj.", "En dag kommer der et kæmpestort regnskyl ned fra de mørke skyer.", "Kloak-Kaj puster og stønner, men rørene er alt for små til alt det vand.", "Plask! Nu svømmer gummistøvlerne rundt på torvet."],
+  ["Kommunikationsafdelingen blev større end hele byen", "kontor", "megaphone", "I starten var der kun én dame, der skrev byens lille avis.", "Men så ansatte man en pressechef, en spindoktor og fire video-folk.", "Snart arbejdede alle indbyggerne med at fortælle historier om hinanden.", "Der var ingen tilbage til at bage brød eller feje gaden.", "Til gengæld havde byen verdens flotteste hjemmeside og syv podcasts!", "Alle lyttede til podcasten om det brød, der ikke blev bagt."],
+  ["Højtillidsland, nogen? Nej, tak, jeg tjekker lige", "kontor", "lock", "Engang stolede alle på hinanden og lukkede døren med en klinke.", "Nu har vi et lille skema til at kontrollere, om du nu også taler sandt.", "Først skal du dokumentere, hvad du lavede i morges, med to underskrifter.", "Bagefter kommer der en kontrollant og tjekker din dokumentation.", "Vi stoler rigtig meget på dig — vi vil bare gerne have det på skrift først!", "Har du husket at stemple din tillidserklæring i dag?"],
+  ["Ministeren der sagde det med en pressemeddelelse", "kontor", "megaphone", "Ministeren har en stor nyhed, hun gerne vil dele med hele landet.", "I stedet for at svare på spørgsmål sender hun en pæn pressemeddelelse.", "Den bliver sendt ud fredag eftermiddag klokken seksten nul-nul.", "I brevet står der, at alt går rigtig godt, og at der er nedsat et udvalg.", "Da journalisterne ringer for at spørge ind, er telefonen gået på weekend.", "Ministeren smiler på billedet og vinker farvel til ugen."],
+  ["Den nye app og de forsvundne mennesker", "digital", "phone", "Se den nye smarte app! Den kan erstatte både skranke og smil.", "Alle kontorer bliver lavet om til en lille firkant på din telefon.", "Men hvor blev fru Hansen og gamle Peter af?", "De havde ikke en telefon med opdateret styresystem.", "Appen blinker lystigt og siger: 'Alt kører efter planen!'", "Ude på bænken sidder menneskerne og venter på nogen at tale med."],
+  ["Bussen, der aldrig kom: En fortælling om at stå udenfor", "trafik", "bus", "Ved stoppestedet på landevejen står lille Valdemar med sin skoletaske.", "Køreplanen siger, at bus 42 kommer klokken kvart over syv.", "Valdemar venter i regn og blæst og tæller forbi-kørende biler.", "Bussen er blevet sparet væk, fordi der kun stod tre børn ved skiltet.", "Nu står Valdemar udenfor og vinker til skyerne.", "Heldigvis kommer naboen forbi i sin traktor og giver et lift!"],
+  ["Hjemmesiden, hvor telefonnummeret gemte sig", "digital", "phone", "Kom og leg gemmeleg på den store offentlige hjemmeside!", "Telefonnummeret har gemt sig bag seks undermenuer og en robot-chat.", "Robotten spørger: 'Hvad kan jeg hjælpe dig med i dag?'", "Du skriver: 'Jeg vil bare gerne tale med et menneske.'", "Robotten svarer: 'Jeg forstod ikke dit spørgsmål, prøv at omformulere.'", "Telefonnummeret fniser stille nede i bunden af siden med lille skrift."],
+  ["Milliardsystemet, som ingen kunne finde ud af", "digital", "computer", "Tadaa! Her er det spritnye computersystem til tre milliarder kroner.", "Det har tusind knapper, blinkende lamper og en manual på fem bind.", "Da sagsbehandleren trykker på 'Gem', bliver alle tallene til spørgsmålstegn.", "Ingen ved, hvordan man retter en tastefejl uden at ringe til udlandet.", "Alle savner det gamle kartotek med papkort og blyant.", "Systemet brummer stolt og sender en regning til næste år."],
+  ["Pendler-Pelle og det evige signalfejl", "trafik", "train", "Pendler-Pelle står op før hanen galer og tager sin termokop med.", "Han stiger på morgentoget og glæder sig til en rolig tur.", "Pludselig stopper toget midt ude på en mark ved siden af tre køer.", "'Vi holder desværre stille på grund af en signalfejl,' lyder det i højttaleren.", "Pelle og køerne kigger på hinanden i en hel time.", "Pelle kommer for sent igen, men han har fået tre nye venner på marken."],
+  ["Plejehjemsmaden og synden i kartoflerne", "hverdag", "food", "På Solstrålen Plejehjem elsker de gamle frikadeller med brun sovs.", "Men i år skal maden laves i et stort køkken langt væk i en anden by.", "Kartoflerne bliver pakket i plastik og kørt i lastbil i tre dage.", "En ernæringsekspert regner ud, at der er for mange kalorier i sovsen.", "Nu får de gamle dampet selleri og en pjece om sunde vaner.", "Oldemor sukker og drømmer om en rigtig kartoffel med smør på."],
+  ["Pædagog Pia skriver om børnene, mens børnene leger alene", "hverdag", "bear", "Pædagog Pia elsker at bygge huler og læse historier med børnene.", "Men i dag skal Pia udfylde trivselsskemaer og læringsplaner på iPad'en.", "Børnene bygger et kæmpe slot af puder helt alene ovre i hjørnet.", "Pia skriver i rapporten, at børnene udviser 'høj grad af selvinitieret leg'.", "Da Pia endelig lægger skærmen væk, er det tid til at rydde op.", "I morgen lover Pia, at hun bygger med på slottet!"],
+  ["Reformtempoet og den store rystetur", "kontor", "train", "Spænd sikkerhedsselen! Nu kører reformtoget med fuld fart!", "Knap er vi færdige med den gamle plan, før en ny bliver kastet ind ad vinduet.", "Skoler, sygehuse og kontorer bliver rystet rundt som brikker i en æske.", "Alle bliver helt svimle og glemmer, hvad de egentlig var i gang med.", "Når toget endelig bremser, er der allerede planlagt en ny rystetur.", "Alle tager en dyb indånding og holder fast i deres kaffekop."],
+  ["Regnearkskongen og hans uendelige faner", "kontor", "computer", "På sin trone af kontorstole sidder Regnearkskongen med kronen på sned.", "Hans kongerige består af tusind grønne celler og firs forskellige faner.", "Hvis et menneske ikke passer ind i en formel, laver kongen en ny kolonne.", "Kongen elsker når bundlinjen går op i nul med to decimaler.", "At virkeligheden ser lidt anderledes ud uden for vinduet, gør ikke noget.", "Længe leve kongen og hans magiske sum-formel!"],
+  ["Ressourceforløbet: Den lange vej til ingenting", "kontor", "road", "Her begynder den lange snoede sti gennem papirernes skov.", "Man skal gå fra skilt til skilt i fem år for at bevise, at man er træt.", "Ved hvert sving sidder en ny rådgiver med en ny mappe.", "'Vi skal lige prøve et lille praktikforløb mere,' siger skiltet.", "Stien går i en stor cirkel og ender præcis, hvor den startede.", "Til sidst får man et diplom i at være meget, meget tålmodig."],
+  ["Robusthed: En historie om, hvad der blev skåret væk", "hverdag", "scissors", "Engang var der altid en ekstra stol, en ekstra hånd og lidt luft i planen.", "Men så kom der et fint nyt ord, der hed 'robusthed' og 'effektivitet'.", "Man skar alt det ekstra væk, så alting passede på millimeteren.", "Nu kører maskinen helt stramt — lige indtil én bliver forkølet.", "Så vælter hele korthuset, fordi der ikke var nogen reserve tilbage.", "Måske var det ekstra ikke spild alligevel?"],
+  ["Sagen, der blev ældre end sin sagsbehandler", "kontor", "clock", "Tillykke med fødselsdagen, lille sag! Nu er du blevet otte år gammel.", "Sagen startede, da sagsbehandler Sofie stadig gik i skole.", "Nu sidder Sofie ved skrivebordet og bladrer i den tykke gulnede mappe.", "Sagen har overlevet fire omstruktureringer og tre nye edb-systemer.", "Sofie giver sagen et lille lagkagelys og lægger den øverst i bunken.", "Måske bliver den færdig, før den skal konfirmeres!"],
+  ["Scan-selv-monsteret i supermarkedet", "digital", "car", "Bip! Bip! Pas på det store Scan-selv-monster ved udgangen!", "Du vil bare købe en banan og en pakke kiks uden at stå i kø.", "Monsteret blinker rødt: 'Uventet vare i pakkeområdet!'", "Du løfter bananen, lægger den ned igen, og nu blinker lampen blåt.", "Du er blevet kassemedarbejder uden løn og uden at vide koden til bollerne.", "Heldigvis kommer en venlig ekspedient og redder dig fra monsteret."],
+  ["Signalfejl: Hele landets historie", "trafik", "train", "Der var engang et lille land med skinner fra nord til syd.", "Hver morgen stod folk klar på perronen med store forventninger.", "Og hver morgen lyste det samme ord på tavlen: SIGNALFEJL.", "Om sommeren var skinnerne for varme, og om efteråret var der blade på dem.", "Alle lærte at strikke lange halstørklæder, mens de ventede på toget.", "Det blev det varmeste og mest tålmodige land i hele verden."],
+  ["Skattevejledningen på 438.375 sider: godnathistorien der aldrig slutter", "kontor", "book", "Put dig godt under dynen, nu læser vi højt fra skattevejledningen!", "Kapitel 1 handler om fradrag for befordring over treogtyve kilometer.", "På side 12.400 sover bamsen allerede tungt på hovedpuden.", "På side 250.000 er både mor, far og guldfisken faldet i søvn.", "Der er stadig over hundrede tusind sider tilbage til i morgen aften.", "Sov sødt — reglerne ændrer sig alligevel igen til januar!"],
+  ["Supercykelstien til Lille Landsby (hvor bussen holdt op med at køre)", "trafik", "bike", "Se den flotte orange supercykelsti gennem markerne til Lille Landsby!", "Den er bred, glat og har helt nye reflekser i vejkanten.", "Desværre lukkede bussen og købmanden samme dag, som stien åbnede.", "Nu kan oldemor cykle femten kilometer i modvind efter en liter mælk.", "Der kører næsten ingen på stien, men den ser flot ud på luftfoto!", "Pling-pling! En ensom cyklist suser forbi i regnvejret."],
+  ["Telefonkøen og den digitale selvbetjening", "digital", "phone", "Du er nummer syvogfyrre i køen — tak for din tålmodighed!", "Mens du venter, spiller telefonen den samme melodi i tyve minutter.", "Hvert minut afbrydes musikken: 'Prøv vores selvbetjening på nettet!'", "Du har allerede prøvet på nettet, og det var derfor, du ringede.", "Endelig bliver du nummer ét i køen — og så bliver forbindelsen afbrudt.", "Bip-bip-bip! Prøv igen i morgen mellem ni og ti."],
+  ["De tomme kaserner og de fyldte konsulentkontrakter", "kontor", "cannon", "Her ligger den gamle kaserne med lukkede porte og græs mellem stenene.", "Indenfor er der helt stille, for soldaterne er flyttet for længe siden.", "Men inde i byen summer det af travle konsulenter i fine jakkesæt.", "De skriver tykke rapporter på glittet papir om, hvad kasernen skal bruges til.", "Hver rapport koster det samme som ti nye tage til bygningen.", "Taget drypper stadig, men rapporten er bundet rigtig pænt ind!"],
+  ["Cykel-Camilla planlægger hele landets veje fra Indre By", "trafik", "bike", "Cykel-Camilla bor på fjerde sal midt inde i den store by.", "Hun cykler fem minutter til sin yndlingscafé og drikker havrelatte.", "Fra sit skrivebord tegner Camilla nye regler for biler i hele landet.", "'Hvorfor tager folk ikke bare cyklen eller metroen?' spørger hun undrende.", "At der er fyrre kilometer til nærmeste metrostation på landet, ved hun ikke.", "Camilla ringer med sin cykelklokke og sætter et nyt forbudsskilt op."],
+  ["Kaffebar-Katrine styrer Udkantsdanmark fra Islands Brygge", "kontor", "coffee", "Kaffebar-Katrine sidder ved vandet med sin bærbare computer og en croissant.", "Hun har fået til opgave at udvikle livet ude på de små øer og i landsbyerne.", "Katrine laver en flot præsentation med ord som 'lokal forankring'.", "Hun har aldrig selv været i byen, men hun har set den på et kort.", "Da solen skinner på bryggen, klapper Katrine computeren sammen.", "Sikke en produktiv dag for udkanten!"],
+  ["'Verdensklasse!' råbte kommunen, og det var kun middelmådigt", "hverdag", "megaphone", "Hurra! Kommunen har lavet en ny legeplads med én gynge og en sandkasse.", "'DET ER VERDENSKLASSE!' står der med kæmpe bogstaver i avisen.", "Borgmesteren klipper den røde snor over med et stort smil.", "Børnene kigger på sandkassen, hvor der mangler en skovl.", "Det er helt fint og hyggeligt, men måske ikke helt verdensklasse.", "Børnene leger alligevel og bygger et slot af en gammel mælkekarton."],
+  ["Den sidste kædebutik i den tomme bymidte", "hverdag", "house", "Gågaden er helt stille, og i alle vinduerne hænger der hvidt papir.", "Bageren, boghandleren og legetøjsbutikken er lukket for længe siden.", "Midt på torvet lyser kun én stor butik med blinkende neonskilte.", "Her kan man købe ens plastikting fra en katalog-liste.", "Folk går forbi uden at kigge ind og savner duften af nybagt brød.", "En ensom due sidder på springvandet og husker de gode gamle dage."],
+  ["Vindmøllelandet, der gik i sort", "trafik", "windmill", "Alle møllerne snurrede, og lamperne lyste i hvert eneste vindue.", "Men en kold vinteraften kom der hverken vind eller sol fra himlen.", "Alle satte elkedlen og ovnen til på præcis samme tid klokken seks.", "Klik! Så gik hele landet i sort på ét sekund.", "Folk tændte stearinlys, fandt brætspil frem og snakkede sammen i mørket.", "Det var faktisk rigtig hyggeligt, indtil lyset kom tilbage igen!"],
+  ["Den skudte problemborger: Om Pelle, der lå lige, hvor han faldt", "hverdag", "wolf", "Lille Pelle boede fredeligt i skovkanten og passede mest sig selv.", "En dag gik Pelle forbi rådhuset for at spørge om en ny tilladelse.", "Straks lød alarmen: 'Se! En problemborger uden for sin godkendte zone!'", "Der blev nedsat et udvalg, der stemplede Pelle som 'uhensigtsmæssig'.", "Pelle blev så træt af alle reglerne, at han lagde sig ned lige, hvor han faldt.", "Der lå Pelle i græsset og tog en lur, mens udvalget holdt pressemøde."],
+  ["Hunden Snusenberg, Head of Emotional Support", "kontor", "dog", "Mød Hunden Snusenberg! Han har bløde ører og et fint navneskilt om halsen.", "Snusenberg er kontorets 'Head of Emotional Support' med egen kurv.", "Når nogen er ved at græde over et regneark, kommer Snusenberg luntende.", "Han lægger sin tunge, varme snude lige på knæet og logrer med halen.", "Snusenberg skriver ingen rapporter og holder ingen møder om synergi.", "Han er den eneste på hele kontoret, der faktisk løser problemerne!"]
+];
+
+const BOOKS = BOOKS_RAW.map((b, idx) => ({
+  id: idx + 1,
+  title: b[0],
+  cat: b[1],
+  icon: b[2],
+  pages: b.slice(3),
+  pal: PALETTES[idx % PALETTES.length]
+}));
+
+let currentCat = "all";
+let currentBook = null;
+let currentPage = 0;
+let readBooks = JSON.parse(localStorage.getItem("dssb_read_v2") || "[]");
+
+function getSVG(icon, pal, pageIdx = 0) {
+  const shift = (pageIdx % 3) * 6 - 6;
+  const shapes = {
+    rabbit: `<ellipse cx="${100+shift}" cy="58" rx="10" ry="28" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+             <ellipse cx="${126+shift}" cy="58" rx="10" ry="28" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+             <circle cx="${113+shift}" cy="96" r="24" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+             <circle cx="${105+shift}" cy="92" r="3" fill="#2c241e"/><circle cx="${121+shift}" cy="92" r="3" fill="#2c241e"/>
+             <circle cx="${113+shift}" cy="100" r="3.5" fill="${pal.accent}"/>
+             <rect x="${95+shift}" y="118" width="36" height="32" rx="12" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>
+             <rect x="155" y="102" width="30" height="38" rx="4" fill="#fff" stroke="#2c241e" stroke-width="3"/>
+             <line x1="162" y1="114" x2="178" y2="114" stroke="#2c241e" stroke-width="2.5"/>
+             <line x1="162" y1="124" x2="178" y2="124" stroke="#2c241e" stroke-width="2.5"/>`,
+    bear: `<circle cx="${92+shift}" cy="76" r="11" fill="#b47b49" stroke="#2c241e" stroke-width="3.5"/>
+           <circle cx="${134+shift}" cy="76" r="11" fill="#b47b49" stroke="#2c241e" stroke-width="3.5"/>
+           <circle cx="${113+shift}" cy="96" r="25" fill="#c98e5b" stroke="#2c241e" stroke-width="3.5"/>
+           <ellipse cx="${113+shift}" cy="103" rx="10" ry="8" fill="#f5dec4"/>
+           <circle cx="${104+shift}" cy="91" r="3" fill="#2c241e"/><circle cx="${122+shift}" cy="91" r="3" fill="#2c241e"/>
+           <circle cx="${113+shift}" cy="100" r="3.5" fill="#2c241e"/>
+           <rect x="${93+shift}" y="119" width="40" height="32" rx="14" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>`,
+    dog: `<ellipse cx="${88+shift}" cy="98" rx="9" ry="20" fill="#a16236" stroke="#2c241e" stroke-width="3.5"/>
+          <ellipse cx="${138+shift}" cy="98" rx="9" ry="20" fill="#a16236" stroke="#2c241e" stroke-width="3.5"/>
+          <circle cx="${113+shift}" cy="94" r="24" fill="#d99b66" stroke="#2c241e" stroke-width="3.5"/>
+          <circle cx="${105+shift}" cy="90" r="3" fill="#2c241e"/><circle cx="${121+shift}" cy="90" r="3" fill="#2c241e"/>
+          <ellipse cx="${113+shift}" cy="99" rx="5" ry="4" fill="#2c241e"/>
+          <path d="M108 107 Q113 114 118 107" fill="none" stroke="#2c241e" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="${95+shift}" y="118" width="36" height="30" rx="12" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>`,
+    wolf: `<polygon points="${92+shift},82 ${98+shift},54 ${110+shift},78" fill="#8b959e" stroke="#2c241e" stroke-width="3.5"/>
+           <polygon points="${116+shift},78 ${128+shift},54 ${134+shift},82" fill="#8b959e" stroke="#2c241e" stroke-width="3.5"/>
+           <circle cx="${113+shift}" cy="96" r="24" fill="#9ca3af" stroke="#2c241e" stroke-width="3.5"/>
+           <ellipse cx="${113+shift}" cy="103" rx="11" ry="8" fill="#e5e7eb"/>
+           <circle cx="${105+shift}" cy="91" r="3" fill="#2c241e"/><circle cx="${121+shift}" cy="91" r="3" fill="#2c241e"/>
+           <circle cx="${113+shift}" cy="100" r="4" fill="#2c241e"/>
+           <rect x="${92+shift}" y="120" width="42" height="28" rx="12" fill="#6b7280" stroke="#2c241e" stroke-width="3.5"/>`,
+    phone: `<rect x="${92+shift}" y="52" width="46" height="86" rx="10" fill="#2c241e"/>
+            <rect x="${97+shift}" y="60" width="36" height="66" rx="5" fill="#fff"/>
+            <circle cx="${115+shift}" cy="88" r="11" fill="${pal.accent}"/>
+            <line x1="${104+shift}" y1="108" x2="${126+shift}" y2="108" stroke="#2c241e" stroke-width="3" stroke-linecap="round"/>`,
+    train: `<rect x="${68+shift}" y="72" width="94" height="52" rx="12" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>
+            <rect x="${80+shift}" y="82" width="22" height="18" rx="4" fill="#fff" stroke="#2c241e" stroke-width="2.5"/>
+            <rect x="${110+shift}" y="82" width="22" height="18" rx="4" fill="#fff" stroke="#2c241e" stroke-width="2.5"/>
+            <circle cx="${88+shift}" cy="128" r="9" fill="#2c241e"/><circle cx="${140+shift}" cy="128" r="9" fill="#2c241e"/>
+            <line x1="45" y1="138" x2="185" y2="138" stroke="#2c241e" stroke-width="4"/>`,
+    bus: `<rect x="${65+shift}" y="70" width="98" height="54" rx="10" fill="#f5b942" stroke="#2c241e" stroke-width="3.5"/>
+          <rect x="${76+shift}" y="80" width="24" height="18" rx="3" fill="#fff" stroke="#2c241e" stroke-width="2.5"/>
+          <rect x="${108+shift}" y="80" width="24" height="18" rx="3" fill="#fff" stroke="#2c241e" stroke-width="2.5"/>
+          <circle cx="${86+shift}" cy="128" r="9" fill="#2c241e"/><circle cx="${142+shift}" cy="128" r="9" fill="#2c241e"/>`,
+    car: `<path d="M74 112 L86 86 L138 86 L152 112 Z" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>
+          <rect x="64" y="108" width="100" height="22" rx="8" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5"/>
+          <circle cx="86" cy="132" r="9" fill="#2c241e"/><circle cx="142" cy="132" r="9" fill="#2c241e"/>`,
+    house: `<polygon points="72,94 115,58 158,94" fill="${pal.accent}" stroke="#2c241e" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="82" y="94" width="66" height="48" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+            <rect x="107" y="112" width="16" height="30" fill="#d99b66" stroke="#2c241e" stroke-width="2.5"/>`,
+    windmill: `<polygon points="106,142 112,82 118,82 124,142" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+               <line x1="115" y1="82" x2="${82+shift}" y2="54" stroke="#2c241e" stroke-width="4" stroke-linecap="round"/>
+               <line x1="115" y1="82" x2="${148+shift}" y2="56" stroke="#2c241e" stroke-width="4" stroke-linecap="round"/>
+               <line x1="115" y1="82" x2="${115-shift}" y2="122" stroke="#2c241e" stroke-width="4" stroke-linecap="round"/>
+               <circle cx="115" cy="82" r="6" fill="${pal.accent}" stroke="#2c241e" stroke-width="2.5"/>`
+  };
+  const fallback = `<rect x="${84+shift}" y="66" width="62" height="72" rx="12" fill="#fff" stroke="#2c241e" stroke-width="3.5"/>
+                    <circle cx="${115+shift}" cy="96" r="14" fill="${pal.accent}"/>
+                    <line x1="${98+shift}" y1="120" x2="${132+shift}" y2="120" stroke="#2c241e" stroke-width="3.5" stroke-linecap="round"/>`;
+  const art = shapes[icon] || fallback;
+  return `<svg viewBox="0 0 230 165" xmlns="http://www.w3.org/2000/svg">
+    <rect width="230" height="165" rx="14" fill="${pal.bg}"/>
+    <circle cx="42" cy="34" r="14" fill="#fde047" opacity="0.85"/>
+    <path d="M0 132 Q115 114 230 132 L230 165 L0 165 Z" fill="${pal.hill}"/>
+    ${art}
+  </svg>`;
+}
+
+function initCats() {
+  const bar = document.getElementById("cat-bar");
+  bar.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-btn ${c.id === currentCat ? 'active' : ''}" onclick="setCat('${c.id}')">${c.label}</button>`
+  ).join("");
+}
+
+function setCat(id) {
+  currentCat = id;
+  initCats();
+  renderGrid();
+}
+
+function resetFilters() {
+  currentCat = "all";
+  document.getElementById("search-input").value = "";
+  initCats();
+  renderGrid();
+}
+
+function updateCounter() {
+  document.getElementById("read-counter").textContent = `⭐ Læst: ${readBooks.length} / ${BOOKS.length}`;
+}
+
+function renderGrid() {
+  const q = document.getElementById("search-input").value.trim().toLowerCase();
+  const filtered = BOOKS.filter(b => {
+    const matchCat = currentCat === "all" || b.cat === currentCat;
+    const matchQ = !q || b.title.toLowerCase().includes(q) || b.pages.some(p => p.toLowerCase().includes(q));
+    return matchCat && matchQ;
+  });
+
+  const grid = document.getElementById("book-grid");
+  const empty = document.getElementById("empty-state");
+  document.getElementById("status-text").textContent =
+    filtered.length === BOOKS.length
+      ? `Viser alle ${BOOKS.length} Lomme-Hæfter på hylden`
+      : `Viser ${filtered.length} af ${BOOKS.length} Snutte-Bøger`;
+
+  if (!filtered.length) {
+    grid.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  grid.innerHTML = filtered.map(b => {
+    const isRead = readBooks.includes(b.id);
+    return `<div class="book-card" onclick="openBook(${b.id})">
+      <div class="cover-art" style="background:${b.pal.bg}">${getSVG(b.icon, b.pal, 0)}</div>
+      <div class="book-meta">
+        <div class="book-top">
+          <span>BOG #${b.id}</span>
+          ${isRead ? '<span class="read-tag">⭐ LÆST</span>' : '<span>6 SIDER</span>'}
+        </div>
+        <div class="book-title">${b.title}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openBook(id) {
+  currentBook = BOOKS.find(b => b.id === id);
+  currentPage = 0;
+  document.getElementById("reader-modal").classList.add("open");
+  renderPage();
+}
+
+function openRandomBook() {
+  const rand = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+  openBook(rand.id);
+}
+
+function closeReader() {
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById("reader-modal").classList.remove("open");
+}
+
+function renderPage() {
+  if (!currentBook) return;
+  window.speechSynthesis && window.speechSynthesis.cancel();
+  document.getElementById("reader-title").textContent = `#${currentBook.id} • ${currentBook.title}`;
+  document.getElementById("page-art").style.background = currentBook.pal.bg;
+  document.getElementById("page-art").innerHTML = getSVG(currentBook.icon, currentBook.pal, currentPage);
+  document.getElementById("page-text").textContent = currentBook.pages[currentPage];
+
+  document.getElementById("prev-btn").disabled = currentPage === 0;
+  document.getElementById("prev-btn").style.opacity = currentPage === 0 ? "0.45" : "1";
+
+  const isLast = currentPage === currentBook.pages.length - 1;
+  document.getElementById("next-btn").textContent = isLast ? "Færdig ✓" : "Næste →";
+
+  document.getElementById("page-dots").innerHTML = currentBook.pages.map((_, i) =>
+    `<span class="dot ${i === currentPage ? 'active' : ''}"></span>`
+  ).join("");
+
+  if (isLast && !readBooks.includes(currentBook.id)) {
+    readBooks.push(currentBook.id);
+    localStorage.setItem("dssb_read_v2", JSON.stringify(readBooks));
+    updateCounter();
+    renderGrid();
+  }
+}
+
+function changePage(delta) {
+  if (!currentBook) return;
+  const next = currentPage + delta;
+  if (next < 0) return;
+  if (next >= currentBook.pages.length) {
+    closeReader();
+    return;
+  }
+  currentPage = next;
+  renderPage();
+}
+
+function speakPage() {
+  if (!currentBook || !("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(currentBook.pages[currentPage]);
+  u.lang = "da-DK";
+  u.rate = 0.96;
+  window.speechSynthesis.speak(u);
+}
+
+// Swipe support on iPad/mobile
+let touchStartX = 0;
+const swipeArea = document.getElementById("reader-swipe-area");
+swipeArea.addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+swipeArea.addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].screenX - touchStartX;
+  if (Math.abs(dx) > 45) changePage(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+// Keyboard arrows
+document.addEventListener("keydown", e => {
+  if (!document.getElementById("reader-modal").classList.contains("open")) return;
+  if (e.key === "ArrowRight") changePage(1);
+  if (e.key === "ArrowLeft") changePage(-1);
+  if (e.key === "Escape") closeReader();
+});
+
+// Print & Booklet View
+function buildBookletHTML(book) {
+  const cover = `<div class="booklet-panel" style="background:${book.pal.bg}">
+    <small>SNUTTE-BOG #${book.id}</small>
+    ${getSVG(book.icon, book.pal, 0)}
+    <strong style="font-size:16px">${book.title}</strong>
+    <small>De Store Små Bøger • Lomme-Hæfte</small>
+  </div>`;
+  const pages = book.pages.map((txt, i) => `<div class="booklet-panel">
+    <small>Side ${i + 1}</small>
+    ${getSVG(book.icon, book.pal, i)}
+    <p style="margin:6px 0 0;font-weight:600;font-size:13px">${txt}</p>
+  </div>`).join("");
+  return cover + pages;
+}
+
+function openPrintView() {
+  if (!currentBook) return;
+  document.getElementById("reader-modal").classList.remove("open");
+  document.getElementById("main-header").style.display = "none";
+  document.getElementById("main-view").style.display = "none";
+  document.getElementById("booklet-grid").innerHTML = buildBookletHTML(currentBook);
+  document.getElementById("print-view").style.display = "block";
+  window.scrollTo(0, 0);
+}
+
+function closePrintView() {
+  document.getElementById("print-view").style.display = "none";
+  document.getElementById("main-header").style.display = "";
+  document.getElementById("main-view").style.display = "";
+}
+
+function downloadSingleBook() {
+  if (!currentBook) return;
+  const doc = `<!DOCTYPE html><html lang="da"><head><meta charset="UTF-8"><title>${currentBook.title}</title>
+  <style>body{font-family:sans-serif;max-width:800px;margin:20px auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.booklet-panel{border:1.5px solid #222;border-radius:10px;padding:12px;text-align:center;page-break-inside:avoid}svg{width:140px;height:110px}</style>
+  </head><body><div class="grid">${buildBookletHTML(currentBook)}</div></body></html>`;
+  const blob = new Blob([doc], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `snuttebog-${currentBook.id}.html`;
+  a.click();
+}
+
+initCats();
+updateCounter();
+renderGrid();
+</script>
 </body>
 </html>
