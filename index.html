@@ -26,6 +26,7 @@
   button,input{font:inherit;color:inherit}
   button{cursor:pointer;touch-action:manipulation}
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .r-title:focus{outline:none}
   [hidden]{display:none!important}
   .wrap{max-width:1140px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
   header.wrap{padding-top:26px;padding-bottom:10px}
@@ -75,6 +76,10 @@
   .r-body{flex:1 1 auto;min-height:0;padding:12px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;touch-action:pan-y pinch-zoom}
   .r-art{flex:0 1 auto;min-height:120px;display:flex;justify-content:center}
   .r-art svg{display:block;width:100%;height:auto;max-height:100%;border-radius:14px}
+  .z-btn{min-height:42px;padding:6px 14px;font-size:14px}
+  .z-btn[aria-pressed=true]{background:#365314;border-color:#365314;color:#ecfccb}
+  .r-text .z-btn{margin-top:16px}
+  .status-row{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-bottom:14px}.status-row .status{margin:0}
   .r-text{flex:1 0 auto;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   .r-text p{font-family:var(--serif);font-size:clamp(18px,2.5vw,21px);line-height:1.5;margin:0;max-width:34em;text-wrap:pretty}
   .r-num{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px}
@@ -135,7 +140,7 @@
 </header>
 
 <main class="wrap" id="shelf">
-  <p class="status" id="status" role="status"></p>
+  <div class="status-row"><p class="status" id="status" role="status"></p><span id="z-shelf"></span></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" hidden><h2></h2><p></p><button type="button" class="btn btn-primary" id="reset-btn">Vis alle Snuttebøger</button></div>
 </main>
@@ -188,6 +193,7 @@ const THEMES = {
 /* ───────── BØGERNE ─────────
    Ny bog: kopiér en blok, giv den et nyt, unikt id, og sæt den ind hvor du vil.
    Id'et bruges til links, favoritter og "læst", så lad være med at ændre det bagefter.
+   Feltet "zombie" giver bogen en zombie-knap. Ordet er det, der står på gravstenen.
    Hver side er ["tekst", "motiv"]. Motiverne er forklaret længere nede ved TEGNINGER. */
 const BOOKS = [
   { id:"karl-og-kim", title:"Kontorkaninen Karl administrerer Kontorkaninen Kim", cat:"kontor", hero:"rabbit", place:"office", cover:"kim", pages:[
@@ -196,7 +202,7 @@ const BOOKS = [
     ["Hver morgen klokken ni holder Karl et vigtigt opstartsmøde med Kim. De gennemgår gårsdagens gulerodsforbrug og drøfter, om pelsen sidder efter de gældende retningslinjer.", "carrot"],
     ["Bagefter skriver Karl et langt, grundigt skema med tre kolonner om, præcis hvornår Kim må tage en bid af sin frokostgulerod, og hvor højt det må knase i kontorlandskabet.", "paper"],
     ["Kim nikker alvorligt og skriver straks et høringssvar tilbage. I svaret foreslår Kim, at Karls gulerodsskema først skal godkendes i et tværgående koordinationsudvalg.", "kim wow"],
-    ["Så nedsætter de to kaniner en arbejdsgruppe bestående af Karl som formand og Kim som sekretær. De tegner et fint årshjul med pile, kasser og runde cirkler på tavlen.", "chart"],
+    ["Så nedsætter de to kaniner en arbejdsgruppe bestående af Karl som formand og Kim som sekretær. De tegner et fint årshjul med pile, kasser og runde cirkler på tavlen.", "yearwheel"],
     ["Midt på dagen opdager de, at stemplerne mangler rød sværte. Karl udfylder en indkøbsrekvisition i tre eksemplarer, som Kim kontrasignerer og lægger i indbakken.", "stamp sad"],
     ["Da fyraftensklokken ringer klokken fire, er skrivebordet helt begravet i arkiverede blanketter, mødereferater og evalueringer af dagens gode og konstruktive samarbejde.", "papers"],
     ["Ingen af de to kaniner kan helt huske, hvad kontoret egentlig skulle lave, og guleroden ligger stadig urørt i madkassen – men alle regler er overholdt til punkt og prikke!", "lunchbox"]
@@ -205,19 +211,19 @@ const BOOKS = [
     ["Her er Mie. Hun står midt i sit køkken med hele elleve forskellige affaldsspande i pæne pastelfarver, en lup og en stor tabel hængt op på køleskabet.", "bins"],
     ["Der er en spand til blød plast, en til hård plast, en til knitrende plast og en helt særlig spand til plast, der måske engang har rørt ved en leverpostejmad.", "bottle"],
     ["I morges spiste Mie et bæger yoghurt, og nu begynder det store videnskabelige arbejde. Først skal aluminiumslåget vrides af i en vinkel på femogfyrre grader.", "yoghurt"],
-    ["Mie måler bægerets kant med en lille stållineal og slår op i et tykt leksikon for at finde ud af, om en mikroskopisk rest af pære-banan kræver opvask.", "magnifier"],
+    ["Mie måler bægerets kant med en lille stållineal og slår op i et tykt leksikon for at finde ud af, om en mikroskopisk rest af pære-banan kræver opvask.", "ruler"],
     ["Hun vasker bægeret i lunkent vand, tørrer det med et viskestykke og overvejer derefter den tomme pizzabakke. Pap skal i pap – men ikke hvis der er en fedtplet!", "pizza"],
     ["Mie tager sin lup frem og undersøger en plet på størrelse med en femøre. Er det olie fra osten eller bare en skygge? Hun skriver en lille fodnote i sin notesbog.", "magnifier wow"],
     ["Telefonen ringer, men Mie har ikke tid til at snakke. Hun er i gang med at skille en tepose ad i papir, snor, hæfteklamme og brugte teblade.", "teabag"],
-    ["Nu har Mie sorteret morgenmadens rester i fire timer og har kun ét lille æbleskrog tilbage. Hun sukker lettet og lægger det forsigtigt i grønt madaffald.", "apple"],
+    ["Nu har Mie sorteret morgenmadens rester i fire timer og har kun ét lille æbleskrog tilbage. Hun sukker lettet og lægger det forsigtigt i grønt madaffald.", "applecore"],
     ["Tillykke Mie! Du har nu forsvaret din doktorgrad i køkkensortering – desværre kørte skraldebilen forbi ude på vejen for en hel time siden.", "truck sad out"]
   ]},
-  { id:"mellemlederen-mikkel", title:"Mellemlederen Mikkel og det manglende mandat", cat:"kontor", hero:"mikkel", place:"office", cover:"question", pages:[
+  { id:"mellemlederen-mikkel", title:"Mellemlederen Mikkel og det manglende mandat", cat:"kontor", hero:"mikkel", place:"office", zombie:"MANDAT", cover:"question", pages:[
     ["Mød Mellemlederen Mikkel. Han har en nystrøget lyseblå skjorte, en lækker lædertaske og et meget venligt, imødekommende smil til alle, han møder på gangen.", "briefcase"],
     ["Mikkel sidder på tredje sal – lige midt imellem de store chefer på øverste etage og de flittige folk nede på gulvet, der rent faktisk laver arbejdet.", "stairs"],
     ["Når folkene nede på gulvet har brug for en ny blyant eller en hurtig beslutning, kommer de op til Mikkel og spørger, om han ikke lige kan sige ja eller nej.", "pencil"],
-    ["Mikkel folder hænderne klogt, lægger hovedet på skrå og siger: 'Det er et rigtig spændende input! Lad os lige parkere den og vende den opad i systemet.'", "calendar"],
-    ["Mikkel har nemlig en rygsæk fuld af kalenderinvitationer, trivselsmålinger og kaffemøder, men han har slet ikke fået udleveret nogen nøgle til beslutningsskabet.", "key sad"],
+    ["Mikkel folder hænderne klogt, lægger hovedet på skrå og siger: 'Det er et rigtig spændende input! Lad os lige parkere den og vende den opad i systemet.'", "speech:SPÆNDENDE!"],
+    ["Mikkel har nemlig en rygsæk fuld af kalenderinvitationer, trivselsmålinger og kaffemøder, men han har slet ikke fået udleveret nogen nøgle til beslutningsskabet.", "no:key sad"],
     ["Oppe hos cheferne på femte sal nikker Mikkel ivrigt og tager noter på sin tablet. 'Vi skal eksekvere agilt på kerneopgaven!' siger cheferne, og Mikkel skriver det ned.", "boss"],
     ["Nede på gulvet spørger folkene igen: 'Må vi så godt købe den blyant nu, Mikkel?' Mikkel smiler varmt og svarer, at det afventer en tværgående afklaring i næste kvartal.", "pencil"],
     ["Om aftenen går Mikkel træt hjem efter ni møder uden en eneste afgørelse, men med en dejlig fornemmelse af at have bygget bro mellem etagerne.", "bridge town night sleepy"],
@@ -230,29 +236,29 @@ const BOOKS = [
     ["Først skal du trykke 1 for dansk, 2 for selvbetjening, 3 for borgerservice, 4 for at høre om åbningstider på helligdage og 5 for at gå tilbage til start.", "keypad"],
     ["Du trykker 4 med sved på panden. Så klikker det i røret, og en sprød blokfløjte begynder at spille hele nationalsangen fra start til slut i langsomt tempo.", "flute"],
     ["Hvert halve minut afbrydes musikken af en blød stemme: 'Du er stadig i kø. Vidste du, at du kan finde næsten alle svar på vores smarte hjemmeside?'", "speech:I KØ"],
-    ["Men hjemmesiden virkede jo ikke, og det var derfor, du ringede! Nu skifter musikken til en panfløjte, der spiller den samme melodi én gang til.", "music"],
-    ["Endelig stopper musikken. Et menneske løfter røret og siger træt: 'Goddag, klokken er nu fem minutter over fire, så vores telefontid er desværre lukket.'", "clock sad"],
+    ["Men hjemmesiden virkede jo ikke, og det var derfor, du ringede! Nu skifter musikken til en panfløjte, der spiller den samme melodi én gang til.", "panflute"],
+    ["Endelig stopper musikken. Et menneske løfter røret og siger træt: 'Goddag, klokken er nu fem minutter over fire, så vores telefontid er desværre lukket.'", "clock:16.05 sad"],
     ["Klik! siger det i røret. Heldigvis kan du ringe igen i morgen og høre andet vers af sangen!", "handset"]
   ]},
   { id:"skinne-sofie", title:"Skinne-Sofie og de sorte tog", cat:"trafik", hero:"sofie", place:"station", cover:"traindark", pages:[
     ["Her er Skinne-Sofie. Hun står tidligt om morgenen på den kolde perron med sin fine rygsæk, en termokande med varm kakao og en nyprintet køreplan i hånden.", "thermos"],
-    ["Sofie glæder sig, for hun skal med det hurtige røde lyntog hele vejen tværs gennem landet for at besøge sin farmor og bage kanelsnegle.", "trainred"],
+    ["Sofie glæder sig, for hun skal med det hurtige røde lyntog hele vejen tværs gennem landet for at besøge sin farmor og bage kanelsnegle.", "cinnamon"],
     ["Klokken bliver otte nul-nul, men skinnerne er helt tomme. Pludselig blinker den store tavle over perronen: 'Toget er forsinket på ubestemt tid.'", "board sad"],
     ["Højttaleren skratter højt: 'Vi beklager ulejligheden. Forsinkelsen skyldes en nedfalden gren ved Langå, en træt sporskifter og lidt morgendug på skinnerne.'", "speaker"],
     ["Mens Sofie venter, suser et mystisk, helt sort tog forbi i fuld fart. Det har nedrullede gardiner, ingen passagerer og standser slet ikke ved perronen.", "traindark wow"],
-    ["Sofie kigger forundret efter det sorte tog og spørger en mand i gul vest, hvorfor det ikke tager folk med. 'Det er et testtog uden køreplan,' svarer manden stolt.", "conductor"],
-    ["Ti minutter senere lyder højttaleren igen: 'Toget er nu aflyst. Vi indsætter i stedet en togbus, som holder omme bag brugsen om femogfyrre minutter.'", "speaker sad"],
-    ["Sofie trasker om bag brugsen med sin tunge rygsæk, men der holder kun en postbil og tre måger, der skændes om en gammel bolle.", "gull sad"],
+    ["Sofie kigger forundret efter det sorte tog og spørger en mand i gul vest, hvorfor det ikke tager folk med. 'Det er et testtog uden køreplan,' svarer manden stolt.", "vestman"],
+    ["Ti minutter senere lyder højttaleren igen: 'Toget er nu aflyst. Vi indsætter i stedet en togbus, som holder omme bag brugsen om femogfyrre minutter.'", "board:AFLYST sad"],
+    ["Sofie trasker om bag brugsen med sin tunge rygsæk, men der holder kun en postbil og tre måger, der skændes om en gammel bolle.", "gulls town sad"],
     ["Til sidst sætter Sofie sig på en bænk, drikker sin lunkne kakao og vinker glad til næste sorte tog, der suser forbi mod horisonten.", "traindark"]
   ]},
   { id:"beredskabsbamsen", title:"Beredskabsbamsen opdaterer sin LinkedIn", cat:"kontor", hero:"prepper_bear", place:"office", cover:"cans", pages:[
     ["Her er Beredskabsbamsen. Han har en fin gul sikkerhedshjelm på hovedet, en fløjte om halsen og tre store dåser flåede tomater stående på sit skrivebord.", "cans"],
     ["Bamsen har brugt hele ugen på at lave en meget vigtig tjekliste over alt, hvad man skal have i kælderen: vand på dunk, lommelygte, tændstikker og knækbrød.", "list"],
     ["Pludselig begynder vinden at hyle udenfor, og regnen pisker mod ruden. Lyspæren i loftet blinker én gang, to gange – og så bliver der helt mørkt i stuen!", "lightning wow rain"],
-    ["Beredskabsbamsen griber straks sin bærbare computer, før batteriet løber tør. Nu gælder det om at handle hurtigt og professionelt i krisens stund.", "laptop"],
-    ["I stedet for at tænde stearinlysene logger bamsen ind på sin LinkedIn-profil og vælger et flot billede, hvor han kigger alvorligt ud ad vinduet.", "camera"],
-    ["'Ydmyg, stolt og taknemmelig over at dele mine tre vigtigste learnings om robust kriseledelse i mørke,' skriver bamsen med sine bløde poter.", "speech:#LEDELSE"],
-    ["Han tilføjer hashtags som #Resiliens #Beredskab #LedelseUnderPres og trykker på 'Slå op' i aller-allersidste sekund, før routeren slukker.", "hashtag"],
+    ["Beredskabsbamsen griber straks sin bærbare computer, før batteriet løber tør. Nu gælder det om at handle hurtigt og professionelt i krisens stund.", "laptop night"],
+    ["I stedet for at tænde stearinlysene logger bamsen ind på sin LinkedIn-profil og vælger et flot billede, hvor han kigger alvorligt ud ad vinduet.", "camera night"],
+    ["'Ydmyg, stolt og taknemmelig over at dele mine tre vigtigste learnings om robust kriseledelse i mørke,' skriver bamsen med sine bløde poter.", "speech:#LEDELSE night"],
+    ["Han tilføjer hashtags som #Resiliens #Beredskab #LedelseUnderPres og trykker på 'Slå op' i aller-allersidste sekund, før routeren slukker.", "hashtag night"],
     ["Bamsen sidder nu i bælgmørke med en uåbnet dåse tomater og ingen dåseåbner, men han smiler tilfreds ved tanken om alle sine nye følgere.", "cans night"],
     ["I morgen, når strømmen kommer igen, har han helt sikkert fået fireogtyve likes fra andre bamser med bløde poter!", "likes"]
   ]},
@@ -269,24 +275,24 @@ const BOOKS = [
   ]},
   { id:"ole-og-oline", title:"Ole og Oline flytter længere væk, så de kan komme tættere på", cat:"trafik", hero:"couple", place:"home", cover:"boxes", pages:[
     ["Ole og Oline bor i en lillebitte lejlighed inde i byen, hvor barnevognen står i entréen, og man kan høre naboen børste tænder gennem væggen.", "stroller"],
-    ["Hver aften sidder de ved spisebordet og drømmer om frisk luft, fuglesang, en stor græsplæne og deres helt eget æbletræ ude i haven.", "appletree out"],
+    ["Hver aften sidder de ved spisebordet og drømmer om frisk luft, fuglesang, en stor græsplæne og deres helt eget æbletræ ude i haven.", "dream:appletree night"],
     ["'Lad os flytte ud på landet, så vi kan komme tættere på naturen og hinanden!' siger Ole begejstret, og Oline nikker så brillerne hopper.", "heart"],
-    ["De pakker alle deres flyttekasser og flytter tres kilometer væk til en hyggelig lille landsby med kirke, gadekær og masser af høje træer.", "boxes"],
+    ["De pakker alle deres flyttekasser og flytter tres kilometer væk til en hyggelig lille landsby med kirke, gadekær og masser af høje træer.", "boxes out"],
     ["Nu bor de helt tæt på skoven og rådyrene – men til gengæld er der pludselig meget langt ind til deres arbejde inde i den store by.", "deer forest"],
-    ["Hver eneste morgen vækker uret dem klokken fem, så de kan nå at køre i bil i to timer i langsom kø ind mod kontorerne.", "alarm night sleepy"],
-    ["Om eftermiddagen sidder de i kø den anden vej i to timer mere, mens mørket sænker sig over markerne og det fine æbletræ.", "traffic out sad"],
+    ["Hver eneste morgen vækker uret dem klokken fem, så de kan nå at køre i bil i to timer i langsom kø ind mod kontorerne.", "alarm:05.00 night sleepy"],
+    ["Om eftermiddagen sidder de i kø den anden vej i to timer mere, mens mørket sænker sig over markerne og det fine æbletræ.", "traffic out night sad"],
     ["Når de endelig kommer hjem, er det alt for mørkt til at se fuglene, og de er for trætte til andet end at varme en frysepizza.", "pizza night sleepy"],
-    ["Inden de går i seng, kigger Ole og Oline ud ad vinduet i lyset fra gadelygten og vinker træt til æbletræet ude i mørket.", "appletree out night sleepy"]
+    ["Inden de går i seng, kigger Ole og Oline ud ad vinduet i lyset fra gadelygten og vinker træt til æbletræet ude i mørket.", "windowtree night sleepy"]
   ]},
-  { id:"selvbetjening-kl-3", title:"Mig og min selvbetjening kl. 03.00", cat:"digital", hero:"nightowl", place:"home", cover:"laptop", pages:[
-    ["Klokken er tre om natten. Udenfor er hele byen stille, og månen skinner køligt ind ad vinduet på dit skrivebord.", "bed night sleepy"],
+  { id:"selvbetjening-kl-3", title:"Mig og min selvbetjening kl. 03.00", cat:"digital", hero:"nightowl", place:"home", zombie:"NATTESØVN", cover:"laptop", pages:[
+    ["Klokken er tre om natten. Udenfor er hele byen stille, og månen skinner køligt ind ad vinduet på dit skrivebord.", "clock:03.00 night"],
     ["Alle fornuftige mennesker ligger under deres varme dyner og sover – undtagen dig, der sidder foran en lysende computerskærm i nattøj.", "laptop night"],
     ["I dagtimerne havde du nemlig ikke tid til at melde flytning, søge boligstøtte, bestille nyt sundhedskort og skifte læge på én gang.", "list night"],
-    ["Heldigvis har det offentlige åbent døgnet rundt med smart selvbetjening! Du åbner browseren og gør dig klar til at klikke dig hurtigt igennem.", "laptop night"],
+    ["Heldigvis har det offentlige åbent døgnet rundt med smart selvbetjening! Du åbner browseren og gør dig klar til at klikke dig hurtigt igennem.", "mon:ÅBENT night"],
     ["Først skal du godkende med din nøgle-app på telefonen. Telefonen ligger ude i gangen, og da du henter den, er koden allerede udløbet.", "phonebad night sad"],
-    ["Du prøver igen, taster sytten oplysninger ind i små hvide felter og leder febrilsk efter et gammelt dokument i din digitale postkasse.", "mailbox night"],
+    ["Du prøver igen, taster sytten oplysninger ind i små hvide felter og leder febrilsk efter et gammelt dokument i din digitale postkasse.", "folder night"],
     ["Lige da du når til side ni og skal trykke på den store grønne knap 'Send ansøgning', blinker skærmen og siger: 'Din session er udløbet af sikkerhedshensyn.'", "screenred night sad"],
-    ["Alle dine indtastede oplysninger er pist væk, og klokken nærmer sig fire om morgenen, mens fuglene begynder at kvidre.", "clock night sad"],
+    ["Alle dine indtastede oplysninger er pist væk, og klokken nærmer sig fire om morgenen, mens fuglene begynder at kvidre.", "clock:03.50 night sad"],
     ["Luk computeren, kryb ned under dynen og sov godt – du kan altid prøve hele turen forfra i morgen nat!", "bed night sleepy"]
   ]},
   { id:"bedstemors-digitalpost", title:"Bedstemors Digitalpost", cat:"digital", hero:"grandma", place:"home", cover:"letter", pages:[
@@ -295,8 +301,8 @@ const BOOKS = [
     ["Pling! siger telefonen midt under eftermiddagskaffen. 'Du har modtaget ny Digital Post fra en offentlig myndighed,' står der på skærmen.", "phone"],
     ["Bedstemor tager sine læsebriller på, finder sin lille notesbog med adgangskoder frem og trykker forsigtigt med pegefingeren.", "notebook"],
     ["Først skal hun indtaste sit brugernavn, så en hemmelig kode, så godkende med en blå bjælke og til sidst dreje telefonen på langs for at læse teksten.", "phonebar"],
-    ["Brevet er på fire sider og fyldt med lange ord som 'forvaltningsretlig partshøring' og 'ikrafttrædelsesdato i henhold til bekendtgørelsen'.", "letter"],
-    ["Bedstemor læser det hele to gange meget langsomt for at være sikker på, at hun ikke har gjort noget forkert eller glemt at betale en regning.", "letter"],
+    ["Brevet er på fire sider og fyldt med lange ord som 'forvaltningsretlig partshøring' og 'ikrafttrædelsesdato i henhold til bekendtgørelsen'.", "phonetext"],
+    ["Bedstemor læser det hele to gange meget langsomt for at være sikker på, at hun ikke har gjort noget forkert eller glemt at betale en regning.", "phonetext sad"],
     ["På sidste side står der med lille skrift, at brevet bare er til orientering om, at hendes affaldsspand får et nyt klistermærke til oktober.", "bin"],
     ["Bedstemor sukker dybt, lægger telefonen ned i skuffen og sætter en friskplukket blomst i sin gamle blå vase i stedet.", "flower"]
   ]},
@@ -312,14 +318,14 @@ const BOOKS = [
   ]},
   { id:"kulturelitens-skadedyrsjaeger", title:"Kulturelitens skadedyrsjæger", cat:"hverdag", hero:"curator", place:"home", cover:"vacuum", pages:[
     ["Bank, bank! Her kommer kulturelitens skadedyrsjæger. Han har en sort rullekravetrøje, briller uden styrke og et lille sølvforstørrelsesglas i lommen.", "magnifier"],
-    ["Han leder ikke efter mus i kælderen eller sølvfisk på badeværelset. Nej, han jager ting i hjemmet, som ikke er fine eller kunstneriske nok!", "mouse"],
+    ["Han leder ikke efter mus i kælderen eller sølvfisk på badeværelset. Nej, han jager ting i hjemmet, som ikke er fine eller kunstneriske nok!", "no:mouse"],
     ["Han træder ind i en helt almindelig hyggelig stue med blød sofa, familiefotos på væggen og en nisse i vindueskarmen fra sidste jul.", "sofa"],
     ["'Uha, uha!' råber skadedyrsjægeren og tager sig til panden. 'Her hænger jo et billede af en grædende klovn og en plakat med en sød kat!'", "clown wow"],
     ["Straks finder han sin særlige støvsuger frem og suger alle rim, remser, kulørte puder og almindelig folkelig hygge ud af stuen.", "vacuum"],
-    ["Bagefter maler han alle væggene kridhvide og fjerner spisebordet, fordi det ødelægger rummets 'arkitektoniske linjer og tomrum'.", "paint"],
-    ["Midt på gulvet sætter han i stedet én meget dyr designerstol af bøjet stål, som man ikke må sidde i, fordi den er et kunstværk.", "designchair"],
-    ["På væggen hænger han et indrammet stykke hvidt papir med en enkelt sort prik i hjørnet og en lang forklaring på fransk.", "dotart"],
-    ["'Sådan!' siger skadedyrsjægeren tilfreds. 'Nu er stuen helt fri for hygge, og klar til en udstilling, som ingen almindelige mennesker forstår!'", "designchair"]
+    ["Bagefter maler han alle væggene kridhvide og fjerner spisebordet, fordi det ødelægger rummets 'arkitektoniske linjer og tomrum'.", "paint gallery"],
+    ["Midt på gulvet sætter han i stedet én meget dyr designerstol af bøjet stål, som man ikke må sidde i, fordi den er et kunstværk.", "designchair gallery"],
+    ["På væggen hænger han et indrammet stykke hvidt papir med en enkelt sort prik i hjørnet og en lang forklaring på fransk.", "dotart gallery"],
+    ["'Sådan!' siger skadedyrsjægeren tilfreds. 'Nu er stuen helt fri for hygge, og klar til en udstilling, som ingen almindelige mennesker forstår!'", "no:sofa gallery"]
   ]},
   { id:"parkerings-palle", title:"Parkerings-Palle og kongeriget af apps", cat:"digital", hero:"palle", place:"town", cover:"parking", pages:[
     ["Parkerings-Palle er i rigtig godt humør. Han skal bare lige køre ned på hjørnet og købe en liter sødmælk og fire rundstykker hos bageren.", "car"],
@@ -329,7 +335,7 @@ const BOOKS = [
     ["Han henter den grønne app, opretter en brugerprofil, taster sit navn, sin e-mail, sit betalingskort og sin nummerplade ind med kolde fingre.", "phone"],
     ["Så skal han vælge zonenummer på et lille kort, hvor prikken hopper frem og tilbage mellem kommunevej og privat fællesvej.", "map"],
     ["Endelig siger telefonen *pling*, og parkeringen er startet! Palle kigger op på bagerens dør – men bageren er lige gået til frokost og har låst.", "bakery sad"],
-    ["Palle stopper sin parkering i appen, betaler fire kroner i administrationsgebyr og sætter sig tilbage i sin lille røde bil.", "coins sad"],
+    ["Palle stopper sin parkering i appen, betaler fire kroner i administrationsgebyr og sætter sig tilbage i sin lille røde bil.", "coin:4 KR sad"],
     ["Han kører helt tomhændet hjem igen og drikker et stort glas postevand, som heldigvis ikke kræver noget login.", "glass home"]
   ]},
   { id:"mille-booker-tid", title:"Mille booker tid hos kommunen for at spørge, hvorfor ingen har tid", cat:"hverdag", hero:"mille", place:"town", cover:"door", pages:[
@@ -349,7 +355,7 @@ const BOOKS = [
     ["En dag beslutter et fint udvalg, at nu skal der både rejses en statue af en kvinde og en kæmpestor skamstøtte over dem, der engang snuppede tolv milliarder kroner i udbytteskat.", "statuewoman"],
     ["De nedsætter straks en stor arbejdsgruppe med kunstkendere, jurister og rådgivere, der mødes hver onsdag med kaffe og croissanter.", "crowd"],
     ["De diskuterer i flere år, om skamstøtten skal være af granit eller rustent jern, og hvem der skal bestemme, hvordan kvindens frisure skal se ud.", "question"],
-    ["Imens sidder der i et lille kontor i Skatteministeriet kun én eneste medarbejder med en lommeregner og en gigantisk bunke ansøgninger om udbytteskat.", "calculator"],
+    ["Imens sidder der i et lille kontor i Skatteministeriet kun én eneste medarbejder med en lommeregner og en gigantisk bunke ansøgninger om udbytteskat.", "calculator office @clerk"],
     ["Uden at nogen kigger efter, får mænd i dyre jakkesæt fra hele verden udbetalt tolv milliarder kroner i skat, som de aldrig har betalt.", "coins"],
     ["Da skandalen bliver opdaget, skynder man sig at nedsætte endnu et udvalg til at undersøge, hvorfor der stadig hverken står en kvindelig statue eller en skamstøtte på torvet.", "crowd"],
     ["Manden på soklen står helt stille, kigger ud over det tomme torv og holder godt fast på sin egen bronze-hat!", "gull"]
@@ -367,14 +373,14 @@ const BOOKS = [
   { id:"dr-bamse", title:"Dr. Bamse og det telefonløse sundhedsvæsen", cat:"hverdag", hero:"doctor_bear", place:"home", cover:"mouse", pages:[
     ["Dr. Bamse har sin kridhvide kittel på, et blankt stetoskop om sin bløde hals og en krukke med honningbolsjer på skrivebordet.", "honey"],
     ["Han elsker at lytte til små maver, kigge på ømme ører og give et trøstende plaster med små bamser på til alle, der har slået sig.", "plaster"],
-    ["Men i år har lægehuset fået et helt nyt, smart digitalt visitationssystem, så man ikke længere bare kan ringe og tale med en sygeplejerske.", "laptop"],
-    ["Nede i skoven har Lillemus fået ondt i sit venstre øre. Hans mor tager telefonen, men en stemme siger, at hun først skal logge ind på nettet.", "mouse forest"],
-    ["Lillemus og hans mor klikker på en tegning af en krop, peger på øret og svarer på fireogtyve spørgsmål om feber, hoste og sidste ferie.", "body"],
-    ["Til sidst skriver robotten: 'Tak for din henvendelse. En læge vil vurdere dine symptomer inden for tre hverdage.'", "robot"],
+    ["Men i år har lægehuset fået et helt nyt, smart digitalt visitationssystem, så man ikke længere bare kan ringe og tale med en sygeplejerske.", "no:handset"],
+    ["Nede i skoven har Lillemus fået ondt i sit venstre øre. Hans mor tager telefonen, men en stemme siger, at hun først skal logge ind på nettet.", "phone forest sad @littlemouse"],
+    ["Lillemus og hans mor klikker på en tegning af en krop, peger på øret og svarer på fireogtyve spørgsmål om feber, hoste og sidste ferie.", "body home @littlemouse"],
+    ["Til sidst skriver robotten: 'Tak for din henvendelse. En læge vil vurdere dine symptomer inden for tre hverdage.'", "robot home sad @littlemouse"],
     ["Imens sidder Dr. Bamse helt alene inde i sit venteværelse og kigger ud ad vinduet, fordi ingen kunne finde ud af at bestille en tid.", "chair sad"],
     ["Til sidst lunter Dr. Bamse selv ud i skoven med sin lægetaske, giver Lillemus et stort varmt bamsekram, og så går ørepine væk med det samme!", "mouse forest"]
   ]},
-  { id:"den-lille-kanon", title:"Den lille kanon uden kugler", cat:"kontor", hero:"cannon", place:"out", cover:"cannonball", pages:[
+  { id:"den-lille-kanon", title:"Den lille kanon uden kugler", cat:"kontor", hero:"cannon", place:"coast", cover:"cannonball", pages:[
     ["Her oppe på den grønne vold står den lille kanon og ser meget modig og kampklar ud med sit blanke løb rettet mod havet.", "gull"],
     ["Den er nymalet i en flot grøn farve, pudset med messingpolish og har fået et helt nyt skilt med et fint våbenskjold på siden.", "shield"],
     ["Hver dag kommer turisterne forbi og tager billeder af den lille kanon, og kanonen puster brystet op så meget den kan.", "camera"],
@@ -386,24 +392,24 @@ const BOOKS = [
     ["Så puster den lille kanon en lille røgsky ud af næsen og råber 'BANG!' så højt den kan, så ingen opdager forskellen.", "bang wow"]
   ]},
   { id:"forsvarsminister-frida", title:"Forsvarsminister Frida og pressebilledet", cat:"kontor", hero:"frida", place:"sea", cover:"tank", pages:[
-    ["Forsvarsminister Frida har fået en helt ny, smart olivengrøn feltjakke på i dag, og hendes støvler er blankpudsede som spejle.", "boots"],
+    ["Forsvarsminister Frida har fået en helt ny, smart olivengrøn feltjakke på i dag, og hendes støvler er blankpudsede som spejle.", "boots:sort"],
     ["Hun er kørt helt ud til kysten sammen med tre fotografer, en spindoktor og en mand, der holder en paraply over hendes frisure.", "umbrella"],
     ["Foran hende står en kæmpestor grå maskine, som lige er blevet lånt af nabolandet til ære for dagens vigtige pressemøde.", "tank"],
     ["'Kig meget alvorligt og beslutsomt ud mod horisonten, Frida!' råber fotografen, mens han knipser halvtreds billeder i minuttet.", "camera"],
     ["Frida rynker brynene, peger med hele armen ud mod bølgerne og ser ud, som om hun personligt holder øje med hele verdensfreden.", "globe"],
     ["Spindoktoren nikker begejstret: 'Fantastisk! Det ligner virkelig handlekraft! Vi sender det til aviserne med det samme!'", "phone"],
-    ["Fem minutter senere begynder det at småregne. Alle skynder sig ind i de varme sorte biler og kører tilbage til hovedstaden.", "car rain"],
+    ["Fem minutter senere begynder det at småregne. Alle skynder sig ind i de varme sorte biler og kører tilbage til hovedstaden.", "car:sort rain"],
     ["Næste morgen er billedet på forsiden af alle aviser med kæmpe overskrifter – og maskinen bliver kørt tilbage til nabolandet igen.", "newspaper town"]
   ]},
   { id:"fuldkornsfar", title:"Fuldkornsfar og de skræmmende rugbrød", cat:"hverdag", hero:"dad", place:"home", cover:"blackbread", pages:[
     ["Fuldkornsfar elsker kerner, frø, klid og alt, hvad der knaser rigtig sundt mellem tænderne om morgenen.", "wheat"],
-    ["Han står nede i supermarkedet ved brødhylden og leder bare efter et helt almindeligt, blødt rugbrød til børnenes madpakker.", "bread shop"],
+    ["Han står nede i supermarkedet ved brødhylden og leder bare efter et helt almindeligt, blødt rugbrød til børnenes madpakker.", "dream:bread shop"],
     ["Men hylden er fyldt med uhyggelige sorte mursten af brød med navne som 'Kerne-Kraft', 'Vikingens Vrede' og '100% Mørk Energi'.", "blackbread shop wow"],
-    ["Fuldkornsfar løfter en pakke op. Brødet er så tungt og hårdt, at man sagtens kunne bruge det til at slå søm i væggen eller stoppe en dør.", "hammer"],
+    ["Fuldkornsfar løfter en pakke op. Brødet er så tungt og hårdt, at man sagtens kunne bruge det til at slå søm i væggen eller stoppe en dør.", "hammer shop"],
     ["Hjemme i køkkenet skærer han tre skiver med brødsaven. Ud på skærebrættet triller en hel håndfuld store solsikkekerner og hørfrø.", "breadslice"],
-    ["Børnene kigger med store, forskrækkede øjne på madkassen. De tør næsten ikke bide i maden af frygt for at tabe en mælketand.", "kid"],
+    ["Børnene kigger med store, forskrækkede øjne på madkassen. De tør næsten ikke bide i maden af frygt for at tabe en mælketand.", "kid wow"],
     ["Fuldkornsfar smører et helt tyndt lag smør på, lægger en skive mild ost ovenpå og siger med begejstring i stemmen:", "cheese"],
-    ["'Spis nu op, unger – der er så mange fibre i det brød, at I kan løbe helt til Aalborg uden at blive sultne!'", "sign:AALBORG out"]
+    ["'Spis nu op, unger – der er så mange fibre i det brød, at I kan løbe helt til Aalborg uden at blive sultne!'", "speech:AALBORG!"]
   ]},
   { id:"digital-dorthe", title:"Digital Dorthe og det store ordforråd", cat:"digital", hero:"dorthe", place:"office", cover:"speech:AGIL!", pages:[
     ["Digital Dorthe sidder for enden af mødebordet og kan sige ord, som næsten ingen andre i hele verden har hørt før.", "speech:SYNERGI"],
@@ -418,22 +424,22 @@ const BOOKS = [
   { id:"vindmoellen-vibe", title:"Vindmøllen Vibe og den importerede kulkraft", cat:"trafik", hero:"vibe", place:"out", cover:"socket", pages:[
     ["Oppe på bakken ved fjorden står Vindmøllen Vibe og snurrer lystigt rundt med sine tre lange, hvide vinger i den friske vestenvind.", "wind"],
     ["Når vinden blæser, er Vibe i strålende humør. Hun sender masser af ren strøm ud i stikkontakterne, og ministrene praler i hele verden af det grønne eventyrland.", "socket"],
-    ["For at gøre regnskabet ekstra fint har landet lukket sine egne gamle kraftværker, så skorstenene ikke ryger på hjemmebane.", "factory"],
-    ["Men en tirsdag eftermiddag lægger vinden sig helt ned i græsset for at sove, og skyerne dækker for solen over hele landet.", "cloud sleepy"],
-    ["Vindmøllen Vibe gaber og stopper sine vinger. Inde i byen begynder elkedlerne at hoste, og fjernsynet flimrer på skærmen.", "kettle sad"],
-    ["Straks åbner man for det tykke kabel ned til nabolandet, hvor et kæmpestort, kulsort kraftværk fyrer op under sine store kedler.", "cable sleepy"],
-    ["Røgen vælter op af skorstenen i udlandet, mens strømmen suser ind gennem kablet til de danske stikkontakter, så aftensmaden ikke brænder på.", "factory sleepy"],
-    ["Vindmøllen Vibe blunder trygt i vindstille vejr, mens det grønne regnskab ser helt fantastisk ud – fordi røgen jo kommer op i naboens have!", "cloud sleepy"]
+    ["For at gøre regnskabet ekstra fint har landet lukket sine egne gamle kraftværker, så skorstenene ikke ryger på hjemmebane.", "factory:off"],
+    ["Men en tirsdag eftermiddag lægger vinden sig helt ned i græsset for at sove, og skyerne dækker for solen over hele landet.", "cloud grey sleepy"],
+    ["Vindmøllen Vibe gaber og stopper sine vinger. Inde i byen begynder elkedlerne at hoste, og fjernsynet flimrer på skærmen.", "kettle grey sleepy"],
+    ["Straks åbner man for det tykke kabel ned til nabolandet, hvor et kæmpestort, kulsort kraftværk fyrer op under sine store kedler.", "factory:sort grey sleepy"],
+    ["Røgen vælter op af skorstenen i udlandet, mens strømmen suser ind gennem kablet til de danske stikkontakter, så aftensmaden ikke brænder på.", "cable grey sleepy"],
+    ["Vindmøllen Vibe blunder trygt i vindstille vejr, mens det grønne regnskab ser helt fantastisk ud – fordi røgen jo kommer op i naboens have!", "factory:sort grey sleepy"]
   ]},
   { id:"humaniora-hugo", title:"Humaniora-Hugo tæller sine employability metrics", cat:"kontor", hero:"hugo", place:"office", cover:"bookpile", pages:[
     ["Humaniora-Hugo elsker gamle læderindbundne bøger, smukke digte, filosofi og store tanker om, hvorfor mennesker er til.", "bookpile"],
     ["Han kan citere gamle digtere udenad og finde skjulte betydninger i en enkelt sætning fra for tre hundrede år siden.", "scroll"],
-    ["Men oppe på universitetets kontor har de fået et nyt regneark. Nu skal Hugo måle hele sin viden i tal, procenter og 'employability metrics'.", "calculator sad"],
+    ["Men oppe på universitetets kontor har de fået et nyt regneark. Nu skal Hugo måle hele sin viden i tal, procenter og 'employability metrics'.", "sheet sad"],
     ["Hugo sidder ved sit skrivebord med en stor lommeregner og prøver at regne ud, hvor mange kroner et godt digt er værd på arbejdsmarkedet.", "calculator"],
     ["Hvordan omregner man en klog tanke til et nøgletal, og hvor mange point giver det at forstå historiens vingesus?", "question"],
     ["Til sidst tegner Hugo et flot søjlediagram i fire farver. Når man vender papiret på hovedet, ligner søjlerne en lille kat med lange knurhår.", "catchart"],
     ["Konsulenterne klapper begejstret af diagrammet, og Hugo læser et stille digt højt for regnearket, før han går hjem.", "crowd"],
-    ["Ude på gaden smiler Hugo ved tanken om, at man heldigvis stadig kan læse en bog uden at måle den først.", "bookpile town"]
+    ["Ude på gaden smiler Hugo ved tanken om, at man heldigvis stadig kan læse en bog uden at måle den først.", "book town"]
   ]},
   { id:"rasmus-reform", title:"Hver gang Rasmus laver en reform, kommer der tre nye styrelser", cat:"kontor", hero:"rasmus", place:"office", cover:"agencies", pages:[
     ["Rasmus synes, at alting i landet er alt for indviklet. Der er for mange regler, for mange papirer og alt for mange kontorer.", "papers sad"],
@@ -442,35 +448,35 @@ const BOOKS = [
     ["Den første styrelse skal holde øje med, at reformen virker. Den anden skal vejlede borgerne, og den tredje skal skrive rapporter om de to andre.", "agencies out"],
     ["Rasmus klør sig i nakken, da han ser alle de nye kontorstole og direktører, der flytter ind med deres mapper.", "chair"],
     ["'Det her er stadig for bøvlet!' udbryder Rasmus og laver straks en ny forenklings-reform for at skære ned på papirarbejdet.", "scroll"],
-    ["Boing! Så dukker der tre styrelser mere op ude ved motorvejen, komplet med kantine, kommunikationschef og eget brevpapir.", "agencies out"],
-    ["Nu er der seks styrelser om at forklare, hvorfor alting er blevet meget nemmere end i gamle dage!", "agencies out"]
+    ["Boing! Så dukker der tre styrelser mere op ude ved motorvejen, komplet med kantine, kommunikationschef og eget brevpapir.", "agencies:6 out"],
+    ["Nu er der seks styrelser om at forklare, hvorfor alting er blevet meget nemmere end i gamle dage!", "agencies:6 out"]
   ]},
   { id:"hoeringssvaret", title:"Høringssvaret, der råbte ud i skoven", cat:"kontor", hero:"reply", place:"office", cover:"tree", pages:[
-    ["Lille Høringssvar er blevet skrevet med stor flid og omhu over mange aftener af folk, der kender virkeligheden rigtig godt.", "pencil"],
+    ["Lille Høringssvar er blevet skrevet med stor flid og omhu over mange aftener af folk, der kender virkeligheden rigtig godt.", "pencil night"],
     ["Det er på tyve pæne sider med gode forslag, klare eksempler og venlige advarsler om, hvad der går galt, hvis man vedtager den nye lov.", "list"],
-    ["Præcis klokken elleve nioghalvtreds bliver Lille Høringssvar sendt af sted til ministeriet – lige før tidsfristen udløber klokken tolv.", "clock"],
+    ["Præcis klokken elleve nioghalvtreds bliver Lille Høringssvar sendt af sted til ministeriet – lige før tidsfristen udløber klokken tolv.", "clock:23.59 night"],
     ["Høringssvaret lander i en stor digital bunke og råber med sin klare stemme: 'Halløjsa! Vi har fundet en fejl i regnestykket!'", "speech:FEJL! wow"],
     ["Men inde i den dybe skov af dokumenter, notater og bilag er der helt stille. Ikke en eneste fugl synger, og ingen svarer.", "tree forest sad"],
     ["Oppe på ministerens kontor var lovteksten nemlig allerede skrevet færdig og trykt i tirsdags før morgenkaffen.", "scroll"],
     ["Høringssvaret får et automatisk takkebrev om, at det er 'indgået i den samlede vurdering', og bliver lagt nederst i en virtuel skuffe.", "letter"],
     ["Til sidst gaber Lille Høringssvar, ruller sig sammen og lægger sig til at sove trygt under et stort, gammelt bøgetræ.", "tree forest night sleepy"]
   ]},
-  { id:"faergen-og-toilettet", title:"Færgen, toilettet og de mange apps", cat:"trafik", hero:"emil", place:"sea", cover:"wc", pages:[
-    ["Tuut-tuut! Den hvide færge kaster trosserne og sejler ud over de blå, skummende bølger mod den hyggelige lille ferieø.", "gull"],
+  { id:"faergen-og-toilettet", title:"Færgen, toilettet og de mange apps", cat:"trafik", hero:"emil", place:"deck", cover:"wc", pages:[
+    ["Tuut-tuut! Den hvide færge kaster trosserne og sejler ud over de blå, skummende bølger mod den hyggelige lille ferieø.", "island water @boat"],
     ["Solen skinner, mågerne skriger, og lille Emil har lige drukket en hel flaske æblemost oppe på soldækket.", "juice"],
     ["Midt ude på fjorden begynder Emil at hoppe fra det ene ben til det andet: 'Far, far, jeg skal tisse lige nu!'", "wc wow"],
-    ["Far tager Emil i hånden og skynder sig ned til færgens toilet. Men på døren sidder der ikke et almindeligt håndtag – kun en lille skærm!", "door sad"],
-    ["'Indtast 6-cifret adgangskode fra færge-appen,' lyder beskeden på skærmen. Far får sved på panden og hiver telefonen op af lommen.", "phone"],
-    ["Ude midt på vandet er der næsten intet signal. Færge-appen bruger tre minutter på at hente, og bagefter skal far oprette en konto med adgangskode.", "phonebad sad"],
-    ["Emil danser rundt på gangen, mens far venter på en bekræftelses-sms, der sidder fast i en mast inde på fastlandet.", "mast wow"],
-    ["Lige idet færgen støder mod kajen i havnen, siger døren endelig *klik* og glider op. Heldigvis nåede Emil det i aller-allersidste sekund!", "wc"]
+    ["Far tager Emil i hånden og skynder sig ned til færgens toilet. Men på døren sidder der ikke et almindeligt håndtag – kun en lille skærm!", "wc ship sad"],
+    ["'Indtast 6-cifret adgangskode fra færge-appen,' lyder beskeden på skærmen. Far får sved på panden og hiver telefonen op af lommen.", "keypad ship sad @father"],
+    ["Ude midt på vandet er der næsten intet signal. Færge-appen bruger tre minutter på at hente, og bagefter skal far oprette en konto med adgangskode.", "phonebad ship sad @father"],
+    ["Emil danser rundt på gangen, mens far venter på en bekræftelses-sms, der sidder fast i en mast inde på fastlandet.", "dream:mast ship wow"],
+    ["Lige idet færgen støder mod kajen i havnen, siger døren endelig *klik* og glider op. Heldigvis nåede Emil det i aller-allersidste sekund!", "wc ship"]
   ]},
   { id:"jobcenter-jonas", title:"Jobcenter-Jonas i parallelbureaukratiets land", cat:"kontor", hero:"jonas", place:"office", cover:"baker", pages:[
-    ["Jobcenter-Jonas er en rigtig rar fyr, som brænder for at hjælpe folk med at finde et godt arbejde, hvor de kan bruge deres evner.", "list"],
+    ["Jobcenter-Jonas er en rigtig rar fyr, som brænder for at hjælpe folk med at finde et godt arbejde, hvor de kan bruge deres evner.", "heart"],
     ["I dag kommer bageren Bjarne ind på kontoret. Bjarne ved alt om surdej og kan starte i det lokale bageri allerede på mandag.", "baker"],
     ["Jonas smiler glad, men så blinker hans computerskærm med en rød advarsel: 'Borgeren skal først gennemføre et afklaringsforløb!'", "screenred sad"],
     ["Før Bjarne må bage boller, skal Jonas krydse af i syvogtyve bokse og sende ham på et fire ugers kursus i at skrive en ansøgning.", "list"],
-    ["På kurset sidder Bjarne sammen med en tømrer og en sygeplejerske og lærer at lave farverige CV-skabeloner på en computer.", "laptop"],
+    ["På kurset sidder Bjarne sammen med en tømrer og en sygeplejerske og lærer at lave farverige CV-skabeloner på en computer.", "laptop @bakerprop"],
     ["Bagefter mødes Jonas og Bjarne igen for at udfylde et skema om, hvordan kurset gik, og booke en ny samtale om fjorten dage.", "calendar"],
     ["Da de endelig er færdige med alle papirerne, har bageriet ansat en anden til at bage bollerne.", "bun sad"],
     ["Jonas giver Bjarne en pjece om 'Aktiv jobsøgning i praksis', og de vinker pænt farvel til hinanden ude i regnvejret.", "umbrella town rain"]
@@ -480,9 +486,9 @@ const BOOKS = [
     ["Han har én kasse til sundhed, én kasse til skole, én kasse til ældre og en helt særlig kasse til veje og fortove.", "boxes"],
     ["Når et problem fra virkeligheden dukker op, måler Kasper det med sin tommestok for at se, hvilken kasse det passer ned i.", "ruler"],
     ["Hvis et menneske har brug for hjælp fra to kasser på én gang, klipper Kasper hjørnerne af sagen, så den ikke stikker ud over kanten.", "scissors"],
-    ["En dag snubler Kasper over sit eget snørebånd og vælter hele det store tårn af papkasser midt ud på gulvet!", "boxes wow"],
-    ["Lågene ryger af, og alle brikkerne fra sundhed, skole og hverdag blander sig i én stor bunke på gulvtæppet.", "blocks"],
-    ["Kasper sætter sig ned på gulvet og begynder at samle stumperne op. Pludselig opdager han, at brikkerne faktisk danner ét stort puslespil!", "puzzle"],
+    ["En dag snubler Kasper over sit eget snørebånd og vælter hele det store tårn af papkasser midt ud på gulvet!", "boxesfall wow"],
+    ["Lågene ryger af, og alle brikkerne fra sundhed, skole og hverdag blander sig i én stor bunke på gulvtæppet.", "pieces wow"],
+    ["Kasper sætter sig ned på gulvet og begynder at samle stumperne op. Pludselig opdager han, at brikkerne faktisk danner ét stort puslespil!", "pieces"],
     ["For første gang nogensinde lægger Kasper saksen væk og ser på hele billedet på én gang.", "puzzle"]
   ]},
   { id:"klimaklaus", title:"Klimaklaus og de tusind hashtags", cat:"trafik", hero:"klaus", place:"home", cover:"hashtag", pages:[
@@ -499,9 +505,9 @@ const BOOKS = [
     ["Midt i sin helt egen nyklippede baghave sidder Klimanationalisten og kigger stolt ned på sin egen fine navle.", "flower"],
     ["Han tæller hver eneste vindmølle og solcelle inden for sit eget hæk-hegn og skriver tallene ind i et lysegrønt regneark.", "windmill"],
     ["'Se hvor grønne, kloge og dygtige vi er lige her hos os!' råber han glad, så det kan høres helt over til naboen.", "speech:GRØNT!"],
-    ["Sidste år lukkede han sin egen lille fabrik og fik i stedet naboen på den anden side af hækken til at lave alle sine varer.", "factory"],
+    ["Sidste år lukkede han sin egen lille fabrik og fik i stedet naboen på den anden side af hækken til at lave alle sine varer.", "factory:off"],
     ["At naboens skorsten nu ryger dobbelt så meget for at lave tingene til ham, kigger han slet ikke op for at se.", "factory"],
-    ["På hans eget stykke papir ser regnskabet nemlig helt eventyrligt rent og grønt ud med guldstjerner i marginen.", "gold"],
+    ["På hans eget stykke papir ser regnskabet nemlig helt eventyrligt rent og grønt ud med guldstjerner i marginen.", "starsheet"],
     ["Han holder et lille foredrag for sin hæk om, hvor dygtigt han har sparet på røgen i sin egen have.", "hedge"],
     ["Klimanationalisten klapper sig selv tilfreds på maven, bestiller en ny vare leveret over hækken og tager et stykke kage til.", "cake"]
   ]},
@@ -510,10 +516,10 @@ const BOOKS = [
     ["Hvert eneste år siger saksen, at man sagtens kan klippe to procent af både kridtholdere, busruter og varme hænder uden at nogen mærker det.", "sign:-2 %"],
     ["Første år klipper saksen en time af bibliotekets åbningstid og fjerner den sidste bus om søndagen.", "bookpile"],
     ["Næste år klipper den fodboldbanens græs lidt sjældnere og sparer en pædagogmedhjælper væk i børnehaven.", "football"],
-    ["Tredje år klipper saksen så tæt ind til benet, at der kun er to farveblyanter til deling i hele klassen.", "pencils"],
+    ["Tredje år klipper saksen så tæt ind til benet, at der kun er to farveblyanter til deling i hele klassen.", "pencils office"],
     ["Klip og klap, synger saksen glad, indtil der til sidst kun er selve det tomme metalhåndtag tilbage på bordet.", "speech:KLIP!"],
     ["Alle sidder nu på kanten af de sidste stole og kigger på hinanden uden hverken bøger, bus eller blyanter.", "chair office"],
-    ["Oppe på rådhuset jubler alle over, at regnskabet endelig går i nul – der er bare ikke noget tilbage at bruge pengene på!", "crowd"]
+    ["Oppe på rådhuset jubler alle over, at regnskabet endelig går i nul – der er bare ikke noget tilbage at bruge pengene på!", "townhall"]
   ]},
   { id:"kommunens-nye-logo", title:"Kommunens nye logo og det lukkede svømmebad", cat:"hverdag", hero:"swimmer", place:"town", cover:"logo", pages:[
     ["Hurra og fanfare! Kommunen har holdt pressemøde og vist sit spritnye, supersmarte logo frem på et stort hvidt lærred.", "confetti"],
@@ -528,22 +534,22 @@ const BOOKS = [
   { id:"kloakken-kaj", title:"Kloakken, der aldrig kom med i klimaplanen", cat:"trafik", hero:"pipe", place:"under", cover:"manhole", pages:[
     ["Dybt nede under den travle gade ligger gamle Kloak-Kaj og passer sit stille, usynlige arbejde i mørket.", "mouse"],
     ["Han er bygget af gamle mursten og tunge betonrør fra dengang bedstefar var en lille dreng i korte bukser.", "bricks"],
-    ["Oppe på rådhuset holder de fest og præsenterer en strålende ny klimaplan med solceller på taget, ladestandere og grønne el-løbehjul.", "solar town"],
-    ["Alle klapper af de flotte tegninger, men ingen husker at kigge ned under asfalten til gamle Kloak-Kaj.", "crowd town"],
-    ["En sommerdag trækker tunge, sorte skyer sammen over byen, og himlen åbner sig med et kæmpestort skybrud.", "lightning town rain wow"],
-    ["Vandet fosser ned ad tagrenderne og ned i de gamle rør. Kloak-Kaj puster, stønner og holder vejret alt hvad han kan.", "drops"],
-    ["Men rørene er alt for små til alt det vand! Med et højt *BLOP* flyver kloakdækslet op i luften som en prop af en sodavandsflaske.", "manhole rain wow"],
-    ["Plask! Nu svømmer både gummistøvler, el-løbehjul og den flotte klimaplan rundt på rådhuspladsen.", "boots rain"]
+    ["Oppe på rådhuset holder de fest og præsenterer en strålende ny klimaplan med solceller på taget, ladestandere og grønne el-løbehjul.", "solar town @mayor"],
+    ["Alle klapper af de flotte tegninger, men ingen husker at kigge ned under asfalten til gamle Kloak-Kaj.", "crowd town @mayor"],
+    ["En sommerdag trækker tunge, sorte skyer sammen over byen, og himlen åbner sig med et kæmpestort skybrud.", "lightning town rain wow @mayor"],
+    ["Vandet fosser ned ad tagrenderne og ned i de gamle rør. Kloak-Kaj puster, stønner og holder vejret alt hvad han kan.", "drops sad"],
+    ["Men rørene er alt for små til alt det vand! Med et højt *BLOP* flyver kloakdækslet op i luften som en prop af en sodavandsflaske.", "manhole wow"],
+    ["Plask! Nu svømmer både gummistøvler, el-løbehjul og den flotte klimaplan rundt på rådhuspladsen.", "boots flood rain sad @mayor"]
   ]},
   { id:"kommunikationsafdelingen", title:"Kommunikationsafdelingen blev større end hele byen", cat:"kontor", hero:"baker", place:"town", cover:"megaphone", pages:[
     ["Engang var Lilleby en hyggelig lille flække med en bager, en smed, en skole og én venlig dame, der skrev byens ugeavis.", "bun"],
-    ["Men en dag besluttede borgmesteren, at byen skulle være meget bedre til at 'fortælle den gode historie' udadtil.", "megaphone"],
+    ["Men en dag besluttede borgmesteren, at byen skulle være meget bedre til at 'fortælle den gode historie' udadtil.", "megaphone @mayor"],
     ["Så ansatte de en pressechef, en spindoktor, to tekstforfattere, tre fotografer og fire unge mennesker til at lave videoer.", "camera"],
     ["Snart opdagede smeden og bageren, at der var meget bedre løn og blødere stole inde i kommunikationsafdelingen.", "chair office"],
-    ["De smed forklædet og blev henholdsvis 'Visuel Storyteller' og 'Strategisk Brand-Ambassadør' med eget podcast-studie.", "mic office"],
-    ["Til sidst arbejdede alle byens indbyggere med at skrive pressemeddelelser og tage billeder af hinanden ved kaffemaskinen.", "camera office"],
-    ["Der var ingen tilbage til at bage rundstykker, feje gaden eller passe børnene i børnehaven.", "broom"],
-    ["Til gengæld havde byen verdens flotteste hjemmeside og syv podcasts, hvor alle kunne lytte til historien om det brød, der ikke blev bagt!", "laptop office"]
+    ["De smed forklædet og blev henholdsvis 'Visuel Storyteller' og 'Strategisk Brand-Ambassadør' med eget podcast-studie.", "mic office @brander"],
+    ["Til sidst arbejdede alle byens indbyggere med at skrive pressemeddelelser og tage billeder af hinanden ved kaffemaskinen.", "camera office @brander"],
+    ["Der var ingen tilbage til at bage rundstykker, feje gaden eller passe børnene i børnehaven.", "no:bun sad"],
+    ["Til gengæld havde byen verdens flotteste hjemmeside og syv podcasts, hvor alle kunne lytte til historien om det brød, der ikke blev bagt!", "laptop office @brander"]
   ]},
   { id:"hoejtillidsland", title:"Højtillidsland, nogen? Nej, tak, jeg tjekker lige", cat:"kontor", hero:"lock", place:"office", cover:"magnifier", pages:[
     ["Engang for ikke så længe siden var det lille land berømt i hele verden, fordi folk stolede på hinanden og bare lukkede døren med en klinke.", "heart town"],
@@ -557,33 +563,33 @@ const BOOKS = [
   ]},
   { id:"ministerens-pressemeddelelse", title:"Ministeren, der sagde det med en pressemeddelelse", cat:"kontor", hero:"minister", place:"office", cover:"megaphone", pages:[
     ["Ministeren har en stor, spændende nyhed, som hun rigtig gerne vil dele med hele landet – eller i hvert fald næsten hele landet.", "newspaper"],
-    ["I stedet for at stille sig op foran journalisterne og svare på svære spørgsmål, sætter hun sin rådgiver til at skrive en pæn pressemeddelelse.", "mic wow"],
+    ["I stedet for at stille sig op foran journalisterne og svare på svære spørgsmål, sætter hun sin rådgiver til at skrive en pæn pressemeddelelse.", "no:mic"],
     ["Brevet er fyldt med bløde ord som 'styrket fokus', 'fremtidssikring' og 'nedsættelse af et bredt sammensat ekspertudvalg'.", "letter"],
-    ["De venter med at trykke på 'Send' til fredag eftermiddag klokken seksten nul-nul, lige idet alle er på vej hjem på weekend.", "clock"],
-    ["Da aviserne og radioen ringer ind til ministeriet for at spørge, hvad planen egentlig betyder i virkeligheden, er telefonen gået på weekend.", "phone"],
+    ["De venter med at trykke på 'Send' til fredag eftermiddag klokken seksten nul-nul, lige idet alle er på vej hjem på weekend.", "clock:16.00"],
+    ["Da aviserne og radioen ringer ind til ministeriet for at spørge, hvad planen egentlig betyder i virkeligheden, er telefonen gået på weekend.", "no:handset"],
     ["En venlig telefonsvarer fortæller, at ministeren desværre er optaget af andre vigtige opgaver hele weekenden.", "answerprop"],
     ["Om lørdagen kan man se ministeren bage boller i et ugeblad uden et eneste ord om den nye reform.", "bun home"],
-    ["Mandag morgen er der allerede sket en ny sag, og ministeren smiler glad på næste billede uden at have svaret på ét eneste spørgsmål.", "question"]
+    ["Mandag morgen er der allerede sket en ny sag, og ministeren smiler glad på næste billede uden at have svaret på ét eneste spørgsmål.", "camera"]
   ]},
   { id:"den-nye-app", title:"Den nye app og de forsvundne mennesker", cat:"digital", hero:"phone", place:"net", cover:"qr", pages:[
     ["Se den nye, lynhurtige app! Den har runde ikoner, glade farver og kan erstatte både skranke, telefon og venlige smil.", "heart"],
     ["På rådhuset, banken og posthuset lukker de dørene og sætter i stedet et stort skilt op med en QR-kode på ruden.", "qr town"],
     ["'Nu er vi lige ved hånden døgnet rundt!' jubler direktøren og klipper snoren over til den nye digitale verden.", "scissors"],
-    ["Men efter et par uger begynder folk på gaden at undre sig: Hvor blev fru Hansen, gamle Peter og onkel Børge egentlig af?", "question"],
-    ["De havde ikke en ny telefon med opdateret styresystem, og deres fingre rystede lidt for meget til de små knapper på skærmen.", "handset"],
-    ["De kunne ikke bestille tid til lægen, købe en busbillet eller tjekke deres post, så de blev bare siddende hjemme i lænestolen.", "bus town"],
-    ["På bænken foran det lukkede posthus sidder de og kigger på skiltet med den firkantede kode, som ingen af dem kan tale med.", "bench town"],
+    ["Men efter et par uger begynder folk på gaden at undre sig: Hvor blev fru Hansen, gamle Peter og onkel Børge egentlig af?", "question town sad @clerk"],
+    ["De havde ikke en ny telefon med opdateret styresystem, og deres fingre rystede lidt for meget til de små knapper på skærmen.", "phonebad home sad @elders"],
+    ["De kunne ikke bestille tid til lægen, købe en busbillet eller tjekke deres post, så de blev bare siddende hjemme i lænestolen.", "dream:bus home sad @elders"],
+    ["På bænken foran det lukkede posthus sidder de og kigger på skiltet med den firkantede kode, som ingen af dem kan tale med.", "qr town sad @elders"],
     ["Inde i kontrolrummet blinker appen grønt og melder stolt: 'Nul ventetid i skranken! Alt kører fuldstændig efter planen!'", "check"]
   ]},
   { id:"bussen-der-aldrig-kom", title:"Bussen, der aldrig kom: En fortælling om at stå udenfor", cat:"trafik", hero:"valdemar", place:"out", cover:"busstop", pages:[
-    ["Ude ved landevejen ved det lille blå busskilt står Valdemar på otte år med sin skoletaske, og ved siden af ham sidder fru Jensen med sin rollator.", "busstop"],
+    ["Ude ved landevejen ved det lille blå busskilt står Valdemar på otte år med sin skoletaske, og ved siden af ham sidder fru Jensen med sin rollator.", "jensenstop"],
     ["På køreplanen står der, at bus nummer 42 kommer forbi hver time, så man kan komme i skole, til lægen og ned for at handle.", "bus"],
-    ["Men i sidste uge blev bussen sparet væk, fordi et regneark viste, at de fleste voksne jo alligevel kører i deres egen bil.", "chart office"],
+    ["Men i sidste uge blev bussen sparet væk, fordi et regneark viste, at de fleste voksne jo alligevel kører i deres egen bil.", "sheet office @clerk"],
     ["Nu suser de blanke personbiler forbi i fuld fart gennem regnvejret, mens Valdemar, fru Jensen og unge Sofie uden kørekort står tilbage i busskuret.", "car rain sad"],
     ["Valdemar kan ikke komme til fodboldtræning efter skole, Sofie må sige nej til sit fritidsjob i nabobyen, og fru Jensen kommer slet ikke ud ad døren.", "football rain sad"],
     ["Uden bil og kørekort er hele verden pludselig lukket med en usynlig bom ved byskiltet.", "barrier sad"],
-    ["I hovedstaden klipper de snoren over til endnu en ny metrostation med rulletrapper, mens ukrudtet vokser op gennem fliserne i busskuret.", "scissors town"],
-    ["Valdemar og fru Jensen sidder side om side på bænken i deres regnjakker og vinker til et samfund, der kørte forbi uden at stoppe.", "busstop rain"]
+    ["I hovedstaden klipper de snoren over til endnu en ny metrostation med rulletrapper, mens ukrudtet vokser op gennem fliserne i busskuret.", "scissors town @mayor"],
+    ["Valdemar og fru Jensen sidder side om side på bænken i deres regnjakker og vinker til et samfund, der kørte forbi uden at stoppe.", "jensen rain"]
   ]},
   { id:"hjemmesiden", title:"Hjemmesiden, hvor telefonnummeret gemte sig", cat:"digital", hero:"browser", place:"net", cover:"magnifier", pages:[
     ["Kom og leg gemmeleg på den store, moderne offentlige hjemmeside! Det er en leg, der kan vare hele formiddagen.", "handset"],
@@ -602,43 +608,43 @@ const BOOKS = [
     ["Da hun trykker på den grønne knap 'Gem', siger systemet *BZZZT*, og alle tallene på skærmen bliver forvandlet til spørgsmålstegn!", "speech:BZZZT! wow"],
     ["Ingen på hele kontoret ved, hvordan man retter en tastefejl uden at sende en fejlrapport til en tekniker på den anden side af jorden.", "globe"],
     ["Snart bruger alle medarbejderne hele dagen på at ringe til supporten og skrive oplysningerne ned på gule lapper ved siden af skærmen.", "notes"],
-    ["Der bliver nedsat en redningsgruppe af dyre konsulenter, som foreslår at bygge et lille hjælpesystem oven på det store system.", "coins"],
+    ["Der bliver nedsat en redningsgruppe af dyre konsulenter, som foreslår at bygge et lille hjælpesystem oven på det store system.", "crowd"],
     ["Alle savner det gamle brune kartotek med papkort og blyant, men systemet brummer stolt og sender en ny regning til næste år.", "folder"]
   ]},
-  { id:"pendler-pelle", title:"Pendler-Pelle og den evige signalfejl", cat:"trafik", hero:"pelle", place:"station", cover:"cow", pages:[
-    ["Pendler-Pelle står op klokken fem, før hanen galer, smører sin madpakke og fylder sin termokande med rygende varm kaffe.", "alarm home night sleepy"],
+  { id:"pendler-pelle", title:"Pendler-Pelle og den evige signalfejl", cat:"trafik", hero:"pelle", place:"station", zombie:"KØREPLAN", cover:"cow", pages:[
+    ["Pendler-Pelle står op klokken fem, før hanen galer, smører sin madpakke og fylder sin termokande med rygende varm kaffe.", "alarm:05.00 home night sleepy"],
     ["Han skynder sig ned på stationen og stiger om bord på morgentoget i håb om en rolig og planmæssig tur ind til arbejdet.", "trainred"],
-    ["Toget sætter i gang, men knap er de kommet ud forbi byskiltet, før bremserne hviner, og vognen stopper midt ude på en pløjemark.", "trainred out wow"],
-    ["Højttaleren skratter: 'Kære passagerer. Vi holder desværre stille på ubestemt tid på grund af en signalfejl ved næste station.'", "speaker sad"],
-    ["Uden for vinduet står tre sortbrogede køer og tygger drøv, mens de kigger nysgerrigt ind på Pelle og hans termokande.", "cow out"],
-    ["Der går tyve minutter, fyrre minutter og en hel time. Pelle og den forreste ko bliver rigtig gode venner gennem ruden.", "cow out"],
-    ["Chefen ringer fra kontoret og spørger, hvor Pelle bliver af, og Pelle lader koen muhe et venligt godmorgen i telefonen.", "phone out"],
-    ["Da toget endelig triller videre, er frokostpausen næsten begyndt – men Pelle har lært at hilse flydende på ko-sprog!", "cow out"]
+    ["Toget sætter i gang, men knap er de kommet ud forbi byskiltet, før bremserne hviner, og vognen stopper midt ude på en pløjemark.", "signal field wow @trainhero"],
+    ["Højttaleren skratter: 'Kære passagerer. Vi holder desværre stille på ubestemt tid på grund af en signalfejl ved næste station.'", "speaker kupe sad"],
+    ["Uden for vinduet står tre sortbrogede køer og tygger drøv, mens de kigger nysgerrigt ind på Pelle og hans termokande.", "cowwin kupe"],
+    ["Der går tyve minutter, fyrre minutter og en hel time. Pelle og den forreste ko bliver rigtig gode venner gennem ruden.", "cowwin kupe"],
+    ["Chefen ringer fra kontoret og spørger, hvor Pelle bliver af, og Pelle lader koen muhe et venligt godmorgen i telefonen.", "phone kupe"],
+    ["Da toget endelig triller videre, er frokostpausen næsten begyndt – men Pelle har lært at hilse flydende på ko-sprog!", "speech:MUH! kupe"]
   ]},
   { id:"plejehjemsmaden", title:"Plejehjemsmaden og synden i kartoflerne", cat:"hverdag", hero:"astrid", place:"home", cover:"meal", pages:[
     ["På Solstrålen Plejehjem i København har oldemor Astrid og hendes venner glædet sig hele ugen til søndagens frikadeller med kartofler og rigtig brun sovs.", "meal"],
-    ["Men inde på rådhuset har et meget alvorligt klimaudvalg regnet ud på en grøn lommeregner, hvem der bærer skylden for, at isbjørnene smelter.", "calculator"],
-    ["'Det er de gamle på plejehjemmene!' råber klimakonsulenten og peger på et stort lagkagediagram over kødforbruget i hovedstaden.", "pie"],
-    ["Derfor vedtager rådhuset straks en ny klimaplan: Kød er nu strengt forbudt i plejehjemmets gryder, så København kan redde hele jordkloden!", "nomeat sad"],
+    ["Men inde på rådhuset har et meget alvorligt klimaudvalg regnet ud på en grøn lommeregner, hvem der bærer skylden for, at isbjørnene smelter.", "calculator office @consultant"],
+    ["'Det er de gamle på plejehjemmene!' råber klimakonsulenten og peger på et stort lagkagediagram over kødforbruget i hovedstaden.", "pie office @consultant"],
+    ["Derfor vedtager rådhuset straks en ny klimaplan: Kød er nu strengt forbudt i plejehjemmets gryder, så København kan redde hele jordkloden!", "nomeat office @consultant"],
     ["Da søndagen kommer, ruller madvognen ind med dampede kikærter, bønnepostej og tre blege kartofler vendt i klimavenligt tangpulver.", "peas sad"],
     ["Ved siden af tallerkenen ligger en glittet pjece om, hvordan oldemor Astrids fravalg af én frikadelle sænker verdenshavene med en kvart millimeter.", "book"],
-    ["Oppe på rådhuset fejrer klimaudvalget deres store sejr for planeten med en lækker bøf i kantinen, før de flyver på klimakonference i udlandet.", "steak office"],
-    ["Oldemor Astrid sidder tilbage ved bordet, stikker gaflen i en bønne og drømmer sig tilbage til en tid, hvor det var kartoflen og frikadellen – og ikke hende – der var på menuen!", "meal sleepy"]
+    ["Oppe på rådhuset fejrer klimaudvalget deres store sejr for planeten med en lækker bøf i kantinen, før de flyver på klimakonference i udlandet.", "steak office @consultant"],
+    ["Oldemor Astrid sidder tilbage ved bordet, stikker gaflen i en bønne og drømmer sig tilbage til en tid, hvor det var kartoflen og frikadellen – og ikke hende – der var på menuen!", "dream:meal sad"]
   ]},
   { id:"paedagog-pia", title:"Pædagog Pia skriver om børnene, mens børnene leger alene", cat:"hverdag", hero:"pia", place:"home", cover:"dragon", pages:[
     ["Pædagog Pia elsker sit arbejde i børnehaven. Hun er verdens bedste til at bygge pudehuler, trøste hudafskrabninger og læse højt med sjove stemmer.", "blocks"],
     ["Men i dag har Pia næsten ikke tid til at sidde på gulvet. Hun skal nemlig udfylde trivselsprofiler, sprogvurderinger og læringsplaner på iPad'en.", "ipad"],
-    ["Ovre i hjørnet af stuen er børnene gået i gang med at bygge et kæmpestort slot af skumklodser og tæpper helt alene.", "blocks"],
-    ["Lille Villads kommer hen og trækker Pia i ærmet: 'Kom og vær drage i vores borg, Pia!' Pia smiler undskyldende og peger på skærmen.", "dragon"],
+    ["Ovre i hjørnet af stuen er børnene gået i gang med at bygge et kæmpestort slot af skumklodser og tæpper helt alene.", "blocks @kids"],
+    ["Lille Villads kommer hen og trækker Pia i ærmet: 'Kom og vær drage i vores borg, Pia!' Pia smiler undskyldende og peger på skærmen.", "dream:dragon"],
     ["Hun skriver i sin rapport, at børnene udviser 'en høj grad af selvinitieret leg og social kompetenceudvikling i rummets læringsmiljø'.", "ipad"],
-    ["Imens vælter tårnet ovre i hjørnet, og to børn skændes om den sidste blå pude, mens Pia leder efter det rigtige felt i skemaet.", "blocks wow"],
+    ["Imens vælter tårnet ovre i hjørnet, og to børn skændes om den sidste blå pude, mens Pia leder efter det rigtige felt i skemaet.", "blocksfall sad @kids"],
     ["Da Pia endelig har sat alle krydserne og sendt skemaerne ind til forvaltningen, ringer klokken til oprydning og frugt.", "apple"],
     ["Pia lægger iPad'en helt ned i bunden af skuffen og lover højt og helligt, at i morgen er hun den farligste drage i hele borgen!", "dragon"]
   ]},
   { id:"reformtempoet", title:"Reformtempoet og den store rystetur", cat:"kontor", hero:"reformtrain", place:"out", cover:"scroll", pages:[
     ["Spænd sikkerhedsselen og hold godt fast i kaffekoppen! Nu kører det store reformtog af sted med hundrede kilometer i timen!", "coffee wow"],
     ["Knap er lærerne, lægerne og sagsbehandlerne blevet færdige med at lære sidste års nye regler, før en helt ny reform bliver kastet ind ad vinduet.", "scroll"],
-    ["Skoler, sygehuse, politistationer og kontorer bliver rystet godt og grundigt rundt som brikker i en stor papæske.", "boxes"],
+    ["Skoler, sygehuse, politistationer og kontorer bliver rystet godt og grundigt rundt som brikker i en stor papæske.", "box"],
     ["Afdelinger bliver lagt sammen, delt op i tre igen og flyttet til en ny by, mens alle får trykt nye visitkort.", "sign:NY BY"],
     ["Alle om bord bliver helt svimle i hovedet og glemmer næsten, hvad deres arbejde egentlig gik ud på før rysteturen.", "question"],
     ["I vinduet står planlæggerne og vinker begejstret: 'Se hvor dynamisk og forandringsparat hele systemet er blevet!'", "crowd"],
@@ -648,17 +654,17 @@ const BOOKS = [
   { id:"regnearkskongen", title:"Regnearkskongen og hans uendelige faner", cat:"kontor", hero:"king", place:"office", cover:"sheet", pages:[
     ["På sin høje trone af sorte kontorstole sidder Regnearkskongen med en guldkrone af papirclips på sned på hovedet.", "chair"],
     ["Hans mægtige kongerige består af titusind små grønne celler, formler med parenteser og firs forskellige faneblade i bunden af skærmen.", "sheet"],
-    ["Kongen elsker tal mere end noget andet. Hvis et rigtigt menneske ikke passer ind i en formel, laver kongen straks en ny kolonne.", "calculator"],
+    ["Kongen elsker tal mere end noget andet. Hvis et rigtigt menneske ikke passer ind i en formel, laver kongen straks en ny kolonne.", "no:citizen"],
     ["Når kongen trykker på 'Auto-Sum', og bundlinjen går op i nul med to decimaler, klapper han i hænderne af ren lykke.", "confetti"],
-    ["En dag kommer en borger forbi og fortæller, at virkeligheden ser helt anderledes ud ude på den anden side af vinduet.", "clerk"],
-    ["Regnearkskongen kigger ikke engang op fra skærmen, men retter bare en formel, så problemet forsvinder fra oversigten.", "pencil"],
+    ["En dag kommer en borger forbi og fortæller, at virkeligheden ser helt anderledes ud ude på den anden side af vinduet.", "citizen"],
+    ["Regnearkskongen kigger ikke engang op fra skærmen, men retter bare en formel, så problemet forsvinder fra oversigten.", "sheet"],
     ["Nu ser kongeriget helt fejlfrit ud på skærmen med grønne flueben i alle kolonner fra A til ÅÅ.", "check"],
     ["'Tallene lyver aldrig!' råber Regnearkskongen stolt og farver endnu en række lysegrøn til ære for effektiviteten.", "sheet"]
   ]},
   { id:"ressourceforloebet", title:"Ressourceforløbet: Den lange vej til ingenting", cat:"kontor", hero:"wanderer", place:"forest", cover:"gate", pages:[
     ["Her ved den lille låge begynder den lange, snoede sti gennem papirernes og mødernes tætte skov.", "gate"],
     ["Hvis man er blevet syg eller slidt op af et langt arbejdsliv, skal man gå hele turen for at bevise, at man virkelig er træt.", "tree sad"],
-    ["Ved det første sving sidder en venlig rådgiver med en ny mappe og peger hen mod næste skilt: 'Arbejdsprøvning to timer om ugen.'", "folder"],
+    ["Ved det første sving sidder en venlig rådgiver med en ny mappe og peger hen mod næste skilt: 'Arbejdsprøvning to timer om ugen.'", "sign:2 TIMER"],
     ["Efter et år kommer man til næste sving, hvor der sidder en ny rådgiver, fordi den gamle har fået et andet arbejde.", "clerk"],
     ["'Vi skal lige prøve et lille praktikforløb mere hos en blomsterhandler for at være helt sikre!' siger skiltet ved vejkanten.", "flower"],
     ["Undervejs bliver der skrevet tykke lægeerklæringer, statusnotater og mødeindkaldelser, der fylder en hel trillebør.", "wheelbarrow"],
@@ -669,23 +675,23 @@ const BOOKS = [
     ["Engang var der altid en lille smule luft i planen, en ekstra stol ved bordet og en ekstra hånd til at hjælpe, hvis nogen fik travlt.", "chair"],
     ["Det kaldte man sund fornuft, og det betød, at alting hang sammen, selvom en bus punkterede eller en kollega fik snue.", "bus out"],
     ["Men en dag kom en konsulent forbi med to fine nye ord: 'Trimning' og 'Robusthed'!", "clerk"],
-    ["Man skar alt det ekstra væk med en skarp kniv, så hver eneste minut og hver eneste krone passede sammen på millimeteren.", "scissors"],
+    ["Man skar alt det ekstra væk med en skarp kniv, så hver eneste minut og hver eneste krone passede sammen på millimeteren.", "knife"],
     ["Ingen ekstra hænder, ingen ekstra senge og ingen ekstra minutter – nu var hele systemet trimmet som en racerbil!", "racecar"],
     ["Maskinen kører helt stramt og blankt – lige indtil én enkelt person vågner op med ondt i halsen en mandag morgen.", "thermometer sad"],
-    ["Så bryder hele planen sammen, telefonerne gløder, og ingen kan nå noget som helst, fordi der ikke var en eneste reserve tilbage.", "lightning sad"],
+    ["Så bryder hele planen sammen, telefonerne gløder, og ingen kan nå noget som helst, fordi der ikke var en eneste reserve tilbage.", "phone sad"],
     ["Måske var det ekstra alligevel ikke spild, men selve det, der gjorde alting robust?", "puzzle"]
   ]},
-  { id:"sagen-der-blev-gammel", title:"Sagen, der blev ældre end sin sagsbehandler", cat:"kontor", hero:"casefile", place:"office", cover:"cake", pages:[
+  { id:"sagen-der-blev-gammel", title:"Sagen, der blev ældre end sin sagsbehandler", cat:"kontor", hero:"casefile", place:"office", zombie:"TIDSFRIST", cover:"cake", pages:[
     ["Tillykke med fødselsdagen, lille sag! I dag fylder du otte år, og din gulnede papmappe har fået en hel hylde for sig selv!", "cake"],
     ["Sagen startede dengang, sagsbehandler Sofie stadig gik i folkeskole og samlede på glansbilleder i frikvarteret.", "kid"],
-    ["Nu sidder Sofie ved skrivebordet med sin eksamen i hånden og bladrer forundret i den tykke bunke af gamle breve og stempler.", "letter"],
+    ["Nu sidder Sofie ved skrivebordet med sin eksamen i hånden og bladrer forundret i den tykke bunke af gamle breve og stempler.", "sofievoksen"],
     ["Sagen har allerede overlevet fire kommunesammenlægninger, tre nye edb-systemer og seks forskellige kontorchefer.", "boxes"],
-    ["Hver gang sagen næsten er færdig, mangler der en underskrift fra en afdeling, der er flyttet til en ny adresse.", "pencil"],
+    ["Hver gang sagen næsten er færdig, mangler der en underskrift fra en afdeling, der er flyttet til en ny adresse.", "no:stamp sad"],
     ["Nogle af papirerne i mappen er skrevet på en gammel skrivemaskine, og ingen kan længere læse underskriften nederst på side fire.", "typewriter"],
     ["Sofie sætter et lille flag og et lagkagelys på toppen af mappen og lægger den øverst i bunken til næste uge.", "cake"],
     ["Hvis det går rigtig stærkt, bliver sagen måske helt færdig, lige før den skal konfirmeres!", "confetti"]
   ]},
-  { id:"scan-selv-monsteret", title:"Scan-selv-monsteret i supermarkedet", cat:"digital", hero:"scanner", place:"shop", cover:"banana", pages:[
+  { id:"scan-selv-monsteret", title:"Scan-selv-monsteret i supermarkedet", cat:"digital", hero:"scanner", place:"shop", zombie:"BETJENING", cover:"banana", pages:[
     ["Bip! Bip! Pas godt på det store, hvide Scan-selv-monster ved udgangen af supermarkedet!", "basket"],
     ["Du vil bare hurtigt købe en moden banan, en liter mælk og en pakke kiks uden at stå i den lange kø ved kassen.", "milk"],
     ["Du kører bananen hen over ruden. *BIP!* Monsteret blinker pludselig rødt og råber: 'UVENTET VARE I PAKKEOMRÅDET!'", "banana wow"],
@@ -697,12 +703,12 @@ const BOOKS = [
   ]},
   { id:"signalfejl", title:"Signalfejl: Hele landets historie", cat:"trafik", hero:"trainhero", place:"out", cover:"sign:FEJL", pages:[
     ["Der var engang et lille, fladt land med blanke togskinner fra nord til syd og fra øst til vest.", "map"],
-    ["Hver eneste morgen stod glade borgere klar på perronen med deres tasker og store forventninger til dagens rejse.", "suitcase"],
-    ["Og hver eneste morgen lyste det samme velkendte ord op på skærmen over deres hoveder: SIGNALFEJL.", "sign:SIGNALFEJL sad"],
-    ["Om sommeren var skinnerne for varme i solen, om efteråret lå der våde blade på dem, og om vinteren var sporskifterne frosset fast.", "leaf"],
-    ["I stedet for at blive sure lærte alle passagererne at tage strikketøj, brætspil og ekstra madpakker med på stationen.", "yarn"],
-    ["Der blev dannet strikkeklubber på spor 2 og skakturneringer på spor 4, mens togene holdt stille ude på marken.", "chess"],
-    ["Folk strikkede verdens længste halstørklæder og blev rigtig gode venner, mens de ventede på næste melding i højttaleren.", "yarn"],
+    ["Hver eneste morgen stod glade borgere klar på perronen med deres tasker og store forventninger til dagens rejse.", "suitcase station @folk"],
+    ["Og hver eneste morgen lyste det samme velkendte ord op på skærmen over deres hoveder: SIGNALFEJL.", "board:SIGNALFEJL station sad @folk"],
+    ["Om sommeren var skinnerne for varme i solen, om efteråret lå der våde blade på dem, og om vinteren var sporskifterne frosset fast.", "leaf field sad"],
+    ["I stedet for at blive sure lærte alle passagererne at tage strikketøj, brætspil og ekstra madpakker med på stationen.", "yarn station @folk"],
+    ["Der blev dannet strikkeklubber på spor 2 og skakturneringer på spor 4, mens togene holdt stille ude på marken.", "chess station @folk"],
+    ["Folk strikkede verdens længste halstørklæder og blev rigtig gode venner, mens de ventede på næste melding i højttaleren.", "scarf station @folk"],
     ["På den måde blev det lille land både det varmeste og det mest tålmodige land i hele verden!", "heart"]
   ]},
   { id:"skattevejledningen", title:"Skattevejledningen på 438.375 sider: godnathistorien, der aldrig slutter", cat:"kontor", hero:"bookhero", place:"home", cover:"bed", pages:[
@@ -715,32 +721,32 @@ const BOOKS = [
     ["Ingen i hele landet har nogensinde læst helt om på bagsiden uden at falde i søvn undervejs.", "bed night sleepy"],
     ["Sov sødt og drøm dejlige drømme – reglerne bliver alligevel lavet helt om igen til januar!", "moon night sleepy"]
   ]},
-  { id:"supercykelstien", title:"Supercykelstien til Lille Landsby (hvor bussen holdt op med at køre)", cat:"trafik", hero:"biker", place:"out", cover:"milk", pages:[
+  { id:"supercykelstien", title:"Supercykelstien til Lille Landsby (hvor bussen holdt op med at køre)", cat:"trafik", hero:"biker", place:"path", cover:"milk", pages:[
     ["Se den flotte, brede orange supercykelsti, der snor sig gennem de grønne marker hele vejen ud til Lille Landsby!", "sign:32 KM"],
     ["Den har glat asfalt, smarte led-lys i vejkanten og helt nye skilte med pile og kilometer-tal.", "lamp"],
-    ["Borgmesteren holdt en stor tale om grøn omstilling og sund motion, da han klippede den røde snor over.", "scissors"],
-    ["Desværre lukkede både rutebilen og den lokale købmand samme dag, som den flotte cykelsti åbnede.", "bus sad"],
+    ["Borgmesteren holdt en stor tale om grøn omstilling og sund motion, da han klippede den røde snor over.", "scissors @mayor"],
+    ["Desværre lukkede både rutebilen og den lokale købmand samme dag, som den flotte cykelsti åbnede.", "no:bus sad"],
     ["Nu kan oldemor på firs år cykle femten kilometer i strid modvind og regnvejr, hvis hun mangler en liter mælk og en pakke gær.", "milk rain sad"],
-    ["Skolebørnene må træde i pedalerne gennem efterårsstormen med gymnastiktasken på ryggen, mens bilen holder hjemme i garagen.", "kid rain"],
+    ["Skolebørnene må træde i pedalerne gennem efterårsstormen med gymnastiktasken på ryggen, mens bilen holder hjemme i garagen.", "wind rain sad @kidbiker"],
     ["Der kører næsten ingen på supercykelstien i hverdagen, men den ser helt fantastisk ud på kommunens luftfotos!", "camera"],
     ["Pling-pling! En ensom cyklist i regnslag suser forbi en måge ude midt på marken.", "gull rain"]
   ]},
-  { id:"telefonkoeen", title:"Telefonkøen og den digitale selvbetjening", cat:"digital", hero:"caller", place:"home", cover:"sign:NR. 47", pages:[
-    ["Du har ringet op og fået den dejligste besked i verden: 'Du er nummer syvogfyrre i køen – tak for din tålmodighed!'", "sign:NR. 47"],
+  { id:"telefonkoeen", title:"Telefonkøen og den digitale selvbetjening", cat:"digital", hero:"caller", place:"home", zombie:"TÅLMOD", cover:"speech:NR. 47", pages:[
+    ["Du har ringet op og fået den dejligste besked i verden: 'Du er nummer syvogfyrre i køen – tak for din tålmodighed!'", "speech:NR. 47"],
     ["Mens du venter, spiller telefonen den samme lille elektroniske melodi på repeat i femogtyve minutter.", "music"],
     ["Hvert eneste minut afbrydes musikken af en munter stemme: 'Har du prøvet vores smarte selvbetjening på nettet? Her er der ingen kø!'", "laptop"],
     ["Du sukker ned i røret, for du har allerede prøvet selvbetjeningen tre gange, og den blev ved med at melde fejl.", "screenred sad"],
-    ["Du bliver nummer tyve, nummer ti og til sidst nummer ét i køen. Hjertet banker af spænding – nu sker det!", "sign:NR. 1 wow"],
+    ["Du bliver nummer tyve, nummer ti og til sidst nummer ét i køen. Hjertet banker af spænding – nu sker det!", "speech:NR. 1 wow"],
     ["Du når lige at trække vejret for at sige goddag og forklare dit problem til den venlige medarbejder.", "speech:GODDAG"],
-    ["Der klikker i røret, en stemme når lige at sige 'Hal—', og så bliver forbindelsen afbrudt med et højt *BIP-BIP-BIP*!", "handset wow"],
+    ["Der klikker i røret, en stemme når lige at sige 'Hal—', og så bliver forbindelsen afbrudt med et højt *BIP-BIP-BIP*!", "handset sad"],
     ["Tak for dit opkald – du er meget velkommen til at prøve igen i morgen mellem klokken ni og ti!", "calendar sad"]
   ]},
   { id:"de-tomme-kaserner", title:"De tomme kaserner og de fyldte konsulentkontrakter", cat:"kontor", hero:"barracks", place:"forest", cover:"owl", pages:[
     ["Ude ved skoven ligger den gamle kaserne med store, tunge jernporte og højt græs mellem brostenene i gården.", "gate"],
-    ["Indenfor i de store bygninger er der helt stille og tomt, for soldaterne blev flyttet væk for mange år siden.", "chair"],
-    ["Men inde i den store by summer det på de fine glaskontorer af travle konsulenter i mørke jakkesæt.", "clerk town"],
-    ["De skriver tykke, flotte rapporter på glittet papir med farvediagrammer om, hvad den gamle kaserne måske kan bruges til en dag.", "report"],
-    ["Nogle foreslår et kulturhus, andre foreslår et oplevelsescenter, og et tredje hold skriver en rapport om de to første forslag.", "question"],
+    ["Indenfor i de store bygninger er der helt stille og tomt, for soldaterne blev flyttet væk for mange år siden.", "no:general sad"],
+    ["Men inde i den store by summer det på de fine glaskontorer af travle konsulenter i mørke jakkesæt.", "laptop office @consultant"],
+    ["De skriver tykke, flotte rapporter på glittet papir med farvediagrammer om, hvad den gamle kaserne måske kan bruges til en dag.", "report office @consultant"],
+    ["Nogle foreslår et kulturhus, andre foreslår et oplevelsescenter, og et tredje hold skriver en rapport om de to første forslag.", "question office @consultant"],
     ["Hver gang en ny rapport er færdig, koster den det samme som ti nye tegltage og tyve spande maling til bygningen.", "coins"],
     ["Imens flytter en familie af ugler ind på loftet af den gamle kaserne og nyder freden.", "owl night"],
     ["Taget på kasernen drypper stadig ned på gulvet i regnvejr, men rapporterne står snorlige og er bundet rigtig pænt ind!", "bucket rain"]
@@ -749,28 +755,28 @@ const BOOKS = [
     ["Cykel-Camilla bor i en lys lejlighed på fjerde sal midt inde i den store hovedstad med udsigt til brosten og caféer.", "bike"],
     ["Hver morgen cykler hun fem minutter ad en bred cykelsti til sit kontor og køber en varm havrelatte på vejen.", "coffee"],
     ["Fra sit skrivebord tegner Camilla nye regler for biler, parkering og brændstof i hele det store land.", "map office"],
-    ["'Jeg forstår slet ikke, hvorfor folk ikke bare tager cyklen eller metroen til arbejde?' siger Camilla undrende til sin kollega.", "trainred office"],
-    ["At der er fyrre kilometer til nærmeste metrostation ude på landet, og at bussen kun kører to gange om dagen, ved hun ikke.", "bus out"],
-    ["Hun tegner en rød streg over landevejen på kortet og mener, at tømreren sagtens kan have sin stige på en ladcykel.", "ladder"],
+    ["'Jeg forstår slet ikke, hvorfor folk ikke bare tager cyklen eller metroen til arbejde?' siger Camilla undrende til sin kollega.", "dream:trainred office"],
+    ["At der er fyrre kilometer til nærmeste metrostation ude på landet, og at bussen kun kører to gange om dagen, ved hun ikke.", "busstop out sad @jensen"],
+    ["Hun tegner en rød streg over landevejen på kortet og mener, at tømreren sagtens kan have sin stige på en ladcykel.", "dream:ladder office"],
     ["Om aftenen går Camilla ned på hjørnet efter sushi og glæder sig over, hvor nemt det er at undvære bil i hverdagen.", "sushi night"],
-    ["Camilla ringer lystigt med sin lille cykelklokke og sætter et nyt forbudsskilt op på det store landkort på væggen!", "nocar"]
+    ["Camilla ringer lystigt med sin lille cykelklokke og sætter et nyt forbudsskilt op på det store landkort på væggen!", "nocar office"]
   ]},
   { id:"kaffebar-katrine", title:"Kaffebar-Katrine styrer Udkantsdanmark fra Islands Brygge", cat:"kontor", hero:"katrine", place:"sea", cover:"map", pages:[
     ["Kaffebar-Katrine sidder ved kajkanten på Islands Brygge med solbriller i håret, sin bærbare computer og en friskbagt croissant.", "croissant"],
-    ["Hun har fået den vigtige opgave at udvikle og hjælpe de små øer og landsbyer helt ude i den anden ende af landet.", "island"],
+    ["Hun har fået den vigtige opgave at udvikle og hjælpe de små øer og landsbyer helt ude i den anden ende af landet.", "dream:island"],
     ["Katrine laver en flot præsentation med engelske ord som 'lokal forankring', 'kystnær vækst' og 'autentisk landsby-dna'.", "laptop"],
     ["Hun har aldrig selv sat sine ben i den lille by, men hun har zoomet helt ind på den på et digitalt satellitkort.", "map"],
-    ["På skærmen foreslår hun, at landsbyen skal lave en pop-up-vinbar og et kreativt iværksætterhus i det gamle forsamlingshus.", "wine"],
-    ["At byen mest bare mangler en bus om morgenen og en læge, der tager telefonen, står der ingenting om i hendes slides.", "bus"],
-    ["Da eftermiddagssolen varmer dejligt på bryggen, klapper Katrine sin computer sammen og tager en slurk af sin iskaffe.", "coffee"],
+    ["På skærmen foreslår hun, at landsbyen skal lave en pop-up-vinbar og et kreativt iværksætterhus i det gamle forsamlingshus.", "dream:wine"],
+    ["At byen mest bare mangler en bus om morgenen og en læge, der tager telefonen, står der ingenting om i hendes slides.", "no:bus"],
+    ["Da eftermiddagssolen varmer dejligt på bryggen, klapper Katrine sin computer sammen og tager en slurk af sin iskaffe.", "icecoffee"],
     ["Sikke en produktiv og indholdsrig arbejdsdag for livet ude i udkanten!", "gull"]
   ]},
   { id:"verdensklasse", title:"'Verdensklasse!' råbte kommunen, og det var kun middelmådigt", cat:"hverdag", hero:"girl", place:"out", cover:"swing", pages:[
     ["Hurra og balloner i luften! Kommunen har bygget en ny legeplads på hjørnet med én gynge, en vippe og en lille sandkasse.", "swing"],
     ["'DET ER EN LEGEPLADS I ABSOLUT VERDENSKLASSE!' står der med kæmpe bogstaver i lokalavisen og på facebook-siden.", "newspaper"],
-    ["Borgmesteren møder op i pænt tøj og klipper den røde silkesnor over med en stor guldsaks, mens fotografen knipser.", "scissors"],
-    ["Der er skrevet en hel pressemeddelelse om, hvordan legepladsen sætter byen på verdenskortet som foregangskommune.", "megaphone"],
-    ["Børnene løber ind på pladsen og kigger ned i sandkassen, hvor der ligger en halv spand og mangler en skovl.", "spade"],
+    ["Borgmesteren møder op i pænt tøj og klipper den røde silkesnor over med en stor guldsaks, mens fotografen knipser.", "scissors @mayor"],
+    ["Der er skrevet en hel pressemeddelelse om, hvordan legepladsen sætter byen på verdenskortet som foregangskommune.", "megaphone @mayor"],
+    ["Børnene løber ind på pladsen og kigger ned i sandkassen, hvor der ligger en halv spand og mangler en skovl.", "no:spade"],
     ["Gyngen knirker lidt i kæden, og vippen er låst fast, fordi der mangler en sikkerhedsgodkendelse fra et udvalg.", "padlock sad"],
     ["Det er en helt fin og hyggelig lille legeplads, men måske ikke helt i verdensklasse sammenlignet med resten af kloden.", "globe"],
     ["Børnene er ligeglade med de store ord – de bygger et slot af en gammel mælkekarton og har det sjovt alligevel!", "sandcastle"]
@@ -781,9 +787,9 @@ const BOOKS = [
     ["Midt på torvet lyser kun én kæmpestor kædebutik op med skarpe neonrør og ens tilbudsskilte i alle vinduer.", "sign:TILBUD"],
     ["Indenfor kan man købe nøjagtig de samme plastikting og billige sokker som i alle andre byer i hele landet.", "sock"],
     ["Ude på gaden står der tre store blomsterkummer, som kommunen har sat op for at skabe 'hyggeligt byliv og atmosfære'.", "flower"],
-    ["Folk går hurtigt forbi uden at kigge ind og savner duften af nybagt franskbrød og lyden af en klokke over døren.", "bread"],
-    ["Engang kendte købmanden alle børnene ved fornavn, men nu bipper man bare sin vare ind ved en tavs skærm.", "keypad"],
-    ["På kanten af det tørre springvand sidder en ensom due og husker dengang, der var liv i hele gaden.", "gull sad"]
+    ["Folk går hurtigt forbi uden at kigge ind og savner duften af nybagt franskbrød og lyden af en klokke over døren.", "dream:bread sad"],
+    ["Engang kendte købmanden alle børnene ved fornavn, men nu bipper man bare sin vare ind ved en tavs skærm.", "scannerprop"],
+    ["På kanten af det tørre springvand sidder en ensom due og husker dengang, der var liv i hele gaden.", "pigeon sad"]
   ]},
   { id:"vindmoellelandet-i-sort", title:"Vindmøllelandet, der gik i sort", cat:"trafik", hero:"mill2", place:"out", cover:"candle", pages:[
     ["Alle vindmøllerne snurrede så fint på bakkerne, og lamperne lyste varmt i hvert eneste vindue i hele landet.", "house"],
@@ -798,30 +804,30 @@ const BOOKS = [
   { id:"problemborgeren", title:"Så ligger man der som en skudt problemborger", cat:"hverdag", hero:"wolf", place:"forest", cover:"ruler", pages:[
     ["Lille Pelle boede helt fredeligt i skovkanten, gik sine egne ture og passede mest bare sig selv uden at genere nogen.", "tree"],
     ["En dag kom Pelle til at træde et halvt skridt uden for den optegnede sti, og straks begyndte alarmklokkerne at ringe på kontorerne!", "siren wow"],
-    ["'Se på skærmen!' råbte sagsbehandleren. 'En problemborger uden for sin godkendte zone! Vi må gribe ind med det samme!'", "screenred sad"],
+    ["'Se på skærmen!' råbte sagsbehandleren. 'En problemborger uden for sin godkendte zone! Vi må gribe ind med det samme!'", "screenred office wow @clerk"],
     ["Der blev nedsat et hurtigt udvalg, som målte Pelles fodspor med lineal og stemplede ham som 'uhensigtsmæssig og uforudsigelig'.", "ruler sad"],
     ["Hver gang Pelle prøvede at sige, at han egentlig bare gerne ville være i fred, fik han stukket tre nye handleplaner og en indkaldelse til møde i hånden.", "folder sad"],
     ["Til sidst rykkede et helt hold af konsulenter, eksperter og kontrollanter ud i skoven med blanke skemaer og skarpe regler.", "crowd"],
     ["Pelle sukkede dybt, opgav at forklare sig og lagde sig fladt ned i græsset lige på stedet, hvor han stod.", "tree lie sleepy"],
-    ["Så lå Pelle der som en skudt problemborger med poterne i vejret, mens udvalget holdt pressemøde om den vellykkede indsats!", "newspaper lie sleepy"]
+    ["Så lå Pelle der som en skudt problemborger med poterne i vejret, mens udvalget holdt pressemøde om den vellykkede indsats!", "mic lie sleepy"]
   ]},
-  { id:"hunden-snusenberg", title:"Hunden Snusenberg, Head of Emotional Support", cat:"kontor", hero:"dog", place:"office", cover:"heart", pages:[
-    ["Mød Hunden Snusenberg! Han har bløde, hængende ører, en våd sort snude og et fint lamineret navneskilt om halsen.", "badge"],
-    ["Snusenberg er kontorets officielle 'Head of Emotional Support' og har sin egen bløde kurv lige ved siden af kopimaskinen.", "printer"],
-    ["Når en medarbejder sidder ved skærmen og er lige ved at græde over et drilsk regneark eller en ny reform, kommer Snusenberg luntende.", "clerk"],
-    ["Han lægger sin tunge, varme hage lige op på knæet, kigger op med sine brune øjne og logrer langsomt med halen.", "heart"],
+  { id:"hunden-snusenberg", title:"Hunden Snusenberg, Head of Emotional Support", cat:"kontor", hero:"snusenberg", place:"office", cover:"heart", pages:[
+    ["Mød Hunden Snusenberg! Hun har store, spidse ører, pjusket pels, en våd sort snude og et fint lamineret navneskilt om halsen.", "badge"],
+    ["Snusenberg er kontorets officielle 'Head of Emotional Support' og har sin egen bløde kurv lige ved siden af kopimaskinen.", "printer sleepy @snuskurv"],
+    ["Når en medarbejder sidder ved skærmen og er lige ved at græde over et drilsk regneark eller en ny reform, kommer Snusenberg luntende.", "clerk sad"],
+    ["Hun lægger sin tunge, varme hage lige op på knæet, kigger op med sine brune øjne og logrer langsomt med halen.", "heart"],
     ["Bagefter henter Snusenberg sin gamle tennisbold og minder folk om, at man godt må gå en lille tur ud i den friske luft.", "ball out"],
-    ["Snusenberg skriver aldrig tykke rapporter, laver ingen strategier og indkalder aldrig til møder om synergi.", "papers"],
-    ["Når direktøren holder lange taler om fremtidens kerneopgaver, gaber Snusenberg højt og ruller sig om på ryggen for at blive kløet på maven.", "boss sleepy"],
-    ["Alligevel er han den eneste på hele den store arbejdsplads, der hver eneste dag løser problemerne i første forsøg!", "gold"]
+    ["Snusenberg skriver aldrig tykke rapporter, laver ingen strategier og indkalder aldrig til møder om synergi.", "no:papers"],
+    ["Når direktøren holder lange taler om fremtidens kerneopgaver, gaber Snusenberg højt og ruller sig om på ryggen for at blive kløet på maven.", "boss sleepy @snusligger"],
+    ["Alligevel er hun den eneste på hele den store arbejdsplads, der hver eneste dag løser problemerne i første forsøg!", "gold"]
   ]},
   { id:"mitid-mogens", title:"MitID-Mogens og den lille blå bjælke, der aldrig blev grøn", cat:"digital", hero:"mogens", place:"home", cover:"phonebar", pages:[
     ["Her er MitID-Mogens. Han sidder ved sit køkkenbord med en varm kop kaffe og vil bare lige åbne et brev fra sin tandlæge.", "coffee"],
     ["Mogens taster sit bruger-id ind på computeren og griber sin telefon, så han kan trække den lille blå bjælke over skærmen.", "phonebar"],
-    ["Men på telefonen blinker en besked: 'Appen skal først opdateres til den nyeste version i app-butikken.'", "phonebad sad"],
-    ["Mogens går ind i app-butikken, men dér får han at vide, at telefonens styresystem er et halvt år for gammelt til den nye opdatering.", "screenred sad"],
-    ["Han prøver i stedet med sin gamle kodeviser, men den ligger nederst i skuffen bag julepynten og har løbet tør for batteri.", "keyfob"],
-    ["Endelig får Mogens lånt sin kones telefon, men nu kræver skærmen en biometrisk ansigtsgenkendelse i klart dagslys.", "camera"],
+    ["Men på telefonen blinker en besked: 'Appen skal først opdateres til den nyeste version i app-butikken.'", "phone sad"],
+    ["Mogens går ind i app-butikken, men dér får han at vide, at telefonens styresystem er et halvt år for gammelt til den nye opdatering.", "phonebad sad"],
+    ["Han prøver i stedet med sin gamle kodeviser, men den ligger nederst i skuffen bag julepynten og har løbet tør for batteri.", "keyfob sad"],
+    ["Endelig får Mogens lånt sin kones telefon, men nu kræver skærmen en biometrisk ansigtsgenkendelse i klart dagslys.", "facephone"],
     ["Mogens står oppe i vindueskarmen på tæer, drejer hovedet til venstre og blinker med øjnene, mens naboens hund gøer ad ham.", "dogprop wow"],
     ["Lige idet bjælken bliver grøn, siger computeren: 'Du har ventet for længe – log ind igen!' Mogens sukker og ringer til tandlægen i stedet.", "tooth"]
   ]},
@@ -845,34 +851,34 @@ const BOOKS = [
     ["Når nogen spørger, om de må få repareret kaffemaskinen, peger Viggo på side 14 i værdigrundlaget, hvor der står 'Vi finder løsninger i fællesskab!'.", "book"],
     ["Alle bruger det flotte værdigrundlag som bordskåner under deres lunkne pulverkaffe og glæder sig over de smukke ord.", "coffee"]
   ]},
-  { id:"arbejdsmiljoe-anja", title:"Arbejdsmiljø-Anja og den obligatoriske trivsels-smiley", cat:"kontor", hero:"anja", place:"office", cover:"smileys", pages:[
+  { id:"arbejdsmiljoe-anja", title:"Arbejdsmiljø-Anja og den obligatoriske trivsels-smiley", cat:"kontor", hero:"anja", place:"office", zombie:"ARBEJDSRO", cover:"smileys", pages:[
     ["Her er Arbejdsmiljø-Anja. Hun holder rigtig meget af, at alle på kontoret har det godt, smiler og føler sig set i en travl hverdag.", "smiley"],
-    ["Derfor har Anja indført et smart digitalt trivsels-barometer, der popper op på alles computerskærme hver eneste fredag klokken to.", "calendar"],
+    ["Derfor har Anja indført et smart digitalt trivsels-barometer, der popper op på alles computerskærme hver eneste fredag klokken to.", "mon:☺"],
     ["I skemaet skal man klikke på en glad grøn smiley, en gul mellem-smiley eller en sur rød smiley for at måle ugens humør.", "smileys"],
     ["Men medarbejderne har så travlt med at nå alle deres bunker, at de næsten ikke har tid til at svare på, om de har for travlt.", "papers"],
     ["Hvis nogen glemmer at trykke på en smiley inden fyraften, sender Anjas system tre rykkermails og en indkaldelse til en trivselssamtale.", "letter"],
     ["Snart lærer alle, at den hurtigste måde at få fred på er at klikke på den allermest strålende grønne smiley på to sekunder.", "smiley"],
-    ["På kontoret viser den store skærm nu 99,8 procent ekstatisk arbejdsglæde, mens folk løber forpustede rundt mellem møderne.", "chart"],
-    ["Anja klapper i hænderne over de flotte tal og sender straks et nyt skema ud om, hvordan man kan blive endnu gladere næste uge!", "smileys"]
+    ["På kontoret viser den store skærm nu 99,8 procent ekstatisk arbejdsglæde, mens folk løber forpustede rundt mellem møderne.", "mon:99,8 %"],
+    ["Anja klapper i hænderne over de flotte tal og sender straks et nyt skema ud om, hvordan man kan blive endnu gladere næste uge!", "list"]
   ]},
-  { id:"aula-asta", title:"Aula-Asta og de 47 beskeder om én glemt gummistøvle", cat:"hverdag", hero:"asta", place:"home", cover:"boots", pages:[
-    ["Klokken er kvart i ti om aftenen, og Aula-Asta har lige lagt sig godt til rette under dynen med sin yndlingsbog.", "bookpile night sleepy"],
+  { id:"aula-asta", title:"Aula-Asta og de 47 beskeder om én glemt gummistøvle", cat:"hverdag", hero:"asta", place:"home", zombie:"FRED OG RO", cover:"boots", pages:[
+    ["Klokken er kvart i ti om aftenen, og Aula-Asta har lige lagt sig godt til rette under dynen med sin yndlingsbog.", "bookpile night"],
     ["Pling-pling-pling! Pludselig lyser telefonen op på natbordet som et helt festfyrværkeri af røde notifikationer.", "phone night wow"],
     ["Der er kommet syvogfyrre nye beskeder i skole-appen! Nogen har fundet en ensom venstre-gummistøvle i størrelse 31 ude ved sandkassen.", "boots night"],
-    ["Nu skriver hele klassens forældregruppe frem og tilbage for at opklare mysteriet, mens uret tikker mod midnat.", "clock night"],
+    ["Nu skriver hele klassens forældregruppe frem og tilbage for at opklare mysteriet, mens uret tikker mod midnat.", "clock:23.50 night"],
     ["Mellem billederne af gummistøvlen gemmer der sig også en afstemning om frugtordning, en påmindelse om luciabrød og et opslag om hovedlus.", "apple night"],
     ["Asta scroller febrilsk ned gennem tråden for at være sikker på, at hun ikke har overset, om børnene skal have svømmetøj eller turtaske med i morgen.", "towel night"],
     ["Da hun endelig når til bunds i beskederne, er klokken halv et, og gummistøvlen viser sig at tilhøre en dreng fra parallelklassen.", "boots night sad"],
     ["Asta slukker lyset med trætte øjne og drømmer om dengang, en glemt støvle bare stod i garderoben, til nogen tog den på igen.", "bed night sleepy"]
   ]},
   { id:"lille-villads", title:"Lille Villads og den skærmfrie børnehave (hvor alle voksne kigger på en iPad)", cat:"hverdag", hero:"villads", place:"out", cover:"ipad", pages:[
-    ["Lille Villads går i en helt ny, superfin skærmfri børnehave, hvor der ikke findes en eneste computer eller spillekonsol for børn.", "hut"],
+    ["Lille Villads går i en helt ny, superfin skærmfri børnehave, hvor der ikke findes en eneste computer eller spillekonsol for børn.", "no:laptop"],
     ["Her skal børnene nemlig bruge deres fantasi, bygge huler af grene, bage snobrød og mærke naturen med alle deres sanser.", "campfire"],
     ["Villads har bygget en kæmpestor dæmning af mudder og pinde ude ved vandhanen og råber stolt: 'Se, hvad jeg har lavet!'", "dam wow"],
-    ["De tre pædagoger på legepladsen står ovre ved hækken med hver sin store iPad i et tykt gummicover og trykker løs på skærmen.", "ipad"],
-    ["De skal nemlig tage billeder af mudderdæmningen, skrive en lille tekst om børnenes motoriske udvikling og lægge det op på forældre-appen.", "phone"],
-    ["'Bare vent et øjeblik, Villads, jeg skal lige uploade dokumentationen af din leg!' siger pædagogen uden at kigge op fra skærmen.", "camera"],
-    ["Hjemme på kontoret sidder mor og far og kigger på deres telefoner, hvor de kan se et flot billede af, at Villads ikke bruger skærm.", "phone home"],
+    ["De tre pædagoger på legepladsen står ovre ved hækken med hver sin store iPad i et tykt gummicover og trykker løs på skærmen.", "ipad @paedagog"],
+    ["De skal nemlig tage billeder af mudderdæmningen, skrive en lille tekst om børnenes motoriske udvikling og lægge det op på forældre-appen.", "ipad @paedagog"],
+    ["'Bare vent et øjeblik, Villads, jeg skal lige uploade dokumentationen af din leg!' siger pædagogen uden at kigge op fra skærmen.", "speech:VENT LIGE! @paedagog"],
+    ["Hjemme på kontoret sidder mor og far og kigger på deres telefoner, hvor de kan se et flot billede af, at Villads ikke bruger skærm.", "phone office @parents"],
     ["Villads trækker på skuldrene, tager en pind mere og bygger videre på sin dæmning i den helt analoge mudderpøl.", "dam"]
   ]},
   { id:"ulve-uffe", title:"Ulve-Uffe og hegnspælen på heden", cat:"hverdag", hero:"uffe", place:"out", cover:"sheep", pages:[
@@ -880,8 +886,8 @@ const BOOKS = [
     ["En morgen opdager Uffe store poteaftryk i sandet lige uden for folden, så han ringer straks ind til styrelsen i hovedstaden.", "paw wow"],
     ["'Bare rolig, Uffe!' siger kontorchef Knud venligt i røret. 'Vi sender dig et tilskud til et helt nyt, godkendt ulvesikkert hegn!'", "phone"],
     ["Uffe graver huller i tre dage og sætter pæle og stødtråd op på nøjagtig én meter og ti centimeters højde, som der står i manualen.", "fence"],
-    ["Næste nat kommer ulven luntende forbi, kigger på det fine hegn og hopper elegant over uden så meget som at røre ved den øverste tråd.", "wolfprop night wow"],
-    ["Uffe ringer igen til styrelsen, men kontorchefen forklarer, at hegnet opfylder alle gældende standarder på papiret.", "phone sad"],
+    ["Næste nat kommer ulven luntende forbi, kigger på det fine hegn og hopper elegant over uden så meget som at røre ved den øverste tråd.", "fence night wow @wolf"],
+    ["Uffe ringer igen til styrelsen, men kontorchefen forklarer, at hegnet opfylder alle gældende standarder på papiret.", "handset sad"],
     ["'Vi har også sendt en pjece ud om, at ulven skal respektere de opsatte retningslinjer på heden,' tilføjer kontorchefen beroligende.", "book"],
     ["Uffe takker for pjecen, sætter sig ud på en halmballe med sin termokande og overvejer, om han skal læse den højt for ulven i aften.", "thermos night"]
   ]},
@@ -889,9 +895,9 @@ const BOOKS = [
     ["Lille Lasse sidder foran sin lysende skærm med rynket pande og prøver at forstå det nye brev fra det offentlige.", "screen"],
     ["Der står en hel masse om 'selvbetjeningsløsninger', 'bekendtgørelsens paragraf sytten' og 'digitalt samtykke i skyen'.", "scroll sad"],
     ["Lasse kan egentlig godt læse alle bogstaverne, men når sætningerne bliver sat sammen, giver de slet ingen mening i hans hoved.", "question sad"],
-    ["Og han er ikke alene! Både mor, far og naboen klikker bare hurtigt på 'Accepter alt' og håber, at de ikke har solgt deres hus ved en fejl.", "check"],
-    ["Oppe på ministeriets kontor kigger eksperterne på tallene og ser, at næsten alle borgere klikker sig igennem siderne på få sekunder.", "chart office"],
-    ["'Hurra!' jubler digitaliseringschefen og klapper i hænderne. 'Se hvor høj en digital modenhed hele befolkningen har opnået!'", "confetti office"],
+    ["Og han er ikke alene! Både mor, far og naboen klikker bare hurtigt på 'Accepter alt' og håber, at de ikke har solgt deres hus ved en fejl.", "mon:ACCEPTER"],
+    ["Oppe på ministeriets kontor kigger eksperterne på tallene og ser, at næsten alle borgere klikker sig igennem siderne på få sekunder.", "chart office @consultant"],
+    ["'Hurra!' jubler digitaliseringschefen og klapper i hænderne. 'Se hvor høj en digital modenhed hele befolkningen har opnået!'", "confetti office @consultant"],
     ["Ingen opdager, at folk slet ikke forstår, hvad de trykker ja til – så længe de bare rammer den rigtige grønne knap med musen.", "check"],
     ["Lasse lukker skærmen, finder en rigtig billedbog frem med store bogstaver og glæder sig over ord, man faktisk kan forstå!", "book"]
   ]}
@@ -904,9 +910,10 @@ BOOKS.forEach((b, i) => {
 
 /* ───────── TEGNINGER ─────────
    Hver side i BOOKS har selv sit motiv: "motiv [sted] [humør] [vejr]".
-   Steder: office home out town forest sea station shop net under
-   Humør:  sad wow sleepy    Vejr: night rain    Andet: lie (ligger ned)
-   Motiver findes i PROPS, figurer i HEROES og PEOPLE. "sign:TEKST" og "speech:TEKST" tager egen tekst. */
+   Steder: office home out town forest sea station shop net under coast water deck ship field kupe path flood gallery
+   Humør:  sad wow sleepy    Vejr: night rain grey    Andet: lie (ligger ned)
+   "@navn" skifter hovedfiguren på den side. "no:motiv" streger motivet over, "dream:motiv" viser det i en tankeboble.
+   Motiver findes i PROPS, figurer i HEROES og PEOPLE. "sign:", "speech:", "mon:" og "board:" tager egen tekst, "clock:16.05" et klokkeslæt. */
 const K = "#261e18";
 const st = w => w ? ` stroke="${K}" stroke-width="${w}" stroke-linejoin="round"` : "";
 const R = (x,y,w,h,f,r=3,s=2.2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"${st(s)}/>`;
@@ -918,13 +925,36 @@ const T = (x,y,t,s=10,f=K) => `<text x="${x}" y="${y}" text-anchor="middle" font
 const G = (x,y,s,inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
 const starPath = "M0 -15 L4.5 -5 L15 -4 L7 3 L9.5 14 L0 8 L-9.5 14 L-7 3 L-15 -4 L-4.5 -5 Z";
 
+/* Zombie-udgaven: tændes kun for bøger med feltet "zombie" (ordet på gravstenen) */
+let Z = false;
+const zTorn = (skin) => P("M-19 142 L-19 132 L-13 138 L-8 130 L-3 139 L3 131 L8 139 L13 131 L19 138 L19 142 Z", skin, 1.6);
+const zScar = (x, y) => L(`M${x-6} ${y+3} L${x+6} ${y-3} M${x-5} ${y-1} l3 5 M${x-1} ${y-3} l3 5 M${x+3} ${y-5} l3 5`, "#3f5b2e", 1.6);
+function zombieScene(b, i) {
+  const bat = (x,y,s) => G(x,y,s,P("M0 2 Q-5 -8 -10 -2 Q-18 -10 -26 0 Q-18 -1 -15 6 Q-9 1 -5 8 L0 5 L5 8 Q9 1 15 6 Q18 -1 26 0 Q18 -10 10 -2 Q5 -8 0 2 Z","#292524",0)+C(-2.5,1,1.2,"#fde047",0)+C(2.5,1,1.2,"#fde047",0));
+  const s = Math.min(9, 50/b.zombie.length);
+  const front = i % 2 ? P("M30 160 L31 138 L27 124 L31 123 L34 134 L34 119 L38 119 L39 133 L42 120 L46 121 L44 136 L49 128 L52 131 L46 145 L46 160 Z","#9dbf7a",2.2) + P("M18 162 Q24 150 34 154 Q46 150 60 162 Z","#57534e",1.8)
+    : P("M12 156 V122 Q12 104 33 104 Q54 104 54 122 V156 Z","#a8a29e",2.4) + L("M33 110 V122 M28.5 114 H37.5","#57534e",2.4) + T(33,133,b.zombie,s,"#292524") + L("M22 141 H44 M46 108 l-4 7 l5 4","#78716c",1.8) + P("M6 160 Q14 150 24 155 Q36 150 60 160 Z","#4d6b3a",1.8);
+  return { back: `<rect width="260" height="165" fill="#3f5b2e" opacity=".26"/>` + bat(112,17,.6) + bat(138,40,.4) + L("M260 0 L222 30 M260 0 L238 46 M260 0 L210 10 M246 3 Q244 12 252 16 M233 6 Q232 20 247 28 M220 8 Q220 26 241 38","#f5f5f4",1.3),
+    front: front + `<g fill="#d9f99d" opacity=".3"><ellipse cx="60" cy="163" rx="70" ry="8"/><ellipse cx="190" cy="165" rx="85" ry="9"/></g>` };
+}
+
 function mouth(x, y, mood) {
+  if (Z) {
+    if (mood === "wow") return O(x, y+2, 6.5, 6, "#3b0d0d", 1.8) + P(`M${x-4} ${y-2.5} h3 v3.5 h-3 z M${x+1} ${y+7} h3 v-3.5 h-3 z`, "#fef9c3", .8);
+    if (mood === "sleepy") return L(`M${x-5} ${y+1} q5 3 10 0`) + P(`M${x+4} ${y+2} q4 7 0 8 q-4 -1 0 -8 Z`, "#84cc16", 1);
+    return L(mood === "sad" ? `M${x-7} ${y+4} q3.5 -6 7 -3 t7 3` : `M${x-7} ${y} q3.5 5 7 2 t7 -1`) + P(`M${x-3.5} ${y+1.5} h3.5 v4 h-3.5 z`, "#fef9c3", 1.1);
+  }
   if (mood === "sad") return L(`M${x-6} ${y+3} Q${x} ${y-3} ${x+6} ${y+3}`);
   if (mood === "wow") return O(x, y+1, 3.6, 4.6, "#7f1d1d", 1.8);
   if (mood === "sleepy") return L(`M${x-3} ${y+1} Q${x} ${y+3} ${x+3} ${y+1}`);
   return L(`M${x-6} ${y-1} Q${x} ${y+6} ${x+6} ${y-1}`);
 }
 function eyes(x, y, mood, d = 7) {
+  if (Z) {
+    const bags = L(`M${x-d-4} ${y+5.5} q4 3.5 8 0 M${x+d-4} ${y+5.5} q4 3.5 8 0`, "#6b4b7a", 1.8);
+    if (mood !== "sleepy") return bags + C(x-d, y, 5, "#fff", 1.6) + C(x-d+1, y+1, 1.6, K, 0) + C(x+d, y, 3.6, "#fef08a", 1.6) + C(x+d-.5, y-.5, 1.3, K, 0);
+    return bags + L(`M${x-d-3} ${y} q3 3 6 0 M${x+d-3} ${y} q3 3 6 0`, K, 2);
+  }
   if (mood === "sleepy") return L(`M${x-d-3} ${y} q3 3 6 0 M${x+d-3} ${y} q3 3 6 0`, K, 2);
   const r = mood === "wow" ? 3.3 : 2.6;
   return C(x-d, y, r, K, 0) + C(x+d, y, r, K, 0);
@@ -933,7 +963,7 @@ const face = (x, y, mood, d = 7) => eyes(x, y, mood, d) + mouth(x, y + 10, mood)
 
 /* Personer bygges af dele, så alle får deres eget udseende */
 function person(o, mood) {
-  const skin = o.skin || "#fbd9b5", h = o.h || "#78350f", b = o.b || "#c2410c";
+  const skin = Z ? (o.skin ? "#7d9c62" : "#a9c98a") : o.skin || "#fbd9b5", h = o.h || "#78350f", b = o.b || "#c2410c";
   let back = "", front = "", hat = "", det = "", extra = "";
   const fringe = P("M-20.5 80 Q-20 60 0 60 Q20 60 20.5 80 Q8 70 0 71 Q-8 70 -20.5 80 Z", h);
   switch (o.st) {
@@ -990,9 +1020,10 @@ function person(o, mood) {
   if (o.cheeks) extra += C(-13,90,3,"#fda4af",0) + C(13,90,3,"#fda4af",0);
   const arm = mood === "wow"
     ? `M-18 115 L-31 99 M18 115 L31 99` : `M-18 114 Q-28 121 -25 131 M18 114 Q28 119 31 111`;
-  const arms = `<path d="${arm}" fill="none" stroke="${K}" stroke-width="10.5" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${b}" stroke-width="6.5" stroke-linecap="round"/>`;
+  const zArm = d => `<path d="${d}" fill="none" stroke="${K}" stroke-width="10.5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${b}" stroke-width="6.5" stroke-linecap="round"/>`;
+  const arms = Z ? zArm("M16 113 L34 106") + C(39,104,5,skin,2) : `<path d="${arm}" fill="none" stroke="${K}" stroke-width="10.5" stroke-linecap="round"/><path d="${arm}" fill="none" stroke="${b}" stroke-width="6.5" stroke-linecap="round"/>`;
   const my = o.m === "beard" ? 98 : o.m === "stache" ? 98 : 93;
-  const fig = back + arms + R(-20,106,40,36,b,13,2.6) + det + C(0,84,21,skin,2.6) + front + (o.m === "beard" ? extra + eyes(0,82,mood) : eyes(0,82,mood) + extra) + mouth(0,my,mood) + hat;
+  const fig = back + arms + R(-20,106,40,36,b,13,2.6) + det + C(0,84,21,skin,2.6) + front + (o.m === "beard" ? extra + eyes(0,82,mood) : eyes(0,82,mood) + extra) + mouth(0,my,mood) + hat + (Z ? zTorn(skin) + zScar(12, 95) + zArm("M-8 119 L27 118") + C(33,118,5.5,skin,2) : "");
   return o.kid ? `<g transform="translate(0 25.5) scale(.82)">${fig}</g>` : fig;
 }
 const PEOPLE = {
@@ -1018,6 +1049,10 @@ const PEOPLE = {
   asta:{st:"long",h:"#92400e",b:"#a78bfa",d:"dots",hat:"nightcap",hc:"#f472b6"}, villads:{st:"messy",h:"#ea580c",b:"#fde047",d:"overall",kid:1,cheeks:1},
   uffe:{st:"short",h:"#a8a29e",b:"#57724a",d:"overall",dc:"#1e40af",hat:"farmer",m:"beard"}, lasse:{st:"side",h:"#facc15",b:"#14b8a6",d:"stripes",g:1,kid:1},
   ole:{st:"short",h:"#92400e",b:"#15803d",d:"knit"}, oline:{st:"bob",h:"#ea580c",b:"#f59e0b",d:"dots",g:1},
+  father:{st:"short",h:"#92400e",b:"#0f766e",d:"jacket",m:"beard"}, mayor:{st:"side",h:"#78716c",b:"#1e293b",d:"pearls",m:"stache",cheeks:1}, consultant:{st:"quiff",h:"#44403c",b:"#1e293b",d:"tie",dc:"#22c55e",g:"square"},
+  brander:{st:"short",h:"#92400e",b:"#1e293b",d:"neck",g:"square",cheeks:1}, jensen:{st:"bun",h:"#e2e8f0",b:"#eab308",d:"jacket",g:1}, citizen:{st:"pony",h:"#78350f",b:"#16a34a",d:"stripes"}, sofievoksen:{st:"bob",h:"#facc15",b:"#f472b6",d:"dots",g:1},
+  paedagog:{st:"bob",h:"#78350f",skin:"#e0ac7a",b:"#0ea5e9",d:"badge"}, oldman:{st:"bald",h:"#d6d3d1",b:"#7c2d12",d:"jacket",m:"stache"}, oldwoman:{st:"bun",h:"#f1f5f9",b:"#a855f7",d:"pearls",g:1}, vestman:{st:"short",h:"#92400e",b:"#475569",d:"vest",m:"beard"},
+  kidboy:{st:"messy",h:"#78350f",b:"#22c55e",d:"stripes",kid:1}, mor:{st:"long",h:"#ea580c",b:"#0891b2",d:"pearls"}, far:{st:"side",h:"#ea580c",b:"#475569",d:"tie"},
   clerk:{st:"bob",h:"#57391f",skin:"#e0ac7a",b:"#475569",d:"badge",g:1}, boss:{st:"bald",h:"#a8a29e",b:"#111827",d:"tie",dc:"#facc15"},
   conductor:{st:"short",h:"#92400e",b:"#1e3a8a",d:"vest",hat:"conductor",m:"stache"}, general:{st:"short",h:"#d6d3d1",b:"#166534",d:"dots",dc:"#facc15",hat:"general",m:"stache"},
   kid:{st:"pigs",h:"#facc15",b:"#f472b6",d:"dots",kid:1}, bakerprop:{st:"short",h:"#78350f",b:"#fff",d:"apron",dc:"#fde68a",hat:"chef"}
@@ -1034,13 +1069,21 @@ const HEROES = {
   statue: (t,m) => `<rect x="78" y="122" width="52" height="24" rx="3" fill="#cbd5e1" stroke="#261e18" stroke-width="3"/><rect x="86" y="94" width="36" height="28" rx="8" fill="#78716c" stroke="#261e18" stroke-width="3"/><circle cx="104" cy="76" r="16" fill="#a8a29e" stroke="#261e18" stroke-width="3"/><rect x="88" y="58" width="32" height="5" rx="2" fill="#57534e" stroke="#261e18" stroke-width="2.5"/><rect x="93" y="38" width="22" height="20" rx="2" fill="#57534e" stroke="#261e18" stroke-width="2.5"/><circle cx="99" cy="74" r="2" fill="#261e18"/><circle cx="109" cy="74" r="2" fill="#261e18"/><path d="M97 82 Q104 79 111 82" fill="none" stroke="#261e18" stroke-width="2.5"/>`,
   wheel: (t,m) => `<circle cx="104" cy="92" r="36" fill="#fff" stroke="#261e18" stroke-width="3"/><path d="M104 92 L104 56 A36 36 0 0 1 140 92 Z" fill="#ef4444"/><path d="M104 92 L140 92 A36 36 0 0 1 104 128 Z" fill="#3b82f6"/><path d="M104 92 L104 128 A36 36 0 0 1 68 92 Z" fill="#22c55e"/><path d="M104 92 L68 92 A36 36 0 0 1 104 56 Z" fill="#facc15"/><circle cx="104" cy="92" r="36" fill="none" stroke="#261e18" stroke-width="3"/><circle cx="104" cy="92" r="7" fill="#fff" stroke="#261e18" stroke-width="2.5"/><polygon points="104,48 97,62 111,62" fill="#261e18"/>`,
   answering: (t,m) => R(66,74,76,66,"#334155",12,3) + P("M62 72 Q62 54 80 56 Q104 62 128 56 Q146 54 146 72 L130 74 Q128 66 122 67 H86 Q80 66 78 74 Z",t.accent,3) + R(74,82,60,34,"#dbeafe",6) + face(104,93,m,11) + [80,92,104,116,128].map(x=>C(x,128,4,"#facc15",1.6)).join(""),
+  snusenberg: (t,m) => snusSit(m), snusligger: (t,m) => snusLie(m),
+  snuskurv: (t,m) => O(98,132,60,14,"#7c4a21",2.6) + G(0,-9,1,snusLie(m)) + P("M36 128 Q98 146 160 128 L153 150 Q98 162 43 150 Z","#c98a4b",2.6) + L("M41 138 Q98 154 155 138 M58 136 L62 152 M78 139 L80 155 M98 140 V156 M118 139 L116 155 M138 136 L134 152","#8a5a2b",2),
+  elders: (t,m) => duo("oldman","oldwoman",m), parents: (t,m) => duo("mor","far",m),
+  kids: (t,m) => G(80,14,.9,person(PEOPLE.kid,m)) + G(125,14,.9,person(PEOPLE.kidboy,m)),
+  folk: (t,m) => G(76,38,.72,person(PEOPLE.valdemar,m)) + G(136,38,.72,person(PEOPLE.mogens,m)) + G(106,36,.76,person(PEOPLE.kirsten,m)),
+  littlemouse: (t,m) => L("M122 136 Q156 144 148 112","#f472b6",5) + C(82,66,17,"#a8a29e",2.6) + C(82,66,9,"#f9a8d4",0) + C(126,66,17,"#a8a29e",2.6) + C(126,66,9,"#f9a8d4",0) + O(104,126,23,20,"#a8a29e",2.6) + O(104,129,13,14,"#e7e5e4",0) + C(104,90,24,"#a8a29e",2.6) + face(104,86,m,9) + C(104,92,3,"#f472b6",1) + `<g transform="rotate(-25 76 62)">${R(64,57,22,9,"#fbcfa0",4.5,1.6)}</g>`,
+  boat: (t,m) => P("M28 108 H180 L164 138 H42 Z","#fff",3) + L("M35 122 H173","#dc2626",5) + R(50,80,96,28,"#fff",5,3) + R(66,60,52,20,"#fff",4,3) + R(122,52,14,28,"#dc2626",2,2.6) + [60,80,118].map(x=>C(x+4,94,5.5,"#7dd3fc")).join("") + face(102,90,m,6) + L("M74 69 H110","#7dd3fc",8) + L("M12 138 q9 -8 18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0 t18 0","#2563eb",4),
+  kidbiker: (t,m) => bikeWith({st:"pigs",h:"#facc15",b:"#f472b6",d:"pack",hat:"helmet",hc:"#2563eb"},t,m),
   couple: (t,m) => `<g transform="translate(76 24) scale(.84)">${person(PEOPLE.ole,m)}</g><g transform="translate(127 31) scale(.79)">${person(PEOPLE.oline,m)}</g>`,
   cannon: (t,m) => `<g transform="rotate(-14 104 100)">${R(66,76,82,36,"#4d7c0f",16,3)+R(138,72,14,44,"#3f6212",5,3)+face(106,88,m,9)}</g>` + C(92,126,17,"#92400e",3) + C(92,126,5,"#facc15") + L("M92 109 V143 M75 126 H109",K,2),
   vibe: (t,m,i) => mill(m, i, "#fff"),
   mill2: (t,m,i) => G(56,62,.55,`<g transform="translate(-104 -40)">${mill(m,i+2,"#e2e8f0",1)}</g>`) + G(12,0,1,mill(m, i, "#fff")),
   reply: (t,m) => `<g transform="rotate(-4 104 100)">${P("M74 56 H124 L136 68 V140 H74 Z","#fff",3)+P("M124 56 V68 H136","#e2e8f0",2)+face(104,84,m,9)+L("M84 108 H126 M84 117 H126 M84 126 H112","#94a3b8",2.8)}</g>` + L("M74 104 Q62 108 60 96 M136 104 Q148 108 150 96",K,3.5) + L("M92 140 V148 M116 140 V148",K,3.5),
   snip: (t,m) => `<g fill="none" stroke="${K}" stroke-width="11"><ellipse cx="80" cy="124" rx="13" ry="16" transform="rotate(25 80 124)"/><ellipse cx="128" cy="124" rx="13" ry="16" transform="rotate(-25 128 124)"/></g><g fill="none" stroke="#dc2626" stroke-width="6"><ellipse cx="80" cy="124" rx="13" ry="16" transform="rotate(25 80 124)"/><ellipse cx="128" cy="124" rx="13" ry="16" transform="rotate(-25 128 124)"/></g>` + P("M86 112 L134 34 Q138 62 102 112 Z","#cbd5e1",2.8) + P("M122 112 L74 34 Q70 62 106 112 Z","#e2e8f0",2.8) + C(104,94,17,"#fde047",2.8) + face(104,90,m,6),
-  pipe: (t,m) => L("M84 66 Q84 46 66 44 M104 64 V36 M124 66 Q124 46 142 44","#60a5fa",5) + R(66,76,76,66,"#94a3b8",6,3) + R(58,64,92,16,"#cbd5e1",5,3) + face(104,98,m,11) + L("M74 130 H92 M114 130 H134","#64748b",3),
+  pipe: (t,m) => (m === "sad" || m === "wow" ? L("M84 66 Q84 46 66 44 M104 64 V36 M124 66 Q124 46 142 44","#60a5fa",5) : "") + R(66,76,76,66,"#94a3b8",6,3) + R(58,64,92,16,"#cbd5e1",5,3) + face(104,98,m,11) + L("M74 130 H92 M114 130 H134","#64748b",3),
   lock: (t,m) => `<path d="M84 84 V66 Q84 46 104 46 Q124 46 124 66 V84" fill="none" stroke="${K}" stroke-width="14"/><path d="M84 86 V66 Q84 46 104 46 Q124 46 124 66 V86" fill="none" stroke="#cbd5e1" stroke-width="8"/>` + R(70,82,68,58,"#facc15",12,3) + face(104,95,m,11) + P("M104 122 a4 4 0 1 1 .1 0 L107 133 H101 Z",K,0),
   phone: (t,m) => R(72,46,64,96,"#1e293b",13,3) + R(79,56,50,74,m==="sad"?"#fee2e2":"#dbeafe",6,0) + [["#ef4444",87],["#facc15",101],["#22c55e",115]].map(a=>R(a[1]-2,62,10,10,a[0],3,0)).join("") + face(104,90,m,10) + R(88,114,32,9,t.accent,4.5,0) + C(104,136,2.6,"#94a3b8",0),
   browser: (t,m) => R(58,54,92,84,"#fff",9,3) + P("M58 70 V63 Q58 54 67 54 H141 Q150 54 150 63 V70 Z",t.accent,3) + C(68,62,2.7,"#ef4444",0)+C(77,62,2.7,"#facc15",0)+C(86,62,2.7,"#22c55e",0) + face(104,88,m,12) + L("M70 114 H118 M70 123 H138","#94a3b8",3) + T(136,134,"tlf.",5,"#94a3b8"),
@@ -1051,10 +1094,40 @@ const HEROES = {
   casefile: (t,m) => P("M62 66 H92 L100 76 H146 V142 H62 Z","#d6a35c",3) + R(68,70,70,10,"#fff",1,1.6) + P("M58 84 H150 L144 142 H64 Z","#eab968",3) + face(104,102,m,11) + P("M90 66 L104 32 L118 66 Z","#f472b6") + L("M96 54 L112 54","#fff",3) + C(104,31,5,"#facc15") + L("M76 128 H132","#92703a",2.4),
   scanner: (t,m) => R(68,62,72,80,"#fff",10,3) + R(77,72,54,34,m==="wow"?"#fecaca":"#dcfce7",5) + face(104,82,m,11) + P("M78 116 H130 L126 128 L120 118 L113 128 L106 118 L99 128 L92 118 L84 128 Z","#1e293b",1.5) + R(100,44,8,18,"#64748b",1) + C(104,42,8,m==="wow"?"#ef4444":"#38bdf8"),
   bookhero: (t,m) => R(64,60,80,82,"#7f1d1d",6,3) + R(72,64,70,74,"#b91c1c",4,0) + L("M72 62 V140","#450a0a",2.5) + face(108,92,m,10) + R(86,116,44,11,"#fde68a",3,1.8) + T(108,125,"SKAT",8) + P("M66 62 Q84 34 112 40 Q148 38 152 72 Q140 54 130 62 Z","#818cf8") + C(152,76,6,"#fff"),
-  biker: (t,m) => `<g fill="none" stroke="${K}" stroke-width="3.5"><circle cx="72" cy="124" r="18"/><circle cx="140" cy="124" r="18"/></g>` + G(104,17,.72,person({st:"bun",h:"#f1f5f9",b:"#ea580c",d:"scarf",dc:"#22c55e",g:1,hat:"helmet",hc:"#ef4444"},m)) + L("M72 124 L92 104 H126 L140 124 M92 104 L106 124 H72 M106 124 L126 104 L122 90 L134 88",t.accent,4.5),
+  biker: (t,m) => bikeWith({st:"bun",h:"#f1f5f9",b:"#ea580c",d:"scarf",dc:"#22c55e",g:1,hat:"helmet",hc:"#ef4444"},t,m),
   barracks: (t,m) => P("M46 84 L104 54 L162 84 Z","#9f1239",3) + R(52,84,104,56,"#fca58a",2,3) + face(104,96,m,10) + [60,134].map(x=>R(x,94,14,16,"#334155",1)).join("") + R(92,116,24,24,"#57534e",2) + L("M104 116 V140") + L("M104 54 V34",K,3) + P("M104 34 H126 L120 41 L126 48 H104 Z","#dc2626"),
   shopfront: (t,m) => R(56,60,96,80,"#fef3c7",3,3) + [0,1,2,3,4,5].map(i=>P(`M${52+i*17.3} 66 h17.3 v12 q-8.6 9 -17.3 0 z`,i%2?"#fff":"#dc2626",2)).join("") + R(52,56,104,11,"#78350f",2) + R(64,92,50,32,"#bae6fd",2) + face(89,102,m,9) + R(122,94,22,46,"#92400e",2) + C(140,118,2,"#facc15",0)
 };
+const bikeWith = (o, t, m) => `<g fill="none" stroke="${K}" stroke-width="3.5"><circle cx="72" cy="124" r="18"/><circle cx="140" cy="124" r="18"/></g>` + G(104,17,.72,person(o,m)) + L("M72 124 L92 104 H126 L140 124 M92 104 L106 124 H72 M106 124 L126 104 L122 90 L134 88",t.accent,4.5);
+const duo = (a, b, m) => G(78,26,.81,person(PEOPLE[a],m)) + G(127,26,.81,person(PEOPLE[b],m));
+/* Hunden Snusenberg, tegnet efter den rigtige */
+function fur(x, y, a, b, n, d, f, w = 2.4) {
+  let p = "";
+  for (let i = 0; i < n; i++) {
+    const t = i/n*2*Math.PI, u = (i+.5)/n*2*Math.PI, k = d*(i%3 ? 1 : 1.5), e = v => v.toFixed(1);
+    p += `${i ? "L" : "M"}${e(x+Math.cos(t)*a)} ${e(y+Math.sin(t)*b)} Q${e(x+Math.cos(u)*(a+k*.3))} ${e(y+Math.sin(u)*(b+k*.3))} ${e(x+Math.cos(u+.1)*(a+k))} ${e(y+Math.sin(u+.1)*(b+k)+1)} `;
+  }
+  return P(p + "Z", f, w);
+}
+function snusHead(m) {
+  const ear = `<g transform="translate(90 76) scale(1 .78) translate(-90 -76)">${P("M79 80 Q64 56 67 33 L70 35 L71 29 L75 32 L78 28 Q94 42 101 66 Z","#d9a262",2.6)}${P("M81 72 Q71 54 74 40 Q87 50 93 65 Z","#7a4a35",0)}${L("M70 50 L80 55 M72 59 L84 62 M75 67 L88 68","#f0d3a0",2)}${L("M71 37 L70 47 M76 36 L83 42","#fbeed6",2.6)}</g>`;
+  const eye = x => m === "sleepy" ? L(`M${x-4.5} 84 q4.5 4 9 0`,K,2.4) : C(x,84,m === "wow" ? 5.4 : 4.7,"#1c1512",0) + C(x+1.5,82.2,1.7,"#cfe3f7",0);
+  return ear + `<g transform="translate(208 0) scale(-1 1)">${ear}</g>` + fur(104,86,28,23,21,4,"#d9a262",2.6)
+    + P("M104 61 L98 67 Q101 76 103 87 H105 Q107 76 110 67 Z","#f6e3bf",0)
+    + L("M99 64 Q88 66 82 76 M96 69 Q88 72 85 78 M109 64 Q120 66 126 76 M112 69 Q120 72 123 78","#f0d3a0",2.2)
+    + L("M80 88 L75 99 M86 95 L81 106 M128 88 L133 99 M122 95 L127 106","#b97a3f",2)
+    + P("M104 86 Q92 89 88 98 L84 108 L91 106 L93 114 L99 109 L104 117 L109 109 L115 114 L117 106 L124 108 L120 98 Q116 89 104 86 Z","#e8c08a",1.8)
+    + L("M98 92 L91 97 M110 92 L117 97","#fbeed6",2) + eye(94) + eye(114)
+    + P("M98 91 Q104 87.5 110 91 Q110 97 104 98.5 Q98 97 98 91 Z","#1c1917",0) + O(102,91.6,1.8,.9,"#8b95a5",0) + L("M104 98 V101",K,1.8)
+    + (m === "wow" ? O(104,105,4.5,4.5,"#7f1d1d",1.6) + O(104,107.5,2.5,2,"#fb7185",0) : L(m === "sad" ? "M98 105 Q101 101 104 101 Q107 101 110 105" : "M96 100 Q99 105 104 101 Q109 105 112 100",K,2));
+}
+const snusTag = (x,y) => C(x,y,5,"#1c1917",1.6) + L(`M${x-2.5} ${y-1} h5 M${x-2.5} ${y+1.5} h5`,"#e5e7eb",1);
+const snusPaw = (x,y) => P(`M${x-8} ${y} Q${x-10} ${y+12} ${x-9} ${y+16} Q${x} ${y+20} ${x+9} ${y+16} Q${x+10} ${y+12} ${x+8} ${y} Z`,"#dba86c",2.2) + L(`M${x-3} ${y+13} v4 M${x+3} ${y+13} v4`,K,1.5);
+const snusSit = m => fur(104,120,30,23,20,4,"#3a3d4b",2.6) + L("M78 112 L74 122 M82 124 L77 133 M130 112 L134 122 M126 124 L131 133","#6b7184",2)
+  + snusPaw(91,128) + snusPaw(117,128) + fur(104,120,19,17,15,4.5,"#f1e2c8",2) + L("M95 118 L92 128 M104 124 V134 M113 118 L116 128","#cdb892",1.8) + snusTag(104,121) + snusHead(m);
+const snusLie = m => fur(80,122,36,16,22,3.5,"#3a3d4b",2.6) + L("M54 113 Q66 107 78 111 M58 121 Q70 114 84 118 M88 110 L98 115","#6b7184",2)
+  + P("M46 124 L43 136 L50 134 L51 143 L59 138 L64 145 L71 139 L78 145 L85 139 L92 145 L98 138 L106 143 L110 126 Q78 134 46 124 Z","#d9a262",2.2) + L("M58 131 L56 137 M72 133 L71 139 M86 133 L87 139","#f0d3a0",2)
+  + fur(116,126,14,12,12,4,"#f1e2c8",2) + [[112,139],[120,144]].map(p => P(`M${p[0]} ${p[1]-5} H${p[0]+24} Q${p[0]+33} ${p[1]-4} ${p[0]+32} ${p[1]+1} Q${p[0]+31} ${p[1]+5} ${p[0]+24} ${p[1]+5} H${p[0]} Q${p[0]-6} ${p[1]} ${p[0]} ${p[1]-5} Z`,"#dba86c",2.2) + L(`M${p[0]+27} ${p[1]-1} h4 M${p[0]+26} ${p[1]+2} h4`,K,1.4)).join("") + G(37,27,.8,snusHead(m));
 function mill(m, i, col, bare) {
   return P("M96 146 L100 78 H108 L112 146 Z",col,2.8) + `<g transform="translate(104 70) rotate(${(i*28)%360})">${[0,120,240].map(a=>`<g transform="rotate(${a})">${P("M-3 -8 Q-9 -26 0 -50 Q7 -26 3 -8 Z",col,2.4)}</g>`).join("")}</g>` + C(104,70,bare?8:16,"#fef3c7",2.6) + (bare?"":face(104,67,m,5.5));
 }
@@ -1079,7 +1152,35 @@ const bus = () => R(-38,-20,76,40,"#f59e0b",7) + [-31,-13,5].map(x=>R(x,-13,14,1
 const car = (c="#ef4444") => P("M-22 4 L-13 -16 H12 L24 4 Z","#e0f2fe") + R(-36,2,72,19,c,8) + L("M0 -16 V3") + C(-19,22,8,"#292524") + C(19,22,8,"#292524") + C(33,9,3,"#fde047",1.2);
 const list = () => sheet() + [-19,-6,7].map((y,i)=>R(-14,y,8,8,i<2?"#bbf7d0":"#fff",1.5,1.6)+(i<2?L(`M-12 ${y+4} l2 3 l5 -7`,"#16a34a",2):"")+L(`M-1 ${y+4} H13`,"#94a3b8",2.4)).join("");
 const music = () => L("M-18 14 V-20 L8 -26 V8",K,3.5) + O(-24,15,8,6,K,0) + O(2,9,8,6,K,0) + L("M24 -2 V-22 Q34 -18 32 -8","#2563eb",3) + O(20,-1,5,4,"#2563eb",0);
+function hands(x, y, time, h, m) {
+  const [a, b] = time.split(".").map(Number), v = (d, l) => `L${(x+Math.sin(d*Math.PI/180)*l).toFixed(1)} ${(y-Math.cos(d*Math.PI/180)*l).toFixed(1)}`;
+  return L(`M${x} ${y} ${v((a%12)*30+b/2,h)}`,K,4) + L(`M${x} ${y} ${v(b*6,m)}`,K,2.6);
+}
 const PROPS = {
+  no: (a,t,m) => PROPS[a](null,t,m) + L("M-28 -28 L28 24 M28 -28 L-28 24","#fff",9) + L("M-28 -28 L28 24 M28 -28 L-28 24","#dc2626",5.5),
+  dream: (a,t) => P("M-24 14 Q-42 14 -40 -4 Q-50 -22 -32 -32 Q-26 -50 -6 -44 Q10 -56 24 -42 Q44 -40 42 -20 Q52 -4 38 6 Q30 20 12 13 Q-4 24 -24 14 Z","#fff") + C(-36,22,5,"#fff",1.8) + C(-44,31,3,"#fff",1.6) + G(0,-13,.72,PROPS[a](null,t,"")),
+  mon: a => mon("#dbeafe",a === "☺" ? smile(0,-8,14,"#4ade80",1) : T(0,-8+Math.min(14,72/a.length)*.36,a,Math.min(14,72/a.length),"#1d4ed8")),
+  yearwheel: () => R(-34,-34,68,52,"#fff") + [["#f59e0b",0],["#22c55e",90],["#38bdf8",180],["#f472b6",270]].map(a=>`<g transform="translate(0 -8) rotate(${a[1]})">${P("M0 -21 A21 21 0 0 1 21 0 L11 0 A11 11 0 0 0 0 -11 Z",a[0],1.6)}</g>`).join("") + L("M-20 18 L-25 28 M20 18 L25 28",K,3),
+  applecore: () => P("M-13 -16 Q0 -8 13 -16 Q10 -8 5 0 Q10 10 14 20 Q0 28 -14 20 Q-10 10 -5 0 Q-10 -8 -13 -16 Z","#fef3c7") + P("M-13 -16 Q0 -8 13 -16 Q12 -21 0 -17 Q-12 -21 -13 -16 Z M-14 20 Q0 14 14 20 Q10 28 0 25 Q-10 28 -14 20 Z","#ef4444",1.8) + O(-1,2,1.8,3.2,"#78350f",0) + L("M0 -18 Q0 -27 5 -31",K,3),
+  panflute: () => [0,1,2,3,4,5].map(i=>R(-27+i*9,-24,9,46-i*6,"#fbbf24",2)).join("") + R(-30,-14,60,7,"#b45309",2) + T(24,24,"♪",20,"#2563eb"),
+  cinnamon: () => C(0,2,26,"#d97706",2.6) + L("M2 2 Q8 -6 -2 -8 Q-14 -8 -13 4 Q-11 18 4 17 Q20 14 18 -2 Q14 -19 -2 -19","#78350f",4) + L("M-14 -12 l4 3 M10 -14 l3 4 M14 10 l-4 3 M-12 14 l4 -2","#fff",3),
+  vestman: pPerson("vestman"), citizen: pPerson("citizen"), sofievoksen: pPerson("sofievoksen"), jensen: pPerson("jensen"), jensenstop: () => G(20,-8,.95,PROPS.busstop()) + G(-19,-55,.6,person(PEOPLE.jensen,"")),
+  gulls: () => G(-25,2,.62,PROPS.gull()) + G(27,-2,.62,`<g transform="scale(-1 1)">${PROPS.gull()}</g>`) + G(0,-22,.55,PROPS.gull()) + O(0,20,11,7,"#f59e0b"),
+  pigeon: () => PROPS.gull().replace(/#fff/g,"#94a3b8").replace('fill="#94a3b8" stroke="#261e18" stroke-width="1.8"','fill="#64748b" stroke="#261e18" stroke-width="1.8"') + L("M6 -2 Q13 2 19 -3","#22c55e",3.5),
+  windowtree: () => R(-38,-50,76,66,"#1e293b",3,3) + G(0,-12,.82,tree(1)) + L("M-38 -17 H38 M0 -50 V16","#fff",2.6) + R(-42,15,84,7,"#92400e",2),
+  phonetext: () => dev(L("M-10 -22 H10 M-10 -15 H10 M-10 -8 H10 M-10 -1 H10 M-10 6 H10 M-10 13 H3","#64748b",2.2)),
+  facephone: () => dev(C(0,-6,10,"#fbd9b5",1.8) + eyes(0,-8,"",4) + L("M-4 -2 Q0 2 4 -2",K,1.6) + L("M-13 -18 V-24 H-7 M13 -18 V-24 H7 M-13 6 V12 H-7 M13 6 V12 H7","#2563eb",2.4)),
+  coin: a => C(0,0,25,"#facc15",2.8) + C(0,0,19,"#fde047",1.5) + T(0,5,a,13),
+  boxesfall: () => `<g transform="rotate(-18 -22 14)">${R(-37,2,28,24,"#d97706")}</g><g transform="rotate(24 20 10)">${R(8,0,28,24,"#f59e0b")}</g><g transform="rotate(40 0 -24)">${R(-14,-38,28,24,"#fbbf24")}</g>` + L("M-32 -24 l-6 -5 M28 -22 l6 -6 M-26 -12 l-8 0","#dc2626",2.6),
+  pieces: () => [[-24,12,-15,"#22c55e"],[2,16,20,"#f59e0b"],[25,10,-30,"#38bdf8"],[-10,-10,35,"#f472b6"],[14,-12,10,"#facc15"]].map(a=>`<g transform="translate(${a[0]} ${a[1]}) rotate(${a[2]})">${P("M-9 -9 H-3 Q-5 -16 0 -16 Q5 -16 3 -9 H9 V-3 Q16 -5 16 0 Q16 5 9 3 V9 H-9 Z",a[3],1.8)}</g>`).join(""),
+  blocksfall: () => `<g transform="rotate(-20 -24 14)">${R(-36,4,22,22,"#ef4444",2)}</g><g transform="rotate(28 20 14)">${R(9,3,22,22,"#3b82f6",2)}</g><g transform="rotate(15 -2 -14)">${R(-12,-26,22,22,"#facc15",2)}</g><g transform="rotate(70 26 -24)">${P("M14 -18 L26 -34 L38 -18 Z","#22c55e")}</g>` + L("M-26 -18 l-7 -5 M-30 -8 h-8","#dc2626",2.6),
+  starsheet: () => sheet() + [[-9,-18],[9,-18],[-9,14],[9,14]].map(p=>G(p[0],p[1],.42,P(starPath,"#facc15",2))).join("") + L("M-12 -5 H12 M-12 3 H12","#16a34a",2.6),
+  signal: () => R(-3,-4,6,32,"#64748b",0) + R(-13,-44,26,42,"#1e293b",7) + C(0,-32,7.5,"#ef4444",1.5) + C(0,-14,7.5,"#334155",1.5) + L("M-18 -36 l-7 -4 M18 -36 l7 -4 M-18 -28 h-8 M18 -28 h8","#ef4444",2.6),
+  cowwin: () => G(-1,-46,.82,PROPS.cow()),
+  knife: () => `<g transform="rotate(-35)">${P("M-38 -6 H8 V8 H-22 Q-34 6 -38 -6 Z","#e2e8f0")+R(8,-6,28,12,"#78350f",4)+C(16,0,1.8,"#fff",0)+C(27,0,1.8,"#fff",0)}</g>`,
+  scarf: () => P("M-32 -20 Q0 -34 32 -20 V-6 Q0 -18 -32 -6 Z","#ef4444") + P("M14 -16 L30 -14 L34 24 H18 Z","#ef4444") + L("M-20 -24 V-9 M-6 -27 V-12 M8 -27 V-12 M17 -4 H31 M18 7 H33 M19 17 H34","#fde047",4) + L("M20 25 V30 M26 25 V30 M32 25 V30","#ef4444",2.6),
+  icecoffee: () => L("M6 -18 L14 -42","#dc2626",4) + P("M-17 -24 H17 L12 28 H-12 Z","#f0f9ff") + P("M-15 -12 H15 L11.5 26 H-11.5 Z","#a16236",0) + R(-10,-10,9,9,"#e0f2fe",2,1.2) + R(2,-6,9,9,"#e0f2fe",2,1.2),
+  scannerprop: () => G(-71,-65,.66,HEROES.scanner({},"")),
   kim: pHero("rabbit","#0f766e"), wolfprop: pHero("wolf"), dogprop: pHero("dog","#0ea5e9"), statuewoman: () => R(-19,12,38,16,"#cbd5e1") + P("M-10 12 L-14 -8 Q0 -18 14 -8 L10 12 Z","#a8a29e") + C(0,-22,10,"#d6d3d1") + C(0,-34,6,"#a8a29e") + face(0,-24,"",4).replace(/stroke-width="2.4"/,'stroke-width="1.5"'),
   clerk: pPerson("clerk"), boss: pPerson("boss"), conductor: pPerson("conductor"), general: pPerson("general"), kid: pPerson("kid"), baker: pPerson("bakerprop"),
   crowd: () => [["jonas",-25],["minister",0],["hugo",25]].map(a=>G(a[1],-48,.52,person(PEOPLE[a[0]],""))).join(""),
@@ -1098,9 +1199,9 @@ const PROPS = {
   bridge: () => P("M-38 28 V2 H38 V28 H28 Q26 10 14 10 Q4 10 2 28 H-2 Q-4 10 -14 10 Q-26 10 -28 28 Z","#a8a29e") + L("M-38 -6 H38 M-30 -6 V2 M-15 -6 V2 M0 -6 V2 M15 -6 V2 M30 -6 V2"), question: () => C(0,-2,27,"#fde047") + T(0,12,"?",38),
   speech: a => bubble(a || "…"), sign: a => { const t=a||"", s=Math.min(16,92/Math.max(t.length,1)); return R(-3,6,6,22,"#64748b",0) + R(-38,-24,76,31,"#fff",4) + T(0,-8.5+s*.36,t,s,"#b91c1c"); },
   keypad: () => R(-22,-34,44,62,"#e2e8f0",6) + [1,2,3,4,5,6,7,8,9].map((n,i)=>{const x=-13+(i%3)*13,y=-24+Math.floor(i/3)*14;return R(x-5,y-5,10,10,n===4?"#facc15":"#fff",2.5,1.4)+T(x,y+3,n,7)}).join("") + R(-18,16,36,7,"#22c55e",3,1.4), flute: () => `<g transform="rotate(-32)">${R(-34,-6,60,11,"#fde7c8",5)+P("M26 -7 L38 -4 V3 L26 6 Z","#b45309")+[-22,-12,-2,8].map(x=>C(x,-1,2.3,K,0)).join("")}</g>` + T(22,20,"♪",20,"#2563eb"),
-  music, handset: () => P("M-30 -8 Q-30 -24 0 -24 Q30 -24 30 -8 L28 4 H12 V-6 Q0 -11 -12 -6 V4 H-28 Z","#dc2626") + L("M22 6 q8 4 0 8 q-8 4 0 8 q8 4 0 6",K,2.4), clock: () => C(0,-2,28,"#fff",3) + [0,90,180,270].map(a=>`<g transform="translate(0 -2) rotate(${a})">${L("M0 -23 V-19")}</g>`).join("") + L("M0 -2 V-18 M0 -2 L11 4",K,3.2) + C(0,-2,2.6,"#dc2626",0),
-  alarm: () => C(-15,-25,8,"#ef4444") + C(15,-25,8,"#ef4444") + L("M-13 20 L-19 28 M13 20 L19 28",K,4) + C(0,0,24,"#fff",3) + L("M0 0 V-15 M0 0 L9 6",K,3) + L("M-32 -14 L-38 -18 M32 -14 L38 -18","#dc2626",3), thermos: () => R(-13,-18,26,46,"#0ea5e9",5) + R(-11,-31,22,14,"#e2e8f0",3) + R(-13,-2,26,8,"#fff",0,1.6) + L("M13 -8 Q26 -6 24 8 Q22 16 13 14",K,3.5),
-  trainred: () => trainP("#dc2626"), traindark: () => trainP("#1c1917"), toytrain: () => G(0,6,.8,trainP("#2563eb")), board: () => L("M-22 -36 V-24 M22 -36 V-24") + R(-37,-25,74,36,"#1e293b",4) + T(0,-11,"FORSINKET",10,"#facc15") + T(0,4,"??:??",11,"#ef4444"),
+  music, handset: () => P("M-30 -8 Q-30 -24 0 -24 Q30 -24 30 -8 L28 4 H12 V-6 Q0 -11 -12 -6 V4 H-28 Z","#dc2626") + L("M22 6 q8 4 0 8 q-8 4 0 8 q8 4 0 6",K,2.4), clock: a => C(0,-2,28,"#fff",3) + [0,90,180,270].map(a=>`<g transform="translate(0 -2) rotate(${a})">${L("M0 -23 V-19")}</g>`).join("") + hands(0,-2,a||"16.00",13,20) + C(0,-2,2.6,"#dc2626",0),
+  alarm: a => C(-15,-25,8,"#ef4444") + C(15,-25,8,"#ef4444") + L("M-13 20 L-19 28 M13 20 L19 28",K,4) + C(0,0,24,"#fff",3) + hands(0,0,a||"05.00",10,16) + L("M-32 -14 L-38 -18 M32 -14 L38 -18","#dc2626",3), thermos: () => R(-13,-18,26,46,"#0ea5e9",5) + R(-11,-31,22,14,"#e2e8f0",3) + R(-13,-2,26,8,"#fff",0,1.6) + L("M13 -8 Q26 -6 24 8 Q22 16 13 14",K,3.5),
+  trainred: () => trainP("#dc2626"), traindark: () => trainP("#1c1917"), toytrain: () => G(0,6,.8,trainP("#2563eb")), board: a => L("M-22 -36 V-24 M22 -36 V-24") + R(-37,-25,74,36,"#1e293b",4) + T(0,-11,a||"FORSINKET",10,a?"#ef4444":"#facc15") + T(0,4,"--:--",11,"#ef4444"),
   speaker: () => L("M-12 28 V4",K,5) + P("M-28 -10 H-14 L12 -26 V18 L-14 4 H-28 Z","#94a3b8") + L("M20 -14 Q27 -4 20 6 M28 -21 Q40 -4 28 13","#dc2626",3), gull: () => P("M-26 -2 Q-30 -10 -34 -6 Q-28 6 -16 12 Q4 20 14 6 L14 -10 Q4 -18 -2 -8 Z","#fff") + C(13,-13,9,"#fff") + P("M21 -14 L34 -10 L21 -8 Z","#f59e0b",1.8) + C(15,-15,1.9,K,0) + P("M-20 -4 Q-6 -12 4 -2 Q-6 10 -20 -4 Z","#94a3b8",1.8) + L("M-4 14 V27 M5 13 V27","#f59e0b",3),
   cans: () => [[-26,4],[-1,4],[-13,-24]].map(p=>R(p[0],p[1],23,24,"#ef4444",3)+O(p[0]+11.5,p[1]+1,11.5,3.5,"#e2e8f0",1.6)+R(p[0],p[1]+8,23,10,"#fff",0,1.2)+C(p[0]+11.5,p[1]+13,3.6,"#dc2626",0)).join(""), list, lightning: () => P("M4 -36 L-20 2 H-3 L-10 30 L20 -10 H3 Z","#facc15",2.6),
   laptop: () => R(-27,-24,54,38,"#1e293b",4) + R(-22,-19,44,28,"#bae6fd",1.5,0) + L("M-15 -10 H8 M-15 -2 H14","#2563eb",3) + P("M-34 24 L-27 14 H27 L34 24 Z","#cbd5e1"), screen: () => mon("#dbeafe",L("M-19 -16 H19 M-19 -8 H19 M-19 0 H6","#64748b",2.6)), screenred: () => mon("#fee2e2",P("M0 -22 L15 4 H-15 Z","#fef08a",2)+T(0,1,"!",16,"#dc2626")), check: () => mon("#dcfce7",L("M-12 -8 L-3 1 L14 -17","#16a34a",6)), sheet: () => mon("#fff",L("M-27 -17 H27 M-27 -9 H27 M-27 -1 H27 M-13 -25 V9 M1 -25 V9 M15 -25 V9","#86efac",1.6)+R(1,-9,14,8,"#22c55e",0,0)+R(-13,-17,14,8,"#bbf7d0",0,0)),
@@ -1108,7 +1209,7 @@ const PROPS = {
   tea: () => cup("#dcfce7","#84cc16"), coffee: () => cup("#fff","#78350f"), book: () => P("M0 -16 Q-18 -28 -36 -18 V20 Q-18 10 0 22 Q18 10 36 20 V-18 Q18 -28 0 -16 Z","#fff") + L("M0 -16 V22") + L("M-29 -10 Q-18 -15 -7 -8 M-29 0 Q-18 -5 -7 2 M29 -10 Q18 -15 7 -8 M29 0 Q18 -5 7 2","#94a3b8",2.2), phone: () => dev(C(0,-12,8,"#22c55e",0)+R(-10,4,20,7,"#bfdbfe",3,0)) + C(19,-34,8,"#ef4444") + T(19,-30.5,"1",10,"#fff"), phonebad: () => dev(L("M-8 -13 L8 3 M8 -13 L-8 3","#dc2626",5)), phonebar: () => dev(R(-12,-9,24,11,"#bfdbfe",5.5,0)+C(-6,-3.5,5.5,"#2563eb",0)+L("M1 -3.5 H8 M5 -7 L8 -3.5 L5 0","#2563eb",1.8)+T(0,-15,"ID",8,"#2563eb")), ipad: () => R(-30,-28,60,48,"#334155",6) + R(-25,-23,50,38,"#fff",2,0) + L("M-18 -13 H4 M-18 -5 H10 M-18 3 H0","#94a3b8",2.6) + C(16,-9,5,"#22c55e",0), qr: () => R(-27,-32,54,54,"#fff",4) + [[-21,-26],[7,-26],[-21,2]].map(p=>R(p[0],p[1],14,14,K,1,0)+R(p[0]+3,p[1]+3,8,8,"#fff",0,0)+R(p[0]+5,p[1]+5,4,4,K,0,0)).join("") + [[-3,-24],[-3,-14],[3,-8],[-18,-7],[-9,-6],[10,-7],[17,-3],[4,3],[12,5],[18,10],[6,12],[-3,9]].map(p=>R(p[0],p[1],5,5,K,0,0)).join(""),
   mailbox: () => R(-3,6,6,22,"#78350f",0) + P("M-28 8 V-10 Q-28 -26 -12 -26 H14 Q28 -26 28 -10 V8 Z","#dc2626") + R(-17,-13,28,6,"#450a0a",2,1.5) + P("M-12 -26 L-10 -11 H6 L4 -26 Z","#fff",1.8), letter: () => R(-30,-18,60,40,"#fff",4) + L("M-29 -16 L0 8 L29 -16") + C(0,8,5.5,"#dc2626",1.6), notebook: () => R(-20,-28,42,54,"#f472b6",4) + R(-12,-18,26,14,"#fff",2,1.6) + T(1,-7.5,"****",11) + [-20,-8,4,16].map(y=>L(`M-25 ${y} H-16`,K,3)).join(""),
   stroller: () => P("M-26 -6 H22 Q22 16 0 16 H-8 Q-26 16 -26 -6 Z","#f472b6") + P("M-2 -6 V-30 Q-26 -30 -26 -6 Z","#fbcfe8") + L("M22 -6 L34 -22",K,3.5) + C(-14,23,6,"#fff",2.6) + C(10,23,6,"#fff",2.6), appletree: () => tree(1), tree: () => tree(), deer: () => O(-2,4,20,11,"#b45309") + R(-18,10,5,18,"#b45309",1,1.8) + R(10,10,5,18,"#b45309",1,1.8) + P("M12 2 L18 -18 L27 -14 L22 6 Z","#b45309") + O(24,-18,9,6,"#b45309") + L("M21 -24 L16 -36 M19 -30 L25 -35 M25 -24 L31 -35","#78350f",2.6) + C(26,-19,1.6,K,0) + [[-10,0],[-2,3],[5,-1]].map(p=>C(p[0],p[1],1.9,"#fef3c7",0)).join(""),
-  boxes: () => R(-32,2,30,26,"#d97706") + R(1,2,30,26,"#f59e0b") + R(-17,-24,32,26,"#fbbf24") + L("M-17 2 V12 M16 2 V12 M-1 -24 V-14","#92400e",4), box: () => R(-27,-10,54,38,"#d97706") + P("M-27 -10 L-36 -22 L-8 -22 L0 -10 Z M27 -10 L36 -22 L8 -22 L0 -10 Z","#fbbf24") + L("M0 -8 V6","#92400e",4), traffic: () => G(-12,-12,.62,car("#3b82f6")) + G(14,12,.72,car("#ef4444")), car: () => car(), racecar: () => P("M-40 12 L-18 2 L-6 -8 H8 L14 2 L40 8 V18 H-40 Z","#dc2626") + C(1,-12,7,"#fde047") + R(-42,-8,9,16,"#1e293b",2) + C(-24,18,10,"#292524") + C(24,19,9,"#292524") + T(4,13,"0",10,"#fff"),
+  boxes: () => R(-32,2,30,26,"#d97706") + R(1,2,30,26,"#f59e0b") + R(-17,-24,32,26,"#fbbf24") + L("M-17 2 V12 M16 2 V12 M-1 -24 V-14","#92400e",4), box: () => R(-27,-10,54,38,"#d97706") + P("M-27 -10 L-36 -22 L-8 -22 L0 -10 Z M27 -10 L36 -22 L8 -22 L0 -10 Z","#fbbf24") + L("M0 -8 V6","#92400e",4), traffic: () => G(-12,-12,.62,car("#3b82f6")) + G(14,12,.72,car("#ef4444")), car: a => car(a?"#334155":undefined), racecar: () => P("M-40 12 L-18 2 L-6 -8 H8 L14 2 L40 8 V18 H-40 Z","#dc2626") + C(1,-12,7,"#fde047") + R(-42,-8,9,16,"#1e293b",2) + C(-24,18,10,"#292524") + C(24,19,9,"#292524") + T(4,13,"0",10,"#fff"),
   bed: () => R(-40,-18,7,44,"#92400e",2) + R(33,0,7,26,"#92400e",2) + R(-34,4,68,15,"#fff",2) + R(-32,-6,20,12,"#fff",5) + P("M-12 -4 Q10 -14 34 -2 V17 H-14 Z","#818cf8") + T(10,-18,"z",13,"#818cf8") + T(22,-27,"Z",17,"#818cf8"), moon: () => P("M6 -32 A28 28 0 1 0 28 8 A23 23 0 0 1 6 -32 Z","#fde68a") + G(20,-20,.4,P(starPath,"#fff",0)), flower: () => P("M-10 4 H10 L14 26 H-14 Z","#2563eb") + L("M0 4 V-16 M0 -2 Q-12 -4 -12 -12","#16a34a",3.5) + [0,72,144,216,288].map(a=>`<g transform="translate(0 -22) rotate(${a})">${O(0,-8,5,7,"#f472b6",1.6)}</g>`).join("") + C(0,-22,4.5,"#facc15",1.5),
   wand: () => L("M-20 24 L12 -12",K,8) + L("M-20 24 L12 -12","#57534e",4) + L("M8 -8 L12 -12","#fff",5) + G(18,-20,1,P(starPath,"#facc15")) + [[-12,-20],[32,8],[-22,-4]].map(p=>C(p[0],p[1],2.6,"#f59e0b",0)).join(""), house: () => P("M-30 -4 L0 -32 L30 -4 Z","#dc2626") + R(-24,-4,48,32,"#fff",1) + R(-5,8,12,20,"#92400e",1) + R(-18,4,9,9,"#bae6fd",1,1.6) + R(12,4,9,9,"#bae6fd",1,1.6), chair: () => seat("#64748b"), poster: () => R(-25,-33,50,60,"#fde047",2) + smile(0,-8,14,"#fff",1) + T(0,20,"SMART!",10), sofa: () => R(-38,-14,76,26,"#f472b6",10) + R(-42,-2,14,24,"#ec4899",6) + R(28,-2,14,24,"#ec4899",6) + R(-28,6,56,14,"#f9a8d4",4) + L("M-32 22 V28 M32 22 V28",K,4),
   mouse: () => O(0,10,22,15,"#a8a29e") + C(-14,-8,9,"#d6d3d1") + C(6,-11,9,"#d6d3d1") + C(-5,2,13,"#a8a29e") + eyes(-5,0,"",4.5) + C(-5,6,2.2,"#f472b6",0) + L("M22 14 Q38 12 34 -6","#f472b6",3), clown: () => R(-30,-34,60,62,"#b45309",2) + R(-24,-28,48,50,"#e0f2fe",0,1.6) + C(-16,-8,8,"#f97316",1.6) + C(16,-8,8,"#f97316",1.6) + C(0,-4,15,"#fff",2) + eyes(0,-9,"",5.5) + C(0,-3,4,"#ef4444",1.4) + L("M-6 7 Q0 2 6 7") + C(8,0,1.8,"#38bdf8",0), vacuum: () => C(4,10,18,"#8b5cf6") + C(-6,24,5,"#292524") + C(16,24,5,"#292524") + L("M-8 0 Q-22 -34 -30 -6 L-34 22",K,7) + L("M-8 0 Q-22 -34 -30 -6 L-34 22","#c4b5fd",3.5) + R(-42,20,18,7,"#6d28d9",2) + C(6,8,5,"#fff",1.6),
@@ -1116,12 +1217,12 @@ const PROPS = {
   bakery: () => R(-30,-18,60,46,"#fde68a",1) + R(-34,-26,68,11,"#dc2626",2) + R(-22,-8,20,20,"#e0f2fe",1,1.8) + R(6,-8,17,36,"#92400e",1) + `<g transform="rotate(-7 -2 6)">${R(-22,1,42,13,"#fff",2,1.8)+T(-1,11,"LUKKET",8.5,"#b91c1c")}</g>`, coins: () => P("M-18 24 Q-30 22 -24 2 Q-20 -10 -8 -14 L-13 -27 H13 L8 -14 Q20 -10 24 2 Q30 22 18 24 Z","#d6a35c") + L("M-9 -14 H9",K,3) + T(0,12,"KR.",15) + C(29,21,6.5,"#facc15") + C(-30,22,5.5,"#facc15"), glass: () => P("M-15 -24 H15 L11 27 H-11 Z","#f0f9ff") + P("M-13 -8 H13 L10.5 25 H-10.5 Z","#7dd3fc",0) + L("M-7 0 V12","#fff",3), townhall: () => P("M-36 -8 L0 -26 L36 -8 Z","#e7e5e4") + R(-32,-8,64,36,"#f5f5f4",0) + [-26,-11,5,19].map(x=>R(x,-4,7,28,"#d6d3d1",0,1.6)).join("") + L("M0 -26 V-38") + P("M0 -38 H15 V-29 H0 Z","#dc2626",1.5), door: () => R(-21,-36,42,64,"#92400e",2) + R(-15,-30,30,24,"#bae6fd",1,1.8) + C(14,4,2.6,"#facc15",1.2) + R(-13,0,22,11,"#fff",1.5,1.5) + T(-2,8.5,"LÅST",7.5,"#b91c1c"),
   horse: () => R(-25,16,50,12,"#cbd5e1") + P("M-20 16 V-4 Q-6 -10 8 -6 L16 -24 L28 -16 L24 -8 L18 -8 L14 16 H8 V4 H-12 V16 Z","#78716c") + R(-6,-22,9,15,"#a8a29e",2) + C(-1,-27,6,"#a8a29e") + R(-6,-38,10,8,"#57534e",1), calculator: () => R(-21,-34,42,62,"#475569",5) + R(-15,-28,30,14,"#bbf7d0",2,1.6) + T(3,-17.5,"0,00",9) + [0,1,2].flatMap(r=>[0,1,2].map(c=>R(-15+c*11,-8+r*11,8,8,c===2?"#f59e0b":"#e2e8f0",1.5,1.2))).join(""), castle: () => P("M-34 28 V-14 H-27 V-8 H-21 V-14 H-14 V2 H14 V-14 H21 V-8 H27 V-14 H34 V28 Z","#e7e5e4") + P("M-9 2 V-18 L0 -32 L9 -18 V2 Z","#e7e5e4") + P("M-12 -17 L0 -36 L12 -17 Z","#2563eb") + P("M-7 28 V16 Q0 8 7 16 V28 Z","#78350f"), chalk: () => R(-36,-22,72,46,"#57534e",3) + C(-14,6,8,"none",0) + L("M-24 10 a7 7 0 1 0 .1 0 M8 10 a7 7 0 1 0 .1 0 M-24 4 L-13 -10 H4 L8 4 M-13 -10 L-6 4 L4 -10","#f9a8d4",2.6) + L("M-30 18 H30","#fde047",2.6),
   confetti: () => P("M-26 28 L-10 -6 L10 14 Z","#8b5cf6") + L("M-18 12 L-4 20","#fde047",3) + [[-4,-24,"#ef4444"],[12,-14,"#22c55e"],[26,-26,"#facc15"],[30,0,"#38bdf8"],[8,-32,"#f472b6"],[22,14,"#f59e0b"],[-18,-18,"#38bdf8"]].map((p,i)=>i%2?C(p[0],p[1],3.6,p[2],1.2):`<g transform="rotate(${i*25} ${p[0]} ${p[1]})">${R(p[0]-4,p[1]-3,8,6,p[2],1,1.2)}</g>`).join("") + L("M8 2 Q16 -6 12 -8 M14 8 Q26 8 20 2","#ec4899",2.4), honey: () => R(-21,-14,42,42,"#f59e0b",10) + R(-23,-23,46,11,"#fde68a",4) + R(-15,-1,30,14,"#fff",2,1.6) + T(0,9.5,"HONNING",6.3), plaster: () => `<g transform="rotate(-28)">${R(-34,-12,68,24,"#fbcfa0",12)+R(-12,-12,24,24,"#fde7c8",0,1.6)+[[-4,-4],[4,-4],[-4,4],[4,4]].map(p=>C(p[0],p[1],1.5,"#b45309",0)).join("")}</g>`, body: () => R(-24,-34,48,62,"#e0f2fe",4) + C(0,-21,8,"#fff") + P("M-11 -10 H11 L13 8 H6 V24 H-6 V8 H-13 Z","#fff") + C(9,-22,4.5,"#ef4444",1.6), robot: () => L("M0 -24 V-34",K,3) + C(0,-35,4,"#ef4444") + R(-21,-25,42,30,"#bae6fd",7) + face(0,-15,"",8) + R(-16,8,32,19,"#7dd3fc",4) + L("M-16 14 L-28 8 M16 14 L28 6",K,4),
-  shield: () => P("M-24 -28 H24 V0 Q22 20 0 29 Q-22 20 -24 0 Z","#facc15") + P("M-24 -28 H0 V29 Q-22 20 -24 0 Z","#dc2626",1.5) + G(0,-4,.8,P("M0 14 Q-18 0 -15 -10 Q-8 -18 0 -8 Q8 -18 15 -10 Q18 0 0 14 Z","#fff",1.8)), cannonball: () => `<g stroke-dasharray="5 4">${C(-14,14,13,"#ffffff66")+C(14,14,13,"#ffffff66")+C(0,-10,13,"#ffffff66")}</g>` + T(0,11,"0",24,"#b91c1c"), report: () => R(-18,-32,42,54,"#1d4ed8",2) + R(-24,-27,42,54,"#38bdf8",2) + R(-16,-19,26,11,"#fff",1,1.5) + R(-15,12,6,8,"#fff",0,1) + R(-6,6,6,14,"#fff",0,1) + R(3,0,6,20,"#fff",0,1), factory: () => R(14,-26,9,30,"#b45309",0) + R(-1,-20,9,24,"#b45309",0) + P("M-34 28 V2 L-18 -8 V2 L-2 -8 V2 H32 V28 Z","#f87171") + [-26,-10,6,20].map(x=>R(x,11,8,8,"#fef08a",1,1.5)).join("") + C(20,-33,6,"#94a3b8",1.5)+C(29,-39,8,"#94a3b8",1.5)+C(4,-28,5,"#94a3b8",1.5), bang: () => P("M0 -36 L9 -19 L27 -28 L22 -9 L40 -2 L22 6 L28 24 L9 17 L0 32 L-9 17 L-28 24 L-22 6 L-40 -2 L-22 -9 L-27 -28 L-9 -19 Z","#facc15") + T(0,4,"BANG!",14,"#b91c1c"),
-  boots: () => P("M-18 -28 H4 V10 L24 14 Q31 17 30 27 H-18 Z","#facc15") + R(-18,-28,22,9,"#ef4444",1) + L("M-18 22 H30",K,2), umbrella: () => L("M0 -10 V22 Q0 30 8 28",K,3.5) + P("M-36 -4 Q-30 -34 0 -34 Q30 -34 36 -4 Q27 -11 18 -4 Q9 -11 0 -4 Q-9 -11 -18 -4 Q-27 -11 -36 -4 Z","#ef4444") + L("M-18 -4 Q-14 -24 0 -34 Q14 -24 18 -4",K,1.6), tank: () => R(-16,-18,34,17,"#94a3b8",6) + R(16,-14,28,6,"#94a3b8",2) + R(-36,-2,72,17,"#64748b",5) + R(-38,11,76,17,"#475569",8.5) + [-28,-14,0,14,28].map(x=>C(x,19.5,4.5,"#cbd5e1",1.5)).join(""), newspaper: () => R(-29,-30,58,56,"#fff",2) + T(0,-18,"AVISEN",12) + L("M-24 -14 H24",K,1.8) + R(-24,-9,25,20,"#bae6fd",0,1.6) + C(-12,0,5,"#fbd9b5",1.4) + L("M6 -6 H24 M6 1 H24 M6 8 H24 M-24 18 H24","#94a3b8",2.2),
+  shield: () => P("M-24 -28 H24 V0 Q22 20 0 29 Q-22 20 -24 0 Z","#facc15") + P("M-24 -28 H0 V29 Q-22 20 -24 0 Z","#dc2626",1.5) + G(0,-4,.8,P("M0 14 Q-18 0 -15 -10 Q-8 -18 0 -8 Q8 -18 15 -10 Q18 0 0 14 Z","#fff",1.8)), cannonball: () => `<g stroke-dasharray="5 4">${C(-14,14,13,"#ffffff66")+C(14,14,13,"#ffffff66")+C(0,-10,13,"#ffffff66")}</g>` + T(0,11,"0",24,"#b91c1c"), report: () => R(-18,-32,42,54,"#1d4ed8",2) + R(-24,-27,42,54,"#38bdf8",2) + R(-16,-19,26,11,"#fff",1,1.5) + R(-15,12,6,8,"#fff",0,1) + R(-6,6,6,14,"#fff",0,1) + R(3,0,6,20,"#fff",0,1), factory: a => a === "off" ? R(14,-26,9,30,"#a8a29e",0) + R(-1,-20,9,24,"#a8a29e",0) + P("M-34 28 V2 L-18 -8 V2 L-2 -8 V2 H32 V28 Z","#d6d3d1") + [-26,6,20].map(x=>R(x,11,8,8,"#57534e",1,1.5)).join("") + `<g transform="rotate(-6)">${R(-26,4,50,15,"#fff",2,1.8)+T(-1,15,"LUKKET",10,"#b91c1c")}</g>` : R(14,-26,9,30,"#b45309",0) + R(-1,-20,9,24,"#b45309",0) + P("M-34 28 V2 L-18 -8 V2 L-2 -8 V2 H32 V28 Z",a?"#57534e":"#f87171") + [-26,-10,6,20].map(x=>R(x,11,8,8,"#fef08a",1,1.5)).join("") + [[20,-33,6],[29,-39,8],[4,-28,5],...(a?[[12,-42,8],[-4,-36,7]]:[])].map(p=>C(p[0],p[1],p[2],a?"#78716c":"#94a3b8",1.5)).join(""), bang: () => P("M0 -36 L9 -19 L27 -28 L22 -9 L40 -2 L22 6 L28 24 L9 17 L0 32 L-9 17 L-28 24 L-22 6 L-40 -2 L-22 -9 L-27 -28 L-9 -19 Z","#facc15") + T(0,4,"BANG!",14,"#b91c1c"),
+  boots: a => { const b = P("M-18 -28 H4 V10 L24 14 Q31 17 30 27 H-18 Z",a?"#292524":"#facc15") + R(-18,-28,22,9,a?"#57534e":"#ef4444",1) + L("M-18 22 H30",K,2) + (a?L("M-11 -12 V8","#fff",2.5):""); return a ? G(-12,0,.9,b)+G(12,2,.9,b) : b; }, umbrella: () => L("M0 -10 V22 Q0 30 8 28",K,3.5) + P("M-36 -4 Q-30 -34 0 -34 Q30 -34 36 -4 Q27 -11 18 -4 Q9 -11 0 -4 Q-9 -11 -18 -4 Q-27 -11 -36 -4 Z","#ef4444") + L("M-18 -4 Q-14 -24 0 -34 Q14 -24 18 -4",K,1.6), tank: () => R(-16,-18,34,17,"#94a3b8",6) + R(16,-14,28,6,"#94a3b8",2) + R(-36,-2,72,17,"#64748b",5) + R(-38,11,76,17,"#475569",8.5) + [-28,-14,0,14,28].map(x=>C(x,19.5,4.5,"#cbd5e1",1.5)).join(""), newspaper: () => R(-29,-30,58,56,"#fff",2) + T(0,-18,"AVISEN",12) + L("M-24 -14 H24",K,1.8) + R(-24,-9,25,20,"#bae6fd",0,1.6) + C(-12,0,5,"#fbd9b5",1.4) + L("M6 -6 H24 M6 1 H24 M6 8 H24 M-24 18 H24","#94a3b8",2.2),
   wheat: () => [-14,0,14].map(x=>L(`M${x*.3} 28 Q${x*.5} 0 ${x} -14`,"#ca8a04",3)+[0,1,2].map(i=>O(x-4,-12-i*7,3.6,5,"#facc15",1.3)+O(x+4,-12-i*7,3.6,5,"#facc15",1.3)).join("")+O(x,-33,3.6,5,"#facc15",1.3)).join(""), bread: () => loaf("#d97706","#b45309"), blackbread: () => loaf("#44403c","#1c1917") + T(0,12,"MØRK",12,"#facc15"), hammer: () => `<g transform="rotate(-25)">${R(-4,-18,8,46,"#b45309",2)+R(-20,-32,38,15,"#94a3b8",3)}</g>` + L("M26 -4 V14 M21 -4 H31","#64748b",3.5), breadslice: () => P("M-22 24 V-8 Q-34 -26 -10 -28 H12 Q34 -26 22 -8 V24 Z","#92400e") + [[-10,-14],[6,-18],[12,-4],[-6,0],[4,10],[-12,14],[14,16]].map(p=>O(p[0],p[1],3,2,"#fde68a",0)).join(""), cheese: () => P("M-30 12 H30 V23 H-30 Z","#78350f") + P("M-34 12 L4 -18 L34 6 V12 Z","#fde047") + C(-4,3,4,"#eab308",1.5) + C(12,-2,3,"#eab308",1.5),
   cloud: () => P("M-26 14 Q-42 12 -36 -4 Q-30 -16 -20 -12 Q-14 -32 6 -26 Q18 -24 20 -12 Q38 -12 36 4 Q34 14 24 14 Z","#e2e8f0"), printer: () => R(-18,-30,36,22,"#fff",1) + R(-32,-11,64,28,"#94a3b8",5) + R(-19,8,38,19,"#fff",1) + L("M-12 15 H12 M-12 21 H5","#64748b",2) + C(23,-3,3,"#ef4444",1.2), circles: () => R(-36,-33,72,50,"#fff",3) + `<g fill="none" stroke-width="3"><circle cx="-12" cy="-13" r="11" stroke="#ef4444"/><circle cx="10" cy="-13" r="11" stroke="#2563eb"/><circle cx="-1" cy="2" r="11" stroke="#16a34a"/></g>` + L("M22 -2 Q32 2 26 10 l-1 -6 m1 6 l5 -3",K,2) + L("M-20 17 L-26 28 M20 17 L26 28",K,3), rocket: () => `<g transform="rotate(25)">${P("M-9 16 L-18 26 L-9 6 Z M9 16 L18 26 L9 6 Z","#ef4444")+P("M0 -36 Q16 -18 10 16 H-10 Q-16 -18 0 -36 Z","#fff")+C(0,-9,5.5,"#38bdf8")+P("M-6 16 L0 32 L6 16 Z","#f59e0b",1.5)}</g>`, wind: () => L("M-34 -14 H8 Q22 -14 20 -25 Q15 -33 7 -26 M-28 0 H24 Q38 0 35 13 Q28 22 20 14 M-34 13 H4 Q14 14 11 23","#38bdf8",4),
   socket: () => R(-24,-29,48,52,"#fff",7) + C(0,-3,17,"#f1f5f9",2) + C(-6,-5,2.8,K,0) + C(6,-5,2.8,K,0) + L("M-5 5 Q0 9 5 5"), kettle: () => P("M-20 26 L-14 -14 H14 L20 26 Z","#cbd5e1") + P("M-15 -6 L-30 -14 L-19 10 Z","#cbd5e1") + L("M14 -10 Q36 -10 30 12 Q27 20 19 18",K,5) + R(-6,-22,12,8,K,3,0) + L("M-34 -20 q-4 -6 0 -10","#94a3b8",3), cable: () => L("M-40 20 Q-20 24 -16 4 Q-10 -20 6 -6",K,9) + L("M-40 20 Q-20 24 -16 4 Q-10 -20 6 -6","#f59e0b",5) + `<g transform="translate(13 1) rotate(40)">${R(-9,-11,20,22,"#57534e",4)+L("M11 -5 H20 M11 5 H20","#94a3b8",4)}</g>`,
-  bookpile: () => R(-28,14,56,13,"#dc2626",2) + R(-23,1,50,13,"#2563eb",2) + R(-29,-12,48,13,"#16a34a",2) + P("M-18 -14 L10 -34 L18 -25 L-10 -12 Z","#f59e0b") + L("M-20 20 H4 M-16 7 H10 M-22 -6 H-2","#fde68a",2.2), scroll: () => R(-22,-26,44,48,"#fef3c7",0) + O(0,-27,27,6,"#fde68a") + O(0,23,27,6,"#fde68a") + L("M-14 -13 H14 M-14 -4 H14 M-14 5 H5",K,2) + C(12,11,5,"#dc2626",1.5), catchart: () => R(-34,-33,68,60,"#fff",3) + R(-18,-12,9,30,"#f59e0b",1,1.6) + R(-9,0,9,18,"#38bdf8",1,1.6) + R(0,0,9,18,"#22c55e",1,1.6) + R(9,-12,9,30,"#f472b6",1,1.6) + C(-5,7,1.9,K,0)+C(5,7,1.9,K,0) + L("M-28 8 L-13 11 M-28 16 L-13 14 M28 8 L13 11 M28 16 L13 14",K,1.5) + L("M-3 12 L0 14 L3 12",K,1.5), agencies: () => bld(-38,24,46,"#93c5fd") + bld(-12,24,60,"#fca5a5") + bld(14,24,38,"#86efac"),
+  bookpile: () => R(-28,14,56,13,"#dc2626",2) + R(-23,1,50,13,"#2563eb",2) + R(-29,-12,48,13,"#16a34a",2) + P("M-18 -14 L10 -34 L18 -25 L-10 -12 Z","#f59e0b") + L("M-20 20 H4 M-16 7 H10 M-22 -6 H-2","#fde68a",2.2), scroll: () => R(-22,-26,44,48,"#fef3c7",0) + O(0,-27,27,6,"#fde68a") + O(0,23,27,6,"#fde68a") + L("M-14 -13 H14 M-14 -4 H14 M-14 5 H5",K,2) + C(12,11,5,"#dc2626",1.5), catchart: () => R(-34,-33,68,60,"#fff",3) + R(-18,-12,9,30,"#f59e0b",1,1.6) + R(-9,0,9,18,"#38bdf8",1,1.6) + R(0,0,9,18,"#22c55e",1,1.6) + R(9,-12,9,30,"#f472b6",1,1.6) + C(-5,7,1.9,K,0)+C(5,7,1.9,K,0) + L("M-28 8 L-13 11 M-28 16 L-13 14 M28 8 L13 11 M28 16 L13 14",K,1.5) + L("M-3 12 L0 14 L3 12",K,1.5), agencies: a => a ? G(-19,-9,.6,PROPS.agencies()) + G(21,-9,.6,PROPS.agencies().replace("#93c5fd","#fde68a").replace("#fca5a5","#c4b5fd")) : bld(-38,24,46,"#93c5fd") + bld(-12,24,60,"#fca5a5") + bld(14,24,38,"#86efac"),
   juice: () => P("M-9 -30 H9 V-20 Q18 -14 18 -4 V28 H-18 V-4 Q-18 -14 -9 -20 Z","#fde68a") + P("M-16 2 H16 V26 H-16 Z","#f59e0b",0) + R(-10,-35,20,7,"#16a34a",2) + C(0,10,7,"#ef4444",1.6), wc: () => R(-23,-36,46,64,"#0ea5e9",3) + T(0,-9,"WC",20,"#fff") + R(8,4,10,15,"#1e293b",2,1.5) + R(10,6,6,6,"#f87171",0,0), mast: () => L("M-16 28 L0 -22 L16 28 M-11 12 H11 M-6 -3 H6 M-11 12 L6 -3 M11 12 L-6 -3",K,2.6) + C(0,-24,3.5,"#ef4444",1.5) + L("M-10 -32 Q-16 -24 -10 -16 M10 -32 Q16 -24 10 -16 M-18 -36 Q-27 -24 -18 -12 M18 -36 Q27 -24 18 -12","#2563eb",2.6), bun: () => O(-13,14,18,12,"#f59e0b") + O(15,14,18,12,"#fbbf24") + O(1,-3,18,12,"#f59e0b") + L("M-6 -8 L0 -4 M4 -9 L9 -5 M-18 9 L-12 13 M12 8 L18 12","#92400e",2),
   ruler: () => `<g transform="rotate(-24)">${R(-39,-9,78,18,"#fde047",2)+[-32,-24,-16,-8,0,8,16,24,32].map((x,i)=>L(`M${x} -9 V${i%2?-3:1}`,K,1.7)).join("")}</g>`, scissors: () => `<g fill="none" stroke="#dc2626" stroke-width="5"><circle cx="-11" cy="18" r="8.5"/><circle cx="11" cy="18" r="8.5"/></g>` + L("M-6 11 L14 -32 M6 11 L-14 -32","#64748b",5) + C(0,0,2.6,K,0), blocks: () => R(-30,5,23,23,"#ef4444",2) + R(-5,5,23,23,"#3b82f6",2) + R(-18,-18,23,23,"#facc15",2) + P("M-22 -18 L-6.5 -35 L9 -18 Z","#22c55e") + T(-18,21,"A",13,"#fff") + T(6.5,21,"B",13,"#fff"), bricks: () => [0,1,2,3].map(r=>[0,1,2].map(c=>R(-38+c*26+(r%2)*-8+4,16-r*12,25,11,r%2?"#ea580c":"#c2410c",1,1.6)).join("")).join(""), puzzle: () => P("M-27 -24 H-6 Q-10 -36 0 -36 Q10 -36 6 -24 H27 V-5 Q15 -9 15 1 Q15 11 27 7 V27 H-27 Z","#22c55e") + P("M-27 -24 H0 V-4 Q10 -7 10 1 Q10 9 0 6 V27 H-27 Z","#f59e0b",1.8),
   globe: () => C(0,-3,27,"#38bdf8",2.6) + P("M-21 -15 Q-10 -29 0 -23 Q4 -13 -6 -9 Q-8 3 -18 1 Q-26 -5 -21 -15 Z M6 -4 Q18 -11 24 -2 Q22 12 10 19 Q4 10 6 -4 Z","#22c55e",1.5), tshirt: () => P("M-12 -24 Q0 -14 12 -24 L32 -11 L24 3 L16 -2 V26 H-16 V-2 L-24 3 L-32 -11 Z","#f472b6") + T(0,12,"75%",13,"#fff"), windmill: () => G(-84,-82,.8,mill("",2,"#fff",1)), gold: () => G(0,-2,1.9,P(starPath,"#facc15",1.3)), hedge: () => bush("#16a34a") + [[-20,8],[-4,14],[12,4],[22,16]].map(p=>L(`M${p[0]-3} ${p[1]} l3 -4 l3 4`,"#14532d",2)).join(""), cake: () => R(-28,4,56,24,"#fde68a",3) + P("M-28 4 Q-28 -5 -20 -5 H20 Q28 -5 28 4 V11 Q22 17 16 10 Q8 18 0 10 Q-8 18 -16 10 Q-22 17 -28 11 Z","#f472b6") + R(-3,-22,6,17,"#38bdf8",1) + P("M0 -34 Q7 -26 0 -22 Q-7 -26 0 -34 Z","#facc15",1.5),
@@ -1143,49 +1244,72 @@ function loaf(a, b) { return R(-33,-8,66,33,a,10) + L("M-18 -7 L-12 3 M-3 -7 L3 
 function plate() { return O(0,9,38,16,"#fff") + O(0,8,27,10,"#f1f5f9",1.2); }
 
 /* Baggrunde */
-function backdrop(place, night, rain, t) {
+function backdrop(place, night, rain, t, grey, time) {
   const win = (x,y,w,h) => R(x,y,w,h,night?"#1e293b":rain?"#cbd5e1":"#fff",5,2.2) + (night?P(`M${x+w*.62} ${y+7} a8 8 0 1 0 7 10 a6.5 6.5 0 0 1 -7 -10 z`,"#fde68a",0):"") + (rain?L(`M${x+9} ${y+8} l-3 8 M${x+w-8} ${y+12} l-3 8 M${x+10} ${y+h-16} l-3 8`,"#3b82f6",2):"") + L(`M${x+w/2} ${y} v${h} M${x} ${y+h/2} h${w}`,K,1.8);
   const sun = night ? P("M214 18 a16 16 0 1 0 15 21 a13 13 0 0 1 -15 -21 z","#fde68a",0) + [[40,24],[86,16],[150,22],[180,44],[24,52]].map(p=>C(p[0],p[1],1.8,"#fff",0)).join("")
-    : rain ? "" : C(34,30,13,"#fde047",0);
+    : rain || grey ? "" : C(34,30,13,"#fde047",0);
   const cl = (x,y,s,c="#fff") => G(x,y,s,P("M-26 12 Q-40 10 -34 -3 Q-28 -13 -18 -9 Q-12 -25 6 -19 Q16 -18 18 -8 Q34 -8 32 4 Q30 12 22 12 Z",c,1.8));
-  const clouds = rain ? cl(50,28,.8,"#94a3b8") + cl(130,20,.75,"#cbd5e1") + cl(212,28,.8,"#94a3b8") : night ? "" : cl(206,30,.55);
+  const clouds = rain || grey ? cl(50,28,.8,"#94a3b8") + cl(130,20,.75,"#cbd5e1") + cl(212,28,.8,"#94a3b8") : night ? "" : cl(206,30,.55);
   const drops = rain ? L("M30 48 l-5 12 M62 54 l-5 12 M150 40 l-5 12 M176 52 l-5 12 M232 48 l-5 12 M22 86 l-5 12 M160 84 l-5 12 M244 92 l-5 12","#3b82f6",2.4) : "";
   const hsl = night ? ["#475569","#52627d","#3f4c63"] : ["#fca5a5","#fde68a","#bfdbfe"];
   switch (place) {
-    case "office":  return win(16,18,52,42) + C(226,34,14,"#fff") + L("M226 34 V25 M226 34 H233",K,2) + R(160,20,30,20,"#fef08a",1,1.5) + L("M165 27 h18 M165 33 h12","#a16207",1.6);
+    case "office":  return win(16,18,52,42) + C(226,34,14,"#fff") + hands(226,34,time || "10.1",6,10) + R(160,20,30,20,"#fef08a",1,1.5) + L("M165 27 h18 M165 33 h12","#a16207",1.6);
     case "home":    return win(16,18,46,42) + P("M13 18 Q24 22 20 62 H10 Z",t.secondary,1.8) + P("M65 18 Q54 22 58 62 H68 Z",t.secondary,1.8) + R(206,18,34,28,"#fde68a",2) + R(211,23,24,18,"#bae6fd",0,0) + P("M211 41 l8 -9 l6 5 l5 -7 l5 11 z","#22c55e",0);
     case "shop":    return [26,56].map(y=>L(`M10 ${y} H250`,"#92400e",4) + [16,38,60,160,182,204,228].map((x,i)=>R(x,y-16,13,14,["#ef4444","#facc15","#38bdf8","#22c55e"][(i+y)%4],2,1.5)).join("")).join("");
     case "net":     return R(16,18,48,30,"#fff",6,2) + C(26,26,2.4,"#ef4444",0)+C(34,26,2.4,"#f59e0b",0)+C(42,26,2.4,"#22c55e",0) + L("M24 38 H54","#94a3b8",2.5) + L("M210 36 Q222 24 234 36 M215 42 Q222 34 229 42",t.accent,2.6) + C(222,47,2.5,t.accent,0);
+    case "flood":
     case "town":    return sun + clouds + `<g opacity="${night ? .8 : .5}">` + [[6,36,44,0],[42,28,32,1],[150,30,36,2],[182,34,50,0],[218,36,38,1]].map(a=>R(a[0],128-a[2]-12,a[1],a[2]+20,hsl[a[3]],1,1.6)+P(`M${a[0]-2} ${116-a[2]} l${a[1]/2+2} -13 l${a[1]/2+2} 13 z`,night?"#334155":"#c2410c",1.6)).join("") + "</g>" + drops;
     case "forest":  return sun + clouds + `<g opacity="${night ? .8 : .6}">` + [[16,1],[44,.8],[158,.75],[236,1]].map(a=>G(a[0],128,a[1],R(-4,-20,8,24,"#78350f",0,1.6)+P("M0 -74 L22 -38 H12 L26 -14 H-26 L-12 -38 H-22 Z",night?"#1f4a3a":"#4ade80",1.8))).join("") + "</g>" + drops;
-    case "sea":     return sun + clouds + P("M0 96 H260 V140 H0 Z",night?"#1e3a5f":"#7dd3fc",0) + L("M12 106 q8 -6 16 0 t16 0 M150 104 q8 -6 16 0 t16 0 M220 112 q8 -6 16 0 M30 118 q8 -6 16 0","#fff",2.4) + drops;
+    case "coast":
+    case "water":
+    case "deck":
+    case "sea":     return sun + clouds + P("M0 96 H260 V140 H0 Z",night?"#1e3a5f":"#7dd3fc",0) + L("M12 106 q8 -6 16 0 t16 0 M150 104 q8 -6 16 0 t16 0 M220 112 q8 -6 16 0 M30 118 q8 -6 16 0","#fff",2.4) + (place === "deck" ? L("M0 88 H260 M0 108 H260","#fff",4) + [10,58,150,198,246].map(x=>L(`M${x} 88 V134`,"#fff",5)).join("") + G(50,74,.8,`<circle r="13" fill="none" stroke="${K}" stroke-width="12"/><circle r="13" fill="none" stroke="#fff" stroke-width="8"/><circle r="13" fill="none" stroke="#ef4444" stroke-width="8" stroke-dasharray="10 10.4"/>`) : "") + drops;
+    case "ship":    return [32,160,232].map(x=>C(x,42,17,"#94a3b8")+C(x,42,12,"#7dd3fc",1.8)+P(`M${x-11} 44 q5 -5 11 0 t11 0 q-2 10 -11 10 t-11 -10 z`,"#2563eb",0)).join("") + L("M0 78 H260","#2563eb",4);
+    case "gallery": return L("M0 16 H260","#d6d3d1",3) + [60,130,200].map(x=>R(x-5,14,10,7,"#57534e",2,0)).join("");
+    case "kupe": {
+      const w = (x,n) => R(x,24,n,62,"#dff1fb",8,3) + P(`M${x+2} 58 Q${x+n/2} 46 ${x+n-2} 56 V78 Q${x+n-2} 84 ${x+n-8} 84 H${x+8} Q${x+2} 84 ${x+2} 78 Z`,"#a8794f",0) + L([0,1,2,3].map(i=>`M${x+8+i*(n-16)/3} 83 L${x+n*.35+i*n*.1} 58`).join(" "),"#7c5536",2);
+      return w(8,66) + w(158,92) + L("M0 12 H260",t.accent,6) + R(8,98,56,42,"#2563eb",8) + R(4,122,64,14,"#3b82f6",6);
+    }
+    case "field":   return sun + clouds + P("M0 112 Q130 92 260 112 V140 H0 Z","#8fd19e",0) + drops;
+    case "path":    return sun + clouds + P("M-10 134 Q50 88 120 130 Z M140 134 Q206 92 280 134 Z","#a7e3b8",0) + drops;
     case "station": return sun + clouds + L("M14 62 V126 M246 62 V126",K,4) + P("M4 62 H256 L246 50 H14 Z",t.accent,2) + R(104,14,62,17,"#fff",3,1.8) + T(135,26,"SPOR 2",11) + drops;
     case "under":   return [0,1,2,3,4,5,6].map(r=>[0,1,2,3,4,5,6].map(c=>R(c*44-(r%2)*22,r*20,42,18,["#8a7565","#7d6a5b","#947e6d"][(r+c)%3],2,0)).join("")).join("") + R(84,-2,52,9,"#44403c",2,1.6);
     default:        return sun + clouds + P("M-10 134 Q50 88 120 130 Z",night?"#41536f":"#bbf7d0",0) + P("M140 134 Q206 92 280 134 Z",night?"#41536f":"#a7f3c0",0) + drops;
   }
 }
-const PLACES = new Set(["office","home","out","town","forest","sea","station","shop","net","under"]);
-const MOODS = new Set(["sad","wow","sleepy"]);
+const PLACES = new Set(["office","home","out","town","forest","sea","station","shop","net","under","coast","water","deck","ship","field","kupe","path","flood","gallery"]);
+const MOODS = new Set(["sad","wow","sleepy"]), WEATHER = new Set(["night","rain","grey","lie"]);
+const FLOOR = {
+  field: L("M-6 165 L40 134 M36 165 L70 132 M80 165 L98 130 M124 165 L128 129 M168 165 L158 130 M212 165 L188 132 M256 165 L218 134","#7c5536",2.6),
+  path:  P("M0 141 Q130 131 260 141 V157 Q130 149 0 157 Z","#f97316",0) + L("M6 149 Q130 140 254 149","#fff",2).replace("/>",' stroke-dasharray="10 9"/>'),
+  deck:  L("M0 141 Q130 131 260 141 M0 151 Q130 142 260 151","#b07a45",2),
+  flood: L("M10 146 q8 -6 16 0 t16 0 M150 152 q8 -6 16 0 t16 0 M214 144 q8 -6 16 0 t16 0 M66 158 q8 -6 16 0 t16 0","#fff",2.4),
+  water: L("M8 152 q8 -6 16 0 t16 0 M140 154 q8 -6 16 0 t16 0 M212 148 q8 -6 16 0 t16 0","#fff",2.4)
+};
 let svgNo = 0;
-function getSceneSVG(book, pageIdx = 0) {
+function getSceneSVG(book, pageIdx = 0, zombie) {
+  Z = !!(book.zombie && (zombie ?? mem.zombie));
   const isCover = pageIdx === -1, t = book.theme;
   const scene = isCover ? book.cover : book.pages[pageIdx].scene;
-  const arg = /^(\w+):(.*?)(?= (?:sad|wow|sleepy|night|rain|lie|office|home|out|town|forest|sea|station|shop|net|under)\b|$)/.exec(scene);
-  const prop = arg ? arg[1] : scene.split(" ")[0];
-  const tags = (arg ? scene.slice(arg[0].length) : scene.slice(prop.length)).trim().split(" ");
+  /* Mærkerne læses bagfra, resten er motivet og dets tekst */
+  const words = scene.split(" "), tags = [];
+  while (words.length > 1 && (PLACES.has(words.at(-1)) || MOODS.has(words.at(-1)) || WEATHER.has(words.at(-1)) || words.at(-1)[0] === "@")) tags.push(words.pop());
+  const motif = words.join(" "), colon = motif.indexOf(":"), prop = colon < 0 ? motif : motif.slice(0, colon), arg = colon < 0 ? null : motif.slice(colon + 1);
+  const who = (tags.find(x => x[0] === "@") || "@" + book.hero).slice(1);
   const place = tags.find(x => PLACES.has(x)) || book.place;
   const mood = tags.find(x => MOODS.has(x)) || "";
-  const night = tags.includes("night"), rain = tags.includes("rain");
-  const outdoor = ["out","town","forest","sea"].includes(place);
-  const sky = night ? "#5b6f97" : rain && outdoor ? "#d5dee8" : outdoor && book.cat !== "trafik" ? "#e0f2fe" : t.bg;
-  const ground = place === "under" ? "#5c4a3d" : night ? "#46587a" : (place === "out" || place === "forest") ? "#86d993" : place === "town" ? "#d6d3d1" : place === "sea" ? "#fde7b0" : t.ground;
-  const hero = PEOPLE[book.hero] ? `<g transform="translate(104 0)">${person(PEOPLE[book.hero], mood)}</g>` : HEROES[book.hero](t, mood, Math.max(pageIdx, 0));
-  const zz = mood === "sleepy" ? T(140,62,"z",12,night?"#fff":"#6366f1") + T(150,50,"Z",16,night?"#fff":"#6366f1") : "";
+  const night = tags.includes("night"), rain = tags.includes("rain"), grey = tags.includes("grey");
+  const outdoor = ["out","town","forest","sea","coast","water","deck","field","path","flood"].includes(place);
+  const sky = place === "gallery" ? "#fafaf9" : place === "ship" ? "#f1f5f9" : place === "kupe" ? "#f5efe4" : night ? "#5b6f97" : (rain || grey) && outdoor ? "#d5dee8" : outdoor && book.cat !== "trafik" ? "#e0f2fe" : t.bg;
+  const ground = place === "gallery" ? "#e7e5e4" : place === "field" ? "#a8794f" : place === "deck" ? "#d9a066" : place === "water" || place === "flood" ? "#60a5fa" : place === "kupe" ? "#94a3b8" : place === "ship" ? "#cbd5e1" : place === "coast" || place === "path" ? "#86d993" : place === "under" ? "#5c4a3d" : night ? "#46587a" : (place === "out" || place === "forest") ? "#86d993" : place === "town" ? "#d6d3d1" : place === "sea" ? "#fde7b0" : t.ground;
+  const hero = PEOPLE[who] ? `<g transform="translate(104 0)">${person(PEOPLE[who], mood)}</g>` : HEROES[who](t, mood, Math.max(pageIdx, 0));
+  const zz = mood === "sleepy" ? T(who.startsWith("snus") ? 156 : 140,62,"z",12,night?"#fff":"#6366f1") + T(who.startsWith("snus") ? 166 : 150,50,"Z",16,night?"#fff":"#6366f1") : "";
+  const zs = Z ? zombieScene(book, Math.max(pageIdx, 0)) : { back:"", front:"" };
   const clip = "c" + (++svgNo);
   return `<svg viewBox="0 0 260 165" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><clipPath id="${clip}"><rect width="260" height="165" rx="10"/></clipPath><g clip-path="url(#${clip})">
-    <rect width="260" height="165" fill="${sky}"/>${backdrop(place, night, rain, t)}
-    <path d="M0 132 Q130 120 260 132 V165 H0 Z" fill="${ground}"/><ellipse cx="104" cy="145" rx="36" ry="5" fill="#00000018"/><ellipse cx="203" cy="135" rx="32" ry="4" fill="#00000018"/>
-    ${tags.includes("lie") ? `<g transform="translate(-4 16) rotate(-90 104 108)">${hero}</g>` : hero}${G(203,105,1,PROPS[prop](arg && arg[2], t, mood))}${zz}</g></svg>`;
+    <rect width="260" height="165" fill="${sky}"/>${backdrop(place, night, rain, t, grey, prop === "clock" ? arg : null)}${zs.back}
+    <path d="M0 132 Q130 120 260 132 V165 H0 Z" fill="${Z ? (night ? "#3d4a3f" : "#7f9163") : ground}"/>${FLOOR[place] || ""}<ellipse cx="104" cy="145" rx="36" ry="5" fill="#00000018"/><ellipse cx="203" cy="135" rx="32" ry="4" fill="#00000018"/>
+    ${tags.includes("lie") ? `<g transform="translate(-4 16) rotate(-90 104 108)">${hero}</g>` : hero}${G(203,105,1,PROPS[prop](arg, t, mood))}${zz}${zs.front}</g></svg>`;
 }
 
 
@@ -1194,7 +1318,7 @@ const KEY = "dssb_v6", $ = id => document.getElementById(id), bookById = id => B
 /* Rækkefølgen i den gamle udgave, så "læst" kan flyttes med over. Må ikke ændres. */
 const OLD_ORDER = ["karl-og-kim","affaldsprofessoren-mie","mellemlederen-mikkel","telefonsvareren-synger","skinne-sofie","beredskabsbamsen","callcenter-carla","ole-og-oline","selvbetjening-kl-3","bedstemors-digitalpost","faerre-er-flere","kulturelitens-skadedyrsjaeger","parkerings-palle","mille-booker-tid","statuen-og-skamstoetten","postnummerlotteriet","dr-bamse","den-lille-kanon","forsvarsminister-frida","fuldkornsfar","digital-dorthe","vindmoellen-vibe","humaniora-hugo","rasmus-reform","hoeringssvaret","faergen-og-toilettet","jobcenter-jonas","kassetaenkeren-kasper","klimaklaus","klimanationalisten","klip-og-klap","kommunens-nye-logo","kloakken-kaj","kommunikationsafdelingen","hoejtillidsland","ministerens-pressemeddelelse","den-nye-app","bussen-der-aldrig-kom","hjemmesiden","milliardsystemet","pendler-pelle","plejehjemsmaden","paedagog-pia","reformtempoet","regnearkskongen","ressourceforloebet","robusthed","sagen-der-blev-gammel","scan-selv-monsteret","signalfejl","skattevejledningen","supercykelstien","telefonkoeen","de-tomme-kaserner","cykel-camilla","kaffebar-katrine","verdensklasse","den-sidste-kaedebutik","vindmoellelandet-i-sort","problemborgeren","hunden-snusenberg","mitid-mogens","qr-kirsten","visions-viggo","arbejdsmiljoe-anja","aula-asta","lille-villads","ulve-uffe","lille-lasse"];
 function load() {
-  const d = { read:[], fav:[], pos:{}, last:null, night:null };
+  const d = { read:[], fav:[], pos:{}, last:null, night:null, zombie:false };
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s) return Object.assign(d, s);
@@ -1216,7 +1340,7 @@ function setNight(on) {
   b.setAttribute("aria-label", on ? "Skift til dagtilstand" : "Skift til nattilstand");
 }
 function renderCats() {
-  const list = [["all","📚 Alle bøger"], ["fav",`♥ Favoritter (${mem.fav.length})`], ...Object.entries(THEMES).map(([k,t]) => [k, `${t.emoji} ${t.name}`])];
+  const list = [["all","📚 Alle bøger"], ["fav",`♥ Favoritter (${mem.fav.length})`], ["zombie","🧟 Zombie-udgaver"], ...Object.entries(THEMES).map(([k,t]) => [k, `${t.emoji} ${t.name}`])];
   const keep = $("cats").scrollLeft;
   $("cats").innerHTML = list.map(([k,l]) => `<button type="button" class="cat c-${k}" data-cat="${k}" aria-pressed="${k === cat}">${esc(l)}</button>`).join("");
   $("cats").scrollLeft = keep;
@@ -1230,18 +1354,20 @@ function renderTop() {
 const favLabel = b => mem.fav.includes(b.id) ? "Fjern fra favoritter" : "Gem som favorit";
 function renderGrid() {
   const q = $("search").value.trim().toLowerCase();
-  const list = BOOKS.filter(b => (cat === "all" || (cat === "fav" ? mem.fav.includes(b.id) : b.cat === cat)) && (!q || b.hay.includes(q)));
+  const list = BOOKS.filter(b => (cat === "all" || (cat === "fav" ? mem.fav.includes(b.id) : cat === "zombie" ? b.zombie : b.cat === cat)) && (!q || b.hay.includes(q)));
   $("status").textContent = list.length === BOOKS.length ? `Alle ${BOOKS.length} Snuttebøger` : `${list.length} af ${BOOKS.length} Snuttebøger`;
   $("grid").innerHTML = list.map(b => `<article class="book c-${b.cat}">
     <div class="art">${getSceneSVG(b, -1)}</div>
     <button type="button" class="fav" data-fav="${b.id}" aria-pressed="${mem.fav.includes(b.id)}" aria-label="${favLabel(b)}: ${esc(b.title)}">${mem.fav.includes(b.id) ? "♥" : "♡"}</button>
-    <div class="meta"><div class="top"><b>${b.theme.emoji} Bog ${b.no}</b>${mem.read.includes(b.id) ? '<span class="read-tag">⭐ Læst</span>' : `<span>${mem.pos[b.id] ? `side ${mem.pos[b.id] + 1} af ` : ""}${b.pages.length}${mem.pos[b.id] ? "" : " sider"}</span>`}</div>
+    <div class="meta"><div class="top"><b>${b.theme.emoji} Bog ${b.no}${b.zombie ? ' <span title="Findes som zombie-udgave">🧟</span>' : ""}</b>${mem.read.includes(b.id) ? '<span class="read-tag">⭐ Læst</span>' : `<span>${mem.pos[b.id] ? `side ${mem.pos[b.id] + 1} af ` : ""}${b.pages.length}${mem.pos[b.id] ? "" : " sider"}</span>`}</div>
     <button type="button" class="open" data-open="${b.id}">${esc(b.title)}</button></div></article>`).join("");
+  $("z-shelf").innerHTML = cat === "zombie" ? zButton() : "";
   $("empty").hidden = list.length > 0;
   const noFav = cat === "fav" && !q;
   $("empty").querySelector("h2").textContent = noFav ? "Ingen favoritter endnu" : "Ingen bøger gemte sig dér!";
   $("empty").querySelector("p").textContent = noFav ? "Tryk på hjertet på en bog, så står den her næste gang." : "Prøv et andet ord, eller vis hele bogreolen igen.";
 }
+const zButton = () => `<button type="button" class="btn z-btn" data-zombie aria-pressed="${mem.zombie}">${mem.zombie ? "🧟 Zombier: til" : "🧟 Slå zombier til"}</button>`;
 function renderShelf() { renderCats(); renderTop(); renderGrid(); }
 function toggleFav(id) {
   mem.fav = mem.fav.includes(id) ? mem.fav.filter(x => x !== id) : [...mem.fav, id];
@@ -1294,6 +1420,7 @@ function renderPage() {
     const next = BOOKS[book.no % BOOKS.length];
     $("r-text").innerHTML = `<p><b>Slut.</b> Sov godt, eller tag en til.</p><div class="end"><button type="button" class="btn" data-again>↺ Læs igen</button><button type="button" class="btn btn-primary" data-open="${next.id}" data-start>Næste bog →</button></div><p style="font-size:15px;margin-top:12px;color:var(--muted)">Næste: ${esc(next.title)}</p>`;
   } else $("r-text").innerHTML = `<div class="r-num">Side ${page + 1} af ${n}</div><p>${esc(book.pages[page].text)}</p>`;
+  if (book.zombie) $("r-text").insertAdjacentHTML("beforeend", zButton());
   $("r-body").scrollTop = 0;
   $("prev-btn").disabled = page === 0;
   $("next-btn").textContent = end ? "Luk bogen" : page === n - 1 ? "Slut →" : "Næste →";
@@ -1376,7 +1503,12 @@ function doPrint() {
 
 /* ───────── HÆNDELSER ───────── */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-open],[data-fav],[data-cat],[data-mode],[data-again]"); if (!t) return;
+  const t = e.target.closest("[data-open],[data-fav],[data-cat],[data-mode],[data-again],[data-zombie]"); if (!t) return;
+  if ("zombie" in t.dataset) {
+    mem.zombie = !mem.zombie; save();
+    if (book) { $("r-art").innerHTML = getSceneSVG(book, page === book.pages.length ? -1 : page); t.outerHTML = zButton(); } else renderGrid();
+    document.querySelector(book ? "#r-text .z-btn" : "#z-shelf .z-btn").focus({ preventScroll:true }); return;
+  }
   if (t.dataset.open) openBook(t.dataset.open, "start" in t.dataset ? 0 : undefined);
   else if (t.dataset.fav) { const id = t.dataset.fav; toggleFav(id); renderCats(); renderGrid(); const b = document.querySelector(`[data-fav="${id}"]`); if (b) b.focus({ preventScroll:true }); }
   else if (t.dataset.cat) { cat = t.dataset.cat; renderCats(); renderGrid(); document.querySelector(`[data-cat="${cat}"]`).focus({ preventScroll:true }); }
