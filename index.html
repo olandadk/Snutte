@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="69 illustrerede godnathistorier for voksne, der har siddet i telefonkø.">
-<title>De Store Små Bøger – 69 Snuttebøger</title>
+<title>Nutte-bøgerne – De Store Små Bøger</title>
 <style>
   :root {
     --bg:#faf5ec; --dots:#e7dccb; --card:#fff; --ink:#261e18; --muted:#6e6054; --line:#e5d8c5;
@@ -32,6 +32,7 @@
   header.wrap{padding-top:26px;padding-bottom:10px}
   .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   h1{font-family:var(--serif);font-size:clamp(30px,5vw,44px);line-height:1.12;margin:0 0 8px;letter-spacing:-.02em;text-wrap:balance}
+  h1 small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.4;letter-spacing:0;color:var(--muted);margin-bottom:2px}
   .subtitle{color:var(--muted);font-size:16px;margin:0 0 18px;max-width:620px}
   .btn{border:1.5px solid var(--line);background:var(--card);padding:9px 16px;min-height:44px;border-radius:999px;font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
   .btn:active{transform:scale(.97)}
@@ -126,7 +127,7 @@
 
 <header class="wrap" id="top">
   <div class="head-row">
-    <h1>De Store Små Bøger</h1>
+    <h1><small>De Store Små Bøger</small>Nutte-bøgerne</h1>
     <button type="button" class="btn icon" id="night-btn" aria-label="Nattilstand" aria-pressed="false">🌙</button>
   </div>
   <p class="subtitle">69 illustrerede godnathistorier for voksne, der har siddet i telefonkø. Om kaniner på kontoret, drilske apps, tog på afveje og en meget klog kontorhund.</p>
@@ -134,7 +135,7 @@
     <button type="button" class="btn resume" id="resume-btn" hidden><span></span></button>
     <button type="button" class="btn btn-primary" id="random-btn">🎲 Tilfældig godnathistorie</button>
     <div class="pill" id="counter"></div>
-    <input type="search" id="search" placeholder="Søg i Snuttebøgerne" aria-label="Søg i Snuttebøgerne" autocomplete="off">
+    <input type="search" id="search" placeholder="Søg i Nutte-bøgerne" aria-label="Søg i Nutte-bøgerne" autocomplete="off">
   </div>
   <nav class="cats" id="cats" aria-label="Vælg hylde"></nav>
 </header>
@@ -142,7 +143,7 @@
 <main class="wrap" id="shelf">
   <div class="status-row"><p class="status" id="status" role="status"></p><span id="z-shelf"></span></div>
   <div class="grid" id="grid"></div>
-  <div class="empty" id="empty" hidden><h2></h2><p></p><button type="button" class="btn btn-primary" id="reset-btn">Vis alle Snuttebøger</button></div>
+  <div class="empty" id="empty" hidden><h2></h2><p></p><button type="button" class="btn btn-primary" id="reset-btn">Vis alle Nutte-bøger</button></div>
 </main>
 
 <div class="backdrop" id="backdrop" hidden>
@@ -1101,13 +1102,15 @@ const HEROES = {
 const bikeWith = (o, t, m) => `<g fill="none" stroke="${K}" stroke-width="3.5"><circle cx="72" cy="124" r="18"/><circle cx="140" cy="124" r="18"/></g>` + G(104,17,.72,person(o,m)) + L("M72 124 L92 104 H126 L140 124 M92 104 L106 124 H72 M106 124 L126 104 L122 90 L134 88",t.accent,4.5);
 const duo = (a, b, m) => G(78,26,.81,person(PEOPLE[a],m)) + G(127,26,.81,person(PEOPLE[b],m));
 /* Hunden Snusenberg, tegnet efter den rigtige */
+/* Blød kontur: kurven glider gennem midten mellem punkterne, så intet bliver spidst */
+function soft(pts, f, w) {
+  const n = pts.length, mid = i => { const a = pts[i%n], b = pts[(i+1)%n]; return `${((a[0]+b[0])/2).toFixed(1)} ${((a[1]+b[1])/2).toFixed(1)}`; };
+  return P(`M${mid(n-1)} ` + pts.map((p, i) => `Q${p[0].toFixed(1)} ${p[1].toFixed(1)} ${mid(i)}`).join(" ") + "Z", f, w);
+}
 function fur(x, y, a, b, n, d, f, w = 2.4) {
-  let p = "";
-  for (let i = 0; i < n; i++) {
-    const t = i/n*2*Math.PI, u = (i+.5)/n*2*Math.PI, k = d*(i%3 ? 1 : 1.5), e = v => v.toFixed(1);
-    p += `${i ? "L" : "M"}${e(x+Math.cos(t)*a)} ${e(y+Math.sin(t)*b)} Q${e(x+Math.cos(u)*(a+k*.3))} ${e(y+Math.sin(u)*(b+k*.3))} ${e(x+Math.cos(u+.1)*(a+k))} ${e(y+Math.sin(u+.1)*(b+k)+1)} `;
-  }
-  return P(p + "Z", f, w);
+  const m = Math.round(n*.75), pts = [];
+  for (let i = 0; i < m*2; i++) { const t = i/(m*2)*2*Math.PI, k = i%2 ? d*1.05 : -d*.1; pts.push([x+Math.cos(t)*(a+k), y+Math.sin(t)*(b+k)]); }
+  return soft(pts, f, w);
 }
 function snusHead(m) {
   const ear = `<g transform="translate(90 76) scale(1 .78) translate(-90 -76)">${P("M79 80 Q64 56 67 33 L70 35 L71 29 L75 32 L78 28 Q94 42 101 66 Z","#d9a262",2.6)}${P("M81 72 Q71 54 74 40 Q87 50 93 65 Z","#7a4a35",0)}${L("M70 50 L80 55 M72 59 L84 62 M75 67 L88 68","#f0d3a0",2)}${L("M71 37 L70 47 M76 36 L83 42","#fbeed6",2.6)}</g>`;
@@ -1116,7 +1119,7 @@ function snusHead(m) {
     + P("M104 61 L98 67 Q101 76 103 87 H105 Q107 76 110 67 Z","#f6e3bf",0)
     + L("M99 64 Q88 66 82 76 M96 69 Q88 72 85 78 M109 64 Q120 66 126 76 M112 69 Q120 72 123 78","#f0d3a0",2.2)
     + L("M80 88 L75 99 M86 95 L81 106 M128 88 L133 99 M122 95 L127 106","#b97a3f",2)
-    + P("M104 86 Q92 89 88 98 L84 108 L91 106 L93 114 L99 109 L104 117 L109 109 L115 114 L117 106 L124 108 L120 98 Q116 89 104 86 Z","#e8c08a",1.8)
+    + soft([[104,85],[94,87],[87,96],[84,107],[90,107],[93,115],[99,111],[104,118],[109,111],[115,115],[118,107],[124,107],[121,96],[114,87]],"#e8c08a",1.8)
     + L("M98 92 L91 97 M110 92 L117 97","#fbeed6",2) + eye(94) + eye(114)
     + P("M98 91 Q104 87.5 110 91 Q110 97 104 98.5 Q98 97 98 91 Z","#1c1917",0) + O(102,91.6,1.8,.9,"#8b95a5",0) + L("M104 98 V101",K,1.8)
     + (m === "wow" ? O(104,105,4.5,4.5,"#7f1d1d",1.6) + O(104,107.5,2.5,2,"#fb7185",0) : L(m === "sad" ? "M98 105 Q101 101 104 101 Q107 101 110 105" : "M96 100 Q99 105 104 101 Q109 105 112 100",K,2));
@@ -1126,7 +1129,7 @@ const snusPaw = (x,y) => P(`M${x-8} ${y} Q${x-10} ${y+12} ${x-9} ${y+16} Q${x} $
 const snusSit = m => fur(104,120,30,23,20,4,"#3a3d4b",2.6) + L("M78 112 L74 122 M82 124 L77 133 M130 112 L134 122 M126 124 L131 133","#6b7184",2)
   + snusPaw(91,128) + snusPaw(117,128) + fur(104,120,19,17,15,4.5,"#f1e2c8",2) + L("M95 118 L92 128 M104 124 V134 M113 118 L116 128","#cdb892",1.8) + snusTag(104,121) + snusHead(m);
 const snusLie = m => fur(80,122,36,16,22,3.5,"#3a3d4b",2.6) + L("M54 113 Q66 107 78 111 M58 121 Q70 114 84 118 M88 110 L98 115","#6b7184",2)
-  + P("M46 124 L43 136 L50 134 L51 143 L59 138 L64 145 L71 139 L78 145 L85 139 L92 145 L98 138 L106 143 L110 126 Q78 134 46 124 Z","#d9a262",2.2) + L("M58 131 L56 137 M72 133 L71 139 M86 133 L87 139","#f0d3a0",2)
+  + soft([[44,122],[42,137],[50,143],[57,139],[64,146],[71,140],[78,146],[85,140],[92,146],[99,140],[107,144],[112,124],[95,130],[78,131],[60,129]],"#d9a262",2.2) + L("M58 131 L56 137 M72 133 L71 139 M86 133 L87 139","#f0d3a0",2)
   + fur(116,126,14,12,12,4,"#f1e2c8",2) + [[112,139],[120,144]].map(p => P(`M${p[0]} ${p[1]-5} H${p[0]+24} Q${p[0]+33} ${p[1]-4} ${p[0]+32} ${p[1]+1} Q${p[0]+31} ${p[1]+5} ${p[0]+24} ${p[1]+5} H${p[0]} Q${p[0]-6} ${p[1]} ${p[0]} ${p[1]-5} Z`,"#dba86c",2.2) + L(`M${p[0]+27} ${p[1]-1} h4 M${p[0]+26} ${p[1]+2} h4`,K,1.4)).join("") + G(37,27,.8,snusHead(m));
 function mill(m, i, col, bare) {
   return P("M96 146 L100 78 H108 L112 146 Z",col,2.8) + `<g transform="translate(104 70) rotate(${(i*28)%360})">${[0,120,240].map(a=>`<g transform="rotate(${a})">${P("M-3 -8 Q-9 -26 0 -50 Q7 -26 3 -8 Z",col,2.4)}</g>`).join("")}</g>` + C(104,70,bare?8:16,"#fef3c7",2.6) + (bare?"":face(104,67,m,5.5));
@@ -1355,7 +1358,7 @@ const favLabel = b => mem.fav.includes(b.id) ? "Fjern fra favoritter" : "Gem som
 function renderGrid() {
   const q = $("search").value.trim().toLowerCase();
   const list = BOOKS.filter(b => (cat === "all" || (cat === "fav" ? mem.fav.includes(b.id) : cat === "zombie" ? b.zombie : b.cat === cat)) && (!q || b.hay.includes(q)));
-  $("status").textContent = list.length === BOOKS.length ? `Alle ${BOOKS.length} Snuttebøger` : `${list.length} af ${BOOKS.length} Snuttebøger`;
+  $("status").textContent = list.length === BOOKS.length ? `Alle ${BOOKS.length} Nutte-bøger` : `${list.length} af ${BOOKS.length} Nutte-bøger`;
   $("grid").innerHTML = list.map(b => `<article class="book c-${b.cat}">
     <div class="art">${getSceneSVG(b, -1)}</div>
     <button type="button" class="fav" data-fav="${b.id}" aria-pressed="${mem.fav.includes(b.id)}" aria-label="${favLabel(b)}: ${esc(b.title)}">${mem.fav.includes(b.id) ? "♥" : "♡"}</button>
@@ -1481,7 +1484,7 @@ async function share() {
 /* ───────── HÆFTET ───────── */
 function buildSheet() {
   const b = book, bg = `style="background:${b.theme.bg}"`;
-  const panels = [`<div class="panel" style="background:${b.theme.bg};border-style:solid;border-color:${b.theme.accent}"><small>De Store Små Bøger</small>${getSceneSVG(b, -1)}<strong>${esc(b.title)}</strong><small>Snuttebog nr. ${b.no}</small></div>`,
+  const panels = [`<div class="panel" style="background:${b.theme.bg};border-style:solid;border-color:${b.theme.accent}"><small>Nutte-bøgerne</small>${getSceneSVG(b, -1)}<strong>${esc(b.title)}</strong><small>Nutte-bog nr. ${b.no}</small></div>`,
     ...b.pages.map((p, i) => `<div class="panel">${getSceneSVG(b, i)}<p>${esc(p.text)}</p><small>${i + 1}</small></div>`)];
   if (b.pages.length === 9) panels.push(`<div class="panel" ${bg}><small>Denne bog tilhører</small><div class="name-line"></div><small>Må læses højt i telefonkøer</small></div>`);
   panels.push(`<div class="panel" ${bg}><small>Slut</small><strong>Tak, fordi du læste med</strong><p>${esc(b.title)}</p></div>`);
@@ -1496,7 +1499,7 @@ function openPrint() {
 }
 function doPrint() {
   const old = document.title;
-  document.title = `Snuttebog ${book.no} - ${book.title.replace(/[^\wæøåÆØÅ -]/g, "")}`;
+  document.title = `Nutte-bog ${book.no} - ${book.title.replace(/[^\wæøåÆØÅ -]/g, "")}`;
   addEventListener("afterprint", () => document.title = old, { once:true });
   window.print();
 }
