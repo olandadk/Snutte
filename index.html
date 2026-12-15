@@ -88,11 +88,19 @@
   .r-foot{flex:none;background:var(--card);border-top:1.5px solid var(--line);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .r-foot .btn-primary,.end .btn-primary{background:var(--c);border-color:var(--c);color:var(--bg)}
   .dots{display:flex;gap:5px} .dots i{width:7px;height:7px;border-radius:9px;background:var(--line)} .dots i.on{width:18px;background:var(--c)}
+  @media (max-width:375px){.r-foot{padding:9px 8px;gap:5px}.r-foot .btn{padding:8px 12px;font-size:14px}.dots{gap:3px}.dots i{width:6px}.dots i.on{width:13px}}
   @media (max-height:520px) and (orientation:landscape){
     .backdrop{padding:4px}.reader{height:calc(100dvh - 8px);max-width:none}
     .r-head{grid-template-columns:1fr auto auto;padding:4px 8px 4px 14px}.r-title{grid-column:1;grid-row:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-tag{grid-column:2}
     .r-body{flex-direction:row;padding:8px}.r-art{flex:0 0 46%;min-height:0;align-items:center}.r-text{flex:1 1 0;min-width:0;padding:8px 14px}.r-text p{font-size:17px;line-height:1.4}.r-foot{padding:4px 8px}
   }
+  .v-bar{flex:none;background:var(--card);border-top:1.5px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:14px;font-weight:700}
+  .v-bar select{font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:42px;padding:4px 10px;min-width:0;max-width:190px}
+  .v-speed{display:flex;gap:3px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:3px}
+  .v-speed button{border:0;background:none;border-radius:10px;min-height:38px;padding:4px 12px;color:var(--muted);font-weight:700}
+  .v-speed [aria-pressed=true]{background:var(--c);color:var(--bg)}
+  .v-wake{flex-basis:100%;text-align:center;font-size:13px;font-weight:600;color:var(--muted)}
+  @media (max-height:520px) and (orientation:landscape){.v-bar{padding:4px 8px}.v-bar select,.v-speed button{min-height:34px}.v-wake{flex-basis:auto}}
   .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-size:15px;font-weight:600;width:max-content;max-width:calc(100vw - 40px);text-align:center}
 
   /* HÆFTE TIL PRINT – altid lyst papir */
@@ -162,6 +170,11 @@
     <div class="r-body" id="r-body">
       <div class="r-art" id="r-art"></div>
       <div class="r-text" id="r-text" aria-live="polite"></div>
+    </div>
+    <div class="v-bar" id="v-bar" role="group" aria-label="Oplæsning" hidden>
+      <select id="v-voice" aria-label="Stemme"></select>
+      <div class="v-speed" role="group" aria-label="Hastighed"><button type="button" data-speed="normal">Normal</button><button type="button" data-speed="rolig">Rolig</button><button type="button" data-speed="godnat">Godnat</button></div>
+      <div class="v-wake" id="v-wake" hidden>Skærmen bliver holdt tændt, mens der læses</div>
     </div>
     <div class="r-foot">
       <button type="button" class="btn" id="prev-btn">← Forrige</button>
@@ -762,7 +775,7 @@ const BOOKS = [
     ["Om aftenen går Camilla ned på hjørnet efter sushi og glæder sig over, hvor nemt det er at undvære bil i hverdagen.", "sushi night"],
     ["Camilla ringer lystigt med sin lille cykelklokke og sætter et nyt forbudsskilt op på det store landkort på væggen!", "nocar office"]
   ]},
-  { id:"kaffebar-katrine", title:"Kaffebar-Katrine styrer Udkantsdanmark fra Islands Brygge", cat:"kontor", hero:"katrine", place:"sea", cover:"map", pages:[
+  { id:"kaffebar-katrine", title:"Kaffebar-Katrine styrer Udkantsdanmark fra Islands Brygge", cat:"kontor", hero:"katrine", place:"quay", cover:"map", pages:[
     ["Kaffebar-Katrine sidder ved kajkanten på Islands Brygge med solbriller i håret, sin bærbare computer og en friskbagt croissant.", "croissant"],
     ["Hun har fået den vigtige opgave at udvikle og hjælpe de små øer og landsbyer helt ude i den anden ende af landet.", "dream:island"],
     ["Katrine laver en flot præsentation med engelske ord som 'lokal forankring', 'kystnær vækst' og 'autentisk landsby-dna'.", "laptop"],
@@ -911,7 +924,7 @@ BOOKS.forEach((b, i) => {
 
 /* ───────── TEGNINGER ─────────
    Hver side i BOOKS har selv sit motiv: "motiv [sted] [humør] [vejr]".
-   Steder: office home out town forest sea station shop net under coast water deck ship field kupe path flood gallery
+   Steder: office home out town forest sea station shop net under coast water deck quay ship field kupe path flood gallery
    Humør:  sad wow sleepy    Vejr: night rain grey    Andet: lie (ligger ned)
    "@navn" skifter hovedfiguren på den side. "no:motiv" streger motivet over, "dream:motiv" viser det i en tankeboble.
    Motiver findes i PROPS, figurer i HEROES og PEOPLE. "sign:", "speech:", "mon:" og "board:" tager egen tekst, "clock:16.05" et klokkeslæt. */
@@ -1263,6 +1276,12 @@ function backdrop(place, night, rain, t, grey, time) {
     case "flood":
     case "town":    return sun + clouds + `<g opacity="${night ? .8 : .5}">` + [[6,36,44,0],[42,28,32,1],[150,30,36,2],[182,34,50,0],[218,36,38,1]].map(a=>R(a[0],128-a[2]-12,a[1],a[2]+20,hsl[a[3]],1,1.6)+P(`M${a[0]-2} ${116-a[2]} l${a[1]/2+2} -13 l${a[1]/2+2} 13 z`,night?"#334155":"#c2410c",1.6)).join("") + "</g>" + drops;
     case "forest":  return sun + clouds + `<g opacity="${night ? .8 : .6}">` + [[16,1],[44,.8],[158,.75],[236,1]].map(a=>G(a[0],128,a[1],R(-4,-20,8,24,"#78350f",0,1.6)+P("M0 -74 L22 -38 H12 L26 -14 H-26 L-12 -38 H-22 Z",night?"#1f4a3a":"#4ade80",1.8))).join("") + "</g>" + drops;
+    case "quay": {
+      const hs = [[-4,30,40,"#f2b8a0",1],[26,24,50,"#f7d98b",1],[50,32,36,"#a9c7dc",0],[82,24,46,"#e79a86",1],[150,26,44,"#f7d98b",1],[176,34,34,"#b9d3b0",0],[210,24,52,"#f2b8a0",1],[234,30,40,"#a9c7dc",1]];
+      return sun + clouds + `<g opacity="${night ? .75 : .8}">` + hs.map(([x,w,h,c,gable]) => (gable ? P(`M${x-1} ${100-h} l${w/2+1} -13 l${w/2+1} 13 z`,"#a8553c",1.5) : R(x-1,96-h,w+2,5,"#78716c",0,1.5)) + R(x,100-h,w,h+2,c,0,1.5) + [0,1,2].map(i=>[0,1].map(k=>98-h+6+i*11 < 92 ? R(x+w*.2+k*w*.38,98-h+7+i*11,w*.2,6,"#fff",0,.9) : "").join("")).join("")).join("") + "</g>"
+        + P("M0 99 H260 V140 H0 Z",night ? "#1e3a5f" : "#5fa8cf",0) + L("M0 99 H260",K,1.6) + L("M66 108 q7 -4 14 0 t14 0 M138 106 q7 -4 14 0 t14 0 M222 110 q7 -4 14 0 M140 118 q7 -4 14 0","#d9f0fb",2)
+        + P("M6 84 Q34 56 62 84 Q55 79 48 84 Q41 79 34 84 Q27 79 20 84 Q13 79 6 84 Z","#e4572e",2) + L("M34 64 V134",K,3) + drops;
+    }
     case "coast":
     case "water":
     case "deck":
@@ -1280,9 +1299,12 @@ function backdrop(place, night, rain, t, grey, time) {
     default:        return sun + clouds + P("M-10 134 Q50 88 120 130 Z",night?"#41536f":"#bbf7d0",0) + P("M140 134 Q206 92 280 134 Z",night?"#41536f":"#a7f3c0",0) + drops;
   }
 }
-const PLACES = new Set(["office","home","out","town","forest","sea","station","shop","net","under","coast","water","deck","ship","field","kupe","path","flood","gallery"]);
+const PLACES = new Set(["office","home","out","town","forest","sea","station","shop","net","under","coast","water","deck","ship","field","kupe","path","flood","gallery","quay"]);
 const MOODS = new Set(["sad","wow","sleepy"]), WEATHER = new Set(["night","rain","grey","lie"]);
 const FLOOR = {
+  quay:  L("M0 132 Q130 120 260 132","#57534e",5) + L("M0 146 Q130 137 260 146 M34 130 L26 146 M92 126 L88 141 M150 125 L152 140 M214 128 L222 143 M58 143 L50 165 M122 141 L120 165 M184 141 L192 165","#938c82",1.8)
+    + R(153,117,12,14,"#44403c",2,2) + R(150,113,18,6,"#57534e",3,2)
+    + L("M34 122 V148 M24 149 H44",K,3) + O(34,122,20,5,"#fff",2) + R(37,112,9,9,"#fff",2,1.6) + L("M46 114 q5 2 0 5",K,1.6),
   field: L("M-6 165 L40 134 M36 165 L70 132 M80 165 L98 130 M124 165 L128 129 M168 165 L158 130 M212 165 L188 132 M256 165 L218 134","#7c5536",2.6),
   path:  P("M0 141 Q130 131 260 141 V157 Q130 149 0 157 Z","#f97316",0) + L("M6 149 Q130 140 254 149","#fff",2).replace("/>",' stroke-dasharray="10 9"/>'),
   deck:  L("M0 141 Q130 131 260 141 M0 151 Q130 142 260 151","#b07a45",2),
@@ -1302,9 +1324,9 @@ function getSceneSVG(book, pageIdx = 0, zombie) {
   const place = tags.find(x => PLACES.has(x)) || book.place;
   const mood = tags.find(x => MOODS.has(x)) || "";
   const night = tags.includes("night"), rain = tags.includes("rain"), grey = tags.includes("grey");
-  const outdoor = ["out","town","forest","sea","coast","water","deck","field","path","flood"].includes(place);
+  const outdoor = ["out","town","forest","sea","coast","water","deck","field","path","flood","quay"].includes(place);
   const sky = place === "gallery" ? "#fafaf9" : place === "ship" ? "#f1f5f9" : place === "kupe" ? "#f5efe4" : night ? "#5b6f97" : (rain || grey) && outdoor ? "#d5dee8" : outdoor && book.cat !== "trafik" ? "#e0f2fe" : t.bg;
-  const ground = place === "gallery" ? "#e7e5e4" : place === "field" ? "#a8794f" : place === "deck" ? "#d9a066" : place === "water" || place === "flood" ? "#60a5fa" : place === "kupe" ? "#94a3b8" : place === "ship" ? "#cbd5e1" : place === "coast" || place === "path" ? "#86d993" : place === "under" ? "#5c4a3d" : night ? "#46587a" : (place === "out" || place === "forest") ? "#86d993" : place === "town" ? "#d6d3d1" : place === "sea" ? "#fde7b0" : t.ground;
+  const ground = place === "quay" ? "#b8b2a9" : place === "gallery" ? "#e7e5e4" : place === "field" ? "#a8794f" : place === "deck" ? "#d9a066" : place === "water" || place === "flood" ? "#60a5fa" : place === "kupe" ? "#94a3b8" : place === "ship" ? "#cbd5e1" : place === "coast" || place === "path" ? "#86d993" : place === "under" ? "#5c4a3d" : night ? "#46587a" : (place === "out" || place === "forest") ? "#86d993" : place === "town" ? "#d6d3d1" : place === "sea" ? "#fde7b0" : t.ground;
   const hero = PEOPLE[who] ? `<g transform="translate(104 0)">${person(PEOPLE[who], mood)}</g>` : HEROES[who](t, mood, Math.max(pageIdx, 0));
   const zz = mood === "sleepy" ? T(who.startsWith("snus") ? 156 : 140,62,"z",12,night?"#fff":"#6366f1") + T(who.startsWith("snus") ? 166 : 150,50,"Z",16,night?"#fff":"#6366f1") : "";
   const zs = Z ? zombieScene(book, Math.max(pageIdx, 0)) : { back:"", front:"" };
@@ -1321,7 +1343,7 @@ const KEY = "dssb_v6", $ = id => document.getElementById(id), bookById = id => B
 /* Rækkefølgen i den gamle udgave, så "læst" kan flyttes med over. Må ikke ændres. */
 const OLD_ORDER = ["karl-og-kim","affaldsprofessoren-mie","mellemlederen-mikkel","telefonsvareren-synger","skinne-sofie","beredskabsbamsen","callcenter-carla","ole-og-oline","selvbetjening-kl-3","bedstemors-digitalpost","faerre-er-flere","kulturelitens-skadedyrsjaeger","parkerings-palle","mille-booker-tid","statuen-og-skamstoetten","postnummerlotteriet","dr-bamse","den-lille-kanon","forsvarsminister-frida","fuldkornsfar","digital-dorthe","vindmoellen-vibe","humaniora-hugo","rasmus-reform","hoeringssvaret","faergen-og-toilettet","jobcenter-jonas","kassetaenkeren-kasper","klimaklaus","klimanationalisten","klip-og-klap","kommunens-nye-logo","kloakken-kaj","kommunikationsafdelingen","hoejtillidsland","ministerens-pressemeddelelse","den-nye-app","bussen-der-aldrig-kom","hjemmesiden","milliardsystemet","pendler-pelle","plejehjemsmaden","paedagog-pia","reformtempoet","regnearkskongen","ressourceforloebet","robusthed","sagen-der-blev-gammel","scan-selv-monsteret","signalfejl","skattevejledningen","supercykelstien","telefonkoeen","de-tomme-kaserner","cykel-camilla","kaffebar-katrine","verdensklasse","den-sidste-kaedebutik","vindmoellelandet-i-sort","problemborgeren","hunden-snusenberg","mitid-mogens","qr-kirsten","visions-viggo","arbejdsmiljoe-anja","aula-asta","lille-villads","ulve-uffe","lille-lasse"];
 function load() {
-  const d = { read:[], fav:[], pos:{}, last:null, night:null, zombie:false };
+  const d = { read:[], fav:[], pos:{}, last:null, night:null, zombie:false, voice:null, speed:"normal" };
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
     if (s) return Object.assign(d, s);
@@ -1401,7 +1423,7 @@ function openBook(id, p) {
 function hideAll() {
   if (!book) return;
   stopSpeak();
-  const id = book.id; book = null;
+  const id = book.id; book = null; $("v-bar").hidden = true;
   $("backdrop").hidden = $("print").hidden = true;
   $("top").hidden = $("shelf").hidden = false;
   $("top").inert = $("shelf").inert = false;
@@ -1448,22 +1470,33 @@ function turn(d) {
   if (p < 0 || p > book.pages.length) return;
   const was = speaking; stopSpeak();
   page = p; renderPage();
-  if (was && p < book.pages.length) speak();
+  if (was && p < book.pages.length) restartSpeak();
 }
 
-/* Læser fra den aktuelle side og bladrer selv videre til slutningen */
+/* ───────── OPLÆSNING ─────────
+   Læser fra den aktuelle side og bladrer selv videre til slutningen. Pausen er tiden mellem siderne. */
+const SPEEDS = { normal:{ rate:.95, pause:600 }, rolig:{ rate:.8, pause:1100 }, godnat:{ rate:.65, pause:1900 } };
+const danish = () => speechSynthesis.getVoices().filter(v => /^da([-_]|$)/i.test(v.lang))
+  .sort((a, b) => good(b) - good(a) || a.name.localeCompare(b.name, "da"));
+const good = v => /premium|enhanced|forbedret|natural|neural|siri/i.test(v.name + v.voiceURI) ? 1 : 0;
+const pickVoice = () => { const all = danish(); return all.find(v => v.voiceURI === mem.voice) || all[0]; };
+function renderVoiceBar() {
+  const all = danish(), cur = pickVoice();
+  $("v-voice").innerHTML = all.map(v => `<option value="${esc(v.voiceURI)}"${v === cur ? " selected" : ""}>${esc(v.name.replace(/^(Microsoft|Google|Apple) /, "").replace(/ - .*$/, ""))}</option>`).join("");
+  $("v-voice").hidden = all.length < 2;
+  document.querySelectorAll("[data-speed]").forEach(x => x.setAttribute("aria-pressed", x.dataset.speed === mem.speed));
+}
 let run = 0;
 function speak() {
-  const synth = window.speechSynthesis, me = ++run;
-  const voices = synth.getVoices(), da = voices.find(v => /^da/i.test(v.lang));
-  if (voices.length && !da) { toast("Enheden har ingen dansk stemme. Den kan hentes under enhedens indstillinger for oplæsning."); return; }
-  speaking = 1; renderReaderButtons();
+  const synth = window.speechSynthesis, me = ++run, voice = pickVoice(), speed = SPEEDS[mem.speed] || SPEEDS.normal;
+  if (synth.getVoices().length && !voice) { toast("Enheden har ingen dansk stemme. Den kan hentes under enhedens indstillinger for oplæsning."); return; }
+  speaking = 1; renderReaderButtons(); renderVoiceBar(); $("v-bar").hidden = false; syncWake();
   const u = new SpeechSynthesisUtterance(book.pages[page].text.replace(/\*/g, ""));
-  u.lang = "da-DK"; u.rate = .95; if (da) u.voice = da;
+  u.lang = "da-DK"; u.rate = speed.rate; if (voice) u.voice = voice;
   u.onend = () => {
     if (me !== run) return;
-    if (page < book.pages.length - 1) { page++; renderPage(); setTimeout(() => { if (me === run) speak(); }, 600); }
-    else { speaking = 0; page++; renderPage(); }
+    if (page < book.pages.length - 1) setTimeout(() => { if (me === run) { page++; renderPage(); speak(); } }, speed.pause);
+    else { speaking = 0; page++; renderPage(); syncWake(); }
   };
   u.onerror = () => { if (me === run) stopSpeak(); };
   window._utterance = u; /* holder fast i den, ellers stopper nogle browsere midt i en sætning */
@@ -1473,6 +1506,24 @@ function stopSpeak() {
   run++; speaking = 0;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   if (book) renderReaderButtons();
+  syncWake();
+}
+/* Nogle browsere taber en ny sætning, der startes i samme øjeblik som den gamle stoppes */
+function restartSpeak() { stopSpeak(); speaking = 1; renderReaderButtons(); const me = run; setTimeout(() => { if (me === run && book) speak(); }, 120); }
+
+/* Holder skærmen tændt, så længe der læses. Kræver https og en nyere browser. */
+let wake = null, wakeBusy = false;
+async function syncWake() {
+  if (!("wakeLock" in navigator) || wakeBusy) return;
+  wakeBusy = true;
+  try {
+    if (speaking && !wake && document.visibilityState === "visible") {
+      const w = await navigator.wakeLock.request("screen");
+      wake = w; w.addEventListener("release", () => { if (wake === w) wake = null; $("v-wake").hidden = !wake; });
+    } else if (!speaking && wake) { const w = wake; wake = null; await w.release(); }
+  } catch (e) { wake = null; wakeBusy = false; $("v-wake").hidden = true; return; }
+  wakeBusy = false; $("v-wake").hidden = !wake;
+  if (!!speaking !== !!wake && document.visibilityState === "visible") syncWake();
 }
 async function share() {
   const url = location.href.split("#")[0] + "#" + book.id;
@@ -1528,6 +1579,13 @@ $("close-btn").addEventListener("click", closeReader);
 $("prev-btn").addEventListener("click", () => turn(-1));
 $("next-btn").addEventListener("click", () => page === book.pages.length ? closeReader() : turn(1));
 $("speak-btn").addEventListener("click", () => { if (speaking) return stopSpeak(); if (page === book.pages.length) { page = 0; renderPage(); } speak(); });
+$("v-voice").addEventListener("change", e => { mem.voice = e.target.value; save(); if (speaking) restartSpeak(); });
+document.querySelectorAll("[data-speed]").forEach(x => x.addEventListener("click", () => { mem.speed = x.dataset.speed; save(); renderVoiceBar(); if (speaking) restartSpeak(); }));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !speaking) return;
+  syncWake();
+  const me = run; setTimeout(() => { if (me === run && speaking && !speechSynthesis.speaking && !speechSynthesis.pending) restartSpeak(); }, 2500);
+});
 $("r-fav").addEventListener("click", () => { toggleFav(book.id); renderReaderButtons(); });
 $("share-btn").addEventListener("click", share);
 $("print-btn").addEventListener("click", openPrint);
@@ -1544,6 +1602,7 @@ $("r-body").addEventListener("touchend", e => {
 document.addEventListener("keydown", e => {
   if (!book) return;
   if (!$("print").hidden) { if (e.key === "Escape") showReader(book, page); return; }
+  if (e.target.id === "v-voice" && e.key.startsWith("Arrow")) return;
   if (e.key === "ArrowRight") turn(1);
   else if (e.key === "ArrowLeft") turn(-1);
   else if (e.key === "Escape") closeReader();
@@ -1560,7 +1619,10 @@ function fromHash() {
 }
 addEventListener("popstate", fromHash);
 addEventListener("pagehide", () => { if ("speechSynthesis" in window) speechSynthesis.cancel(); });
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
+if ("speechSynthesis" in window) {
+  speechSynthesis.getVoices();
+  if (speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", renderVoiceBar);
+}
 
 setNight(mem.night === null ? matchMedia("(prefers-color-scheme: dark)").matches : mem.night);
 renderShelf();
