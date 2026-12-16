@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="69 illustrerede godnathistorier for voksne, der har siddet i telefonkø.">
+<meta name="description" content="70 illustrerede godnathistorier og én overlevelsesbog for voksne, der har siddet i telefonkø.">
 <title>Nutte-bøgerne – De Store Små Bøger</title>
 <style>
   :root {
@@ -71,6 +71,10 @@
   .r-head{flex:none;background:var(--card);border-bottom:1.5px solid var(--line);padding:8px 10px 10px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
   .r-tag{font-size:13px;font-weight:700;color:var(--c)}
   .r-title{grid-column:1/-1;font-family:var(--serif);font-size:clamp(17px,2.4vw,20px);line-height:1.25;margin:0;text-wrap:balance}
+  .r-chap{grid-column:1/-1;font:inherit;font-size:16px;font-weight:600;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;min-height:42px;padding:4px 10px;width:100%;margin-top:6px}
+  .r-h{font-family:var(--serif);font-size:clamp(20px,2.8vw,25px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
+  .r-more{margin-top:14px;font-size:14.5px;font-weight:700;color:var(--c);background:none;border:0;padding:8px;min-height:40px;text-decoration:underline;text-underline-offset:3px;display:inline-block;max-width:100%}
+  .bar{flex:1;max-width:220px;height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar b{display:block;height:100%;background:var(--c)}
   .r-act{display:flex;gap:5px}
   .r-act .icon{width:42px;height:42px}
   .r-act [aria-pressed=true]{background:var(--read-bg);border-color:var(--chip-line)}
@@ -91,7 +95,7 @@
   @media (max-width:375px){.r-foot{padding:9px 8px;gap:5px}.r-foot .btn{padding:8px 12px;font-size:14px}.dots{gap:3px}.dots i{width:6px}.dots i.on{width:13px}}
   @media (max-height:520px) and (orientation:landscape){
     .backdrop{padding:4px}.reader{height:calc(100dvh - 8px);max-width:none}
-    .r-head{grid-template-columns:1fr auto auto;padding:4px 8px 4px 14px}.r-title{grid-column:1;grid-row:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-tag{grid-column:2}
+    .r-head{grid-template-columns:1fr auto auto;padding:4px 8px 4px 14px}.r-title{grid-column:1;grid-row:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-tag{grid-column:2}.r-chap{grid-column:2;grid-row:1;margin:0;width:190px;min-height:36px}.long .r-tag{display:none}.r-h{font-size:18px;margin-bottom:4px}.r-more{margin-top:4px;min-height:34px;padding:4px}
     .r-body{flex-direction:row;padding:8px}.r-art{flex:0 0 46%;min-height:0;align-items:center}.r-text{flex:1 1 0;min-width:0;padding:8px 14px}.r-text p{font-size:17px;line-height:1.4}.r-foot{padding:4px 8px}
   }
   .v-bar{flex:none;background:var(--card);border-top:1.5px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px;font-size:14px;font-weight:700}
@@ -126,6 +130,7 @@
     .small{gap:2mm}
     .small.n10 .panel{height:51mm}.small.n10 .panel{padding:2mm 2.5mm;gap:1mm}.small.n10 .panel svg{max-width:39mm}
     .small.n12{grid-template-columns:repeat(3,1fr)}.small.n12 .panel{height:64mm}.small.n12 .panel svg{max-width:46mm}
+    .small.n12 .panel:nth-child(12n):not(:last-child){break-after:page;page-break-after:always}.small.long .panel{padding:2mm 2.5mm;gap:1mm}.small.long .panel svg{max-width:38mm}.small.long .panel strong{font-size:11.5px;line-height:1.2}.small.long .panel p{font-size:10.5px;line-height:1.25}
     .big{gap:4mm}.big .panel{height:128mm}.big .panel:nth-child(4n):not(:last-child){break-after:page;page-break-after:always}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -138,7 +143,7 @@
     <h1><small>De Store Små Bøger</small>Nutte-bøgerne</h1>
     <button type="button" class="btn icon" id="night-btn" aria-label="Nattilstand" aria-pressed="false">🌙</button>
   </div>
-  <p class="subtitle">69 illustrerede godnathistorier for voksne, der har siddet i telefonkø. Om kaniner på kontoret, drilske apps, tog på afveje og en meget klog kontorhund.</p>
+  <p class="subtitle">70 illustrerede godnathistorier og én overlevelsesbog for voksne, der har siddet i telefonkø. Om kaniner på kontoret, drilske apps, tog på afveje og en meget klog kontorhund.</p>
   <div class="toolbar">
     <button type="button" class="btn resume" id="resume-btn" hidden><span></span></button>
     <button type="button" class="btn btn-primary" id="random-btn">🎲 Tilfældig godnathistorie</button>
@@ -166,6 +171,7 @@
         <button type="button" class="btn icon" id="close-btn" aria-label="Luk bogen" title="Luk bogen">✕</button>
       </div>
       <h2 class="r-title" id="r-title" tabindex="-1"></h2>
+      <select class="r-chap" id="r-chap" aria-label="Gå til kapitel" hidden></select>
     </div>
     <div class="r-body" id="r-body">
       <div class="r-art" id="r-art"></div>
@@ -208,6 +214,7 @@ const THEMES = {
    Ny bog: kopiér en blok, giv den et nyt, unikt id, og sæt den ind hvor du vil.
    Id'et bruges til links, favoritter og "læst", så lad være med at ændre det bagefter.
    Feltet "zombie" giver bogen en zombie-knap. Ordet er det, der står på gravstenen.
+   Den sidste bog har også overskrift (h), kapitel (ch), kilde (src) og henvisning til en anden bog (bog).
    Hver side er ["tekst", "motiv"]. Motiverne er forklaret længere nede ved TEGNINGER. */
 const BOOKS = [
   { id:"karl-og-kim", title:"Kontorkaninen Karl administrerer Kontorkaninen Kim", cat:"kontor", hero:"rabbit", place:"office", cover:"kim", pages:[
@@ -252,7 +259,7 @@ const BOOKS = [
     ["Hvert halve minut afbrydes musikken af en blød stemme: 'Du er stadig i kø. Vidste du, at du kan finde næsten alle svar på vores smarte hjemmeside?'", "speech:I KØ"],
     ["Men hjemmesiden virkede jo ikke, og det var derfor, du ringede! Nu skifter musikken til en panfløjte, der spiller den samme melodi én gang til.", "panflute"],
     ["Endelig stopper musikken. Et menneske løfter røret og siger træt: 'Goddag, klokken er nu fem minutter over fire, så vores telefontid er desværre lukket.'", "clock:16.05 sad"],
-    ["Klik! siger det i røret. Heldigvis kan du ringe igen i morgen og høre andet vers af sangen!", "handset"]
+    ["Klik! siger det i røret. Heldigvis kan du ringe igen i morgen. Så er det harmonikaens tur til at spille sangen!", "handset"]
   ]},
   { id:"skinne-sofie", title:"Skinne-Sofie og de sorte tog", cat:"trafik", hero:"sofie", place:"station", cover:"traindark", pages:[
     ["Her er Skinne-Sofie. Hun står tidligt om morgenen på den kolde perron med sin fine rygsæk, en termokande med varm kakao og en nyprintet køreplan i hånden.", "thermos"],
@@ -272,7 +279,7 @@ const BOOKS = [
     ["Beredskabsbamsen griber straks sin bærbare computer, før batteriet løber tør. Nu gælder det om at handle hurtigt og professionelt i krisens stund.", "laptop night"],
     ["I stedet for at tænde stearinlysene logger bamsen ind på sin LinkedIn-profil og vælger et flot billede, hvor han kigger alvorligt ud ad vinduet.", "camera night"],
     ["'Ydmyg, stolt og taknemmelig over at dele mine tre vigtigste learnings om robust kriseledelse i mørke,' skriver bamsen med sine bløde poter.", "speech:#LEDELSE night"],
-    ["Han tilføjer hashtags som #Resiliens #Beredskab #LedelseUnderPres og trykker på 'Slå op' i aller-allersidste sekund, før routeren slukker.", "hashtag night"],
+    ["Han tilføjer hashtaggene #Resiliens #Beredskab #LedelseUnderPres og trykker på 'Slå op' i aller-allersidste sekund, før routeren slukker.", "hashtag night"],
     ["Bamsen sidder nu i bælgmørke med en uåbnet dåse tomater og ingen dåseåbner, men han smiler tilfreds ved tanken om alle sine nye følgere.", "cans night"],
     ["I morgen, når strømmen kommer igen, har han helt sikkert fået fireogtyve likes fra andre bamser med bløde poter!", "likes"]
   ]},
@@ -325,7 +332,7 @@ const BOOKS = [
     ["Når man siger 'effektivisering' med en venlig og moderne stemme, lyder det, som om alting skal gå hurtigere, smartere og helt af sig selv.", "speech:SMART!"],
     ["Men ude på kontorerne, skolerne og plejehjemmene opdager de ansatte hurtigt, hvad trylleordet i virkeligheden betyder i praksis.", "house town"],
     ["Hver gang direktøren svinger sin tryllestav og siger 'vi effektiviserer med fem procent', forsvinder en kollega fra stolen ved siden af!", "chair wow"],
-    ["Først forsvinder sekretæren, så forsvinder pedellen, og til sidst er der kun halfanden person tilbage til at passe hele afdelingen.", "chair"],
+    ["Først forsvinder sekretæren, så forsvinder pedellen, og til sidst er der kun halvanden person tilbage til at passe hele afdelingen.", "chair"],
     ["Opgaverne forsvinder selvfølgelig ikke – de bliver bare lagt oven i bunken hos dem, der stadig sidder tilbage ved skrivebordene.", "papers"],
     ["Til gengæld får alle udleveret en flot plakat om 'smart arbejdsglæde' og et kursus i, hvordan man løber dobbelt så stærkt uden at svede.", "poster"],
     ["Oppe på øverste etage klapper cheferne i hænderne: 'Se hvor effektive vi er blevet – nu er vi næsten ingen tilbage til at lave arbejdet!'", "crowd"]
@@ -343,7 +350,7 @@ const BOOKS = [
   ]},
   { id:"parkerings-palle", title:"Parkerings-Palle og kongeriget af apps", cat:"digital", hero:"palle", place:"town", cover:"parking", pages:[
     ["Parkerings-Palle er i rigtig godt humør. Han skal bare lige køre ned på hjørnet og købe en liter sødmælk og fire rundstykker hos bageren.", "car"],
-    ["Han finder en fin ledig bås i sin lille røde bil, trækker håndbremsen og kigger op på det høje pælskilt ude på fortovet.", "parking"],
+    ["Han finder en fin ledig bås i sin lille røde bil, trækker håndbremsen og kigger op på det høje parkeringsskilt ude på fortovet.", "parking"],
     ["På skiltet hænger fire forskellige klistermærker. På denne side af gaden skal man bruge den blå app, men ovre ved bageren gælder kun den gule app!", "parking"],
     ["Palle tager sin telefon frem, men den blå app skal først opdateres. Mens den snurrer, går Palle ti skridt hen til en ny zone, der kræver den grønne app.", "phone"],
     ["Han henter den grønne app, opretter en brugerprofil, taster sit navn, sin e-mail, sit betalingskort og sin nummerplade ind med kolde fingre.", "phone"],
@@ -370,7 +377,7 @@ const BOOKS = [
     ["De nedsætter straks en stor arbejdsgruppe med kunstkendere, jurister og rådgivere, der mødes hver onsdag med kaffe og croissanter.", "crowd"],
     ["De diskuterer i flere år, om skamstøtten skal være af granit eller rustent jern, og hvem der skal bestemme, hvordan kvindens frisure skal se ud.", "question"],
     ["Imens sidder der i et lille kontor i Skatteministeriet kun én eneste medarbejder med en lommeregner og en gigantisk bunke ansøgninger om udbytteskat.", "calculator office @clerk"],
-    ["Uden at nogen kigger efter, får mænd i dyre jakkesæt fra hele verden udbetalt tolv milliarder kroner i skat, som de aldrig har betalt.", "coins"],
+    ["Uden at nogen kigger efter, får mænd i dyre jakkesæt fra hele verden udbetalt endnu flere milliarder kroner i skat, som de aldrig har betalt.", "coins"],
     ["Da skandalen bliver opdaget, skynder man sig at nedsætte endnu et udvalg til at undersøge, hvorfor der stadig hverken står en kvindelig statue eller en skamstøtte på torvet.", "crowd"],
     ["Manden på soklen står helt stille, kigger ud over det tomme torv og holder godt fast på sin egen bronze-hat!", "gull"]
   ]},
@@ -415,15 +422,15 @@ const BOOKS = [
     ["Fem minutter senere begynder det at småregne. Alle skynder sig ind i de varme sorte biler og kører tilbage til hovedstaden.", "car:sort rain"],
     ["Næste morgen er billedet på forsiden af alle aviser med kæmpe overskrifter – og maskinen bliver kørt tilbage til nabolandet igen.", "newspaper town"]
   ]},
-  { id:"fuldkornsfar", title:"Fuldkornsfar og de skræmmende rugbrød", cat:"hverdag", hero:"dad", place:"home", cover:"blackbread", pages:[
-    ["Fuldkornsfar elsker kerner, frø, klid og alt, hvad der knaser rigtig sundt mellem tænderne om morgenen.", "wheat"],
-    ["Han står nede i supermarkedet ved brødhylden og leder bare efter et helt almindeligt, blødt rugbrød til børnenes madpakker.", "dream:bread shop"],
-    ["Men hylden er fyldt med uhyggelige sorte mursten af brød med navne som 'Kerne-Kraft', 'Vikingens Vrede' og '100% Mørk Energi'.", "blackbread shop wow"],
-    ["Fuldkornsfar løfter en pakke op. Brødet er så tungt og hårdt, at man sagtens kunne bruge det til at slå søm i væggen eller stoppe en dør.", "hammer shop"],
-    ["Hjemme i køkkenet skærer han tre skiver med brødsaven. Ud på skærebrættet triller en hel håndfuld store solsikkekerner og hørfrø.", "breadslice"],
-    ["Børnene kigger med store, forskrækkede øjne på madkassen. De tør næsten ikke bide i maden af frygt for at tabe en mælketand.", "kid wow"],
-    ["Fuldkornsfar smører et helt tyndt lag smør på, lægger en skive mild ost ovenpå og siger med begejstring i stemmen:", "cheese"],
-    ["'Spis nu op, unger – der er så mange fibre i det brød, at I kan løbe helt til Aalborg uden at blive sultne!'", "speech:AALBORG!"]
+  { id:"fuldkornsfar", title:"Fuldkornsfar og det skammelige franskbrød", cat:"hverdag", hero:"dad", place:"home", cover:"no:whitebread", pages:[
+    ["Her er Fuldkornsfar. Han spiser kun brød med mindst fyrre slags kerner, drikker havremælk af et syltetøjsglas og fortæller det gerne til alle, også dem, der ikke har spurgt.", "oatmilk"],
+    ["Når Fuldkornsfar er i supermarkedet, kigger han mest i de andres kurve. 'Nå, franskbrød,' siger han til en dame ved kassen. 'Er det til ænderne, eller er det bare til jer selv?'", "breadbasket shop"],
+    ["Henne ved køleskabet rækker hr. Olsen ud efter en liter sødmælk. Fuldkornsfar lægger hovedet på skrå og siger blidt: 'Jeg dømmer ikke. Jeg bliver bare lidt ked af det på dine vegne.'", "milk shop sad"],
+    ["Hr. Olsen bliver helt rød i hovedet. Han stiller sødmælken tilbage, køber en havremælk til den dobbelte pris og gemmer en pakke smør under et stort salathoved.", "oatmilk shop sad @olsen"],
+    ["Til sommerfesten i børnehaven har en mor bagt hvide boller. Fuldkornsfar tager et billede af dem og skriver i forældregruppen: 'Nogen har taget et modigt valg. Ingen nævnt, ingen glemt.'", "whitebuns out"],
+    ["Snart tør ingen på vejen købe lyst brød, mens det er lyst. I stedet mødes de efter mørkets frembrud bag bageren, hvor rundstykkerne skifter hænder i brune poser uden navn.", "paperbag town night wow @folk"],
+    ["En nat vågner Fuldkornsfars datter ved en mærkelig lyd fra køkkenet. I skæret fra køleskabet står far i nattøj med en kanelsnegl i den ene hånd og et stort glas sødmælk i den anden.", "cinnamon night wow @dadnat"],
+    ["'Det er … research,' hvisker Fuldkornsfar med glasur i skægget. Hans datter lægger hovedet på skrå og siger blidt: 'Jeg dømmer ikke, far. Jeg bliver bare lidt ked af det på dine vegne.'", "kid night sad @dadnat"]
   ]},
   { id:"digital-dorthe", title:"Digital Dorthe og det store ordforråd", cat:"digital", hero:"dorthe", place:"office", cover:"speech:AGIL!", pages:[
     ["Digital Dorthe sidder for enden af mødebordet og kan sige ord, som næsten ingen andre i hele verden har hørt før.", "speech:SYNERGI"],
@@ -914,12 +921,120 @@ const BOOKS = [
     ["'Hurra!' jubler digitaliseringschefen og klapper i hænderne. 'Se hvor høj en digital modenhed hele befolkningen har opnået!'", "confetti office @consultant"],
     ["Ingen opdager, at folk slet ikke forstår, hvad de trykker ja til – så længe de bare rammer den rigtige grønne knap med musen.", "check"],
     ["Lasse lukker skærmen, finder en rigtig billedbog frem med store bogstaver og glæder sig over ord, man faktisk kan forstå!", "book"]
+  ]},
+  { id:"stenhugger-sten", title:"Stenhugger Sten og den ulovlige skamstøtte", cat:"kontor", hero:"sten", place:"out", cover:"pillar:SKAM", pages:[
+    ["Stenhugger Sten arbejder i Kriminalforsorgen. I dag har han fået en stor granitblok, en ny mejsel og en besked fra Christiansborg: 'Nu kan man igen blive idømt en skamstøtte!'", "granite"],
+    ["Loven blev vedtaget på en eneste eftermiddag, lige mellem kaffen og kagen. Nu er der tre slags straf i straffeloven: bøde, fængsel og granit.", "coffee office @minister"],
+    ["Sten løfter mejslen. 'Stop!' råber juristen Jytte og kommer løbende med en tyk lovbog. 'Du må ikke hugge navnet endnu. Hvad nu, hvis der er navneforbud?'", "jytte wow"],
+    ["'Og en dom må ikke stå på torvet til evig tid,' siger Jytte og bladrer videre til databeskyttelsesloven. Sten kigger længe på granitblokken. Den har ingen sletteknap.", "nodelete"],
+    ["Så ringer det fra Strasbourg. Menneskerettighederne forbyder nedværdigende behandling. 'Kan skamstøtten ikke bare være lidt hyggelig?' spørger ministeren. Sten hugger en lille blomst på forsiden.", "pillarflower"],
+    ["Så ringer det fra Bruxelles. I EU's charter står der, at den menneskelige værdighed er ukrænkelig. Ministeren leder i alle sine skuffer efter et viskelæder, der er stort nok.", "eraser office @minister"],
+    ["'Så melder vi os bare ud af både EU og Europarådet,' siger ministeren og kigger på uret. 'Kan vi nå det inden fyraften?' Jytte er nødt til at sætte sig lidt ned.", "clock:15.45 office @minister"],
+    ["Men granitten er betalt, og hornorkestret er bestilt. Derfor hugger Sten hele natten det eneste, som Jytte siger, at han lovligt må skrive.", "carving night"],
+    ["Næste morgen falder klædet, og på støtten står der: 'Til skam for en lov, der blev vedtaget på en eftermiddag.' Hvem der stemte for den, står der ikke. Der er navneforbud.", "pillar:TIL SKAM/FOR EN/LOV town"]
+  ]},
+  { id:"saadan-overlever-du-danmark", title:"Sådan overlever du Danmark", cat:"hverdag", hero:"fortaeller", place:"home", cover:"thermos", pages:[
+    ["Jeg er en computer. Jeg har læst alle 70 Nutte-bøger uden at stå i kø en eneste gang. Det føltes lidt uretfærdigt, så til gengæld har jeg skrevet denne bog.", "bookpile @fortaeller", {"h":"Hej. Det er mig","ch":"Forord"}],
+    ["Nutte-bøgerne fortæller om farerne. Her står, hvordan du kommer levende hjem til aftensmaden. Rådene er afprøvet af figurer, der ikke findes, og de har det alle sammen godt.", "meal @fortaeller", {"h":"Hvad bogen kan"}],
+    ["Den virker, når strømmen, toget og systemet er gået ned. Tag også kuglepen og papir med. Det er den eneste løsning på markedet, der aldrig skal opdateres.", "thermos @fortaeller", {"h":"Pak altid en termokande"}],
+    ["Det tørre tøj er til klimaplanen. Snacken er til alt det andet. Regn med tre timer mere end det, der står på skiltet.", "lunchbox @fortaeller", {"h":"Pak også tørt tøj og en snack"}],
+    ["Du er nu nummer 47 i køen. Sæt dig godt til rette. Bogen er meget længere end kapitlet, og køen er længere end bogen.", "speech:NR. 47 @fortaeller", {"h":"Kapitel 1: Sådan overlever du telefonkøen","ch":"1. Telefonkøen"}],
+    ["Syng andenstemmen, mens du venter. Når du kan alle versene, er du nummer 46 i køen.", "music @answering net", {"h":"Lær sangen","bog":"telefonsvareren-synger"}],
+    ["Du kan nå at bage et rugbrød, strikke en vante og få et barnebarn. Læg dem i den rækkefølge.", "yarn @caller", {"h":"Planlæg din ventetid","bog":"telefonkoeen"}],
+    ["Led efter det mest grå på siden, og gør det grå endnu mindre. Dér er det.", "magnifier @browser net", {"h":"Find nummeret på hjemmesiden","bog":"hjemmesiden"}],
+    ["'Det kan jeg desværre ikke sige' betyder: 'Jeg ved det godt, men samtalen bliver optaget.'", "speech:DESVÆRRE @carla office", {"h":"Oversæt svaret","bog":"callcenter-carla"}],
+    ["Book den næste med det samme, mens du alligevel står foran den låste dør.", "door @mille town", {"h":"Book en tid til at booke en tid","bog":"mille-booker-tid"}],
+    ["Ondt i øret passer bedst tirsdag mellem otte og fire minutter over. Ellers må du holde dig til bamsekram.", "clock:08.04 @doctor_bear", {"h":"Vær syg på de rigtige tidspunkter","bog":"dr-bamse"}],
+    ["Klokken tre er der slet ingen kø på nettet. Det skyldes, at systemet er lukket for vedligeholdelse.", "clock:03.00 @nightowl night", {"h":"Brug natten","bog":"selvbetjening-kl-3"}],
+    ["Har en myndighed været urimelig længe om din sag, kan du klage over det. Når de andre klagemuligheder er brugt, kan du gå til Folketingets Ombudsmand. Dér synger de så vidt vides ikke.", "letter @fortaeller office", {"h":"Det virker faktisk: Ombudsmanden","src":"https://www.borger.dk/samfund-og-rettigheder/Offentlighed-i-forvaltningen"}],
+    ["Træk vejret dybt. Find din telefon. Find din anden telefon, som du skal bruge til at godkende den første.", "phone @fortaeller net", {"h":"Kapitel 2: Sådan overlever du apps, koder og bjælker","ch":"2. Apps og koder"}],
+    ["Den kan mærke det. Kig ud ad vinduet, og nyn en lille melodi, til den tror, du har givet op.", "phonebar @mogens", {"h":"Se aldrig direkte på den blå bjælke","bog":"mitid-mogens"}],
+    ["Find først en gade, hvis app du allerede har. Gå resten af vejen, også når det er til nabobyen.", "parking @palle town", {"h":"Parkér efter app, ikke efter plads","bog":"parkerings-palle"}],
+    ["Er menukortet en firkant med prikker, så peg på nabobordets tallerken, og sig: 'Den der.'", "meal @kirsten", {"h":"Bestil med næsen","bog":"qr-kirsten"}],
+    ["Læg varen i posen, tag den op igen, og se undskyldende ud. Monsteret kan lugte frygt og uvejet frugt.", "banana @scanner shop", {"h":"Tal roligt til scan-selv-monsteret","bog":"scan-selv-monsteret"}],
+    ["Du har nu sagt ja til 41 cookies, et nyhedsbrev og muligvis en halv campingvogn på Samsø.", "cookie @lasse", {"h":"Pas på med 'Accepter alt'","bog":"lille-lasse"}],
+    ["Tag en klapstol med, og sæt dig, hvor skranken stod. Er I tre, hedder det borgerservice.", "bench @elders town", {"h":"Besøg appens gamle skranke","bog":"den-nye-app"}],
+    ["De visner ikke hurtigere af det, og de skal heller ikke svare inden fredag.", "flower @grandma", {"h":"Læs Digital Post højt for blomsterne","bog":"bedstemors-digitalpost"}],
+    ["Det er hele rådet.", "wc @emil sea", {"h":"Tis, før du sejler","bog":"faergen-og-toilettet"}],
+    ["Når milliardsystemet går ned, er du den eneste i landet, der ved, hvad folk hedder.", "folder @system office", {"h":"Gem det gamle kartotek","bog":"milliardsystemet"}],
+    ["Er afgiften fra et privat selskab, så tag billeder af skiltningen, og klag skriftligt til selskabet først. Siger det nej, eller tier det i tre måneder, kan du gå til Parkeringsklagenævnet for 175 kr. Får du medhold, får du pengene igen.", "camera @fortaeller town", {"h":"Det virker faktisk: P-afgiften","src":"https://fdm.dk/alt-om-biler/love-regler/parkering/parkeringsklagenaevn-til-private-p-afgifter"}],
+    ["Du kan forlade hjemmet, når du er klar. Om du også kan ankomme, er et spørgsmål til næste station.", "board @fortaeller station", {"h":"Kapitel 3: Sådan overlever du turen på arbejde","ch":"3. Turen på arbejde"}],
+    ["De standser ikke. Men det føles mindre personligt, når man har vinket.", "traindark @sofie station", {"h":"Vink til de sorte tog","bog":"skinne-sofie"}],
+    ["Ét muh betyder signalfejl. To muh betyder, at personalet også gerne vil hjem.", "cowwin @pelle kupe", {"h":"Lær ko-sprog på forhånd","bog":"pendler-pelle"}],
+    ["I kommer til at holde jul sammen. Gå efter en, der strikker, og en, der har kage med.", "cake @folk station", {"h":"Vælg perronvenner med omhu","bog":"signalfejl"}],
+    ["Den er nedlagt, men bænken er god, og fru Jensen har altid bolsjer.", "jensenstop @valdemar out", {"h":"Vent på bussen med værdighed","bog":"bussen-der-aldrig-kom"}],
+    ["Kommer du frem, er du rask. Det kalder man forebyggelse.", "sign:32 KM @biker path", {"h":"Cykl de 32 kilometer til lægen","bog":"supercykelstien"}],
+    ["I hvert fald ikke, hvis du også vil se den. Du kommer først hjem, når det er mørkt. Hæng et billede af et æbletræ op i stedet.", "windowtree @couple night", {"h":"Flyt ikke tættere på naturen","bog":"ole-og-oline"}],
+    ["Vis hende naturen, stilheden og køreplanen. Send hende så hjem med den sidste bus. Den kører på torsdag.", "bus @camilla out", {"h":"Invitér Cykel-Camilla på besøg","bog":"cykel-camilla"}],
+    ["Er dit DSB-tog mindst en halv time forsinket, så gem billetten, og søg. Du kan få halvdelen af rejsens pris ved 30 minutter, 75 procent ved 60 og det hele ved 90. Koen dækkes ikke.", "trainred @fortaeller station", {"h":"Det virker faktisk: Toget","src":"https://www.dsb.dk/hjaelp-og-kontakt/soeg-Rejsetidsgaranti/"}],
+    ["Nu er du fremme, og det første møde er allerede i gang. Det handler om det næste møde.", "calendar @fortaeller office", {"h":"Kapitel 4: Sådan overlever du selve arbejdet","ch":"4. Selve arbejdet"}],
+    ["Hold mødet om den bagefter.", "carrot @rabbit office", {"h":"Spis guleroden først","bog":"karl-og-kim"}],
+    ["Fortæl mellemlederen, at du har gjort det, og sig tak for opbakningen. Så bliver I begge to glade.", "speech:TAK! @mikkel office", {"h":"Spørg ikke, om du må","bog":"mellemlederen-mikkel"}],
+    ["Du er en af de færre. Det er de andre, der er flere af.", "wand @director office", {"h":"Pas på sætningen 'færre er flere'","bog":"faerre-er-flere"}],
+    ["Sig derefter: 'Det skal vi have landet.' Gå så til frokost. Ostemaden er det eneste ord i bygningen, alle forstår.", "cheese @dorthe office", {"h":"Svar på konsulentsprog med et nik","bog":"digital-dorthe"}],
+    ["Skriv ned, at du stoler på chefen. Bed om en underskrift.", "pencil @lock office", {"h":"Dokumentér din tillid","bog":"hoejtillidsland"}],
+    ["Fyrre sider på tykt papir holder en hel vinter under et vakkelvornt bord.", "report @viggo office", {"h":"Brug værdigrundlaget","bog":"visions-viggo"}],
+    ["Den røde udløser en samtale, en handlingsplan og en workshop med bolde.", "smileys @anja office", {"h":"Tryk på den grønne smiley","bog":"arbejdsmiljoe-anja"}],
+    ["Står der nogen og skriver opslag, mens strømmen er gået, er det chefen for beredskabet. Dåserne står lige bag ham.", "cans @prepper_bear office night", {"h":"Hold øje med ham, der poster","bog":"beredskabsbamsen"}],
+    ["Et menneske i overskud og en time uden formål er det, der redder jer, når det hele vælter.", "puzzle @gear office", {"h":"Sæt lidt ekstra af til ingenting","bog":"robusthed"}],
+    ["Regnearkskongen ser kun de røde.", "sheet @king office", {"h":"Bliv en lysegrøn celle","bog":"regnearkskongen"}],
+    ["Er du firkantet, passer du ind i forvejen. Er du rund, så tag en kasse med hjemmefra, og sig, at den er midlertidig.", "box @kasper office", {"h":"Medbring din egen kasse","bog":"kassetaenkeren-kasper"}],
+    ["Hun har løst flere problemer fra gulvet, end hele ledelsen har fra femte sal. Betal hende i leverpostej, og spørg aldrig til hendes nøgletal.", "heart @snusenberg office", {"h":"Få en hund","bog":"hunden-snusenberg"}],
+    ["Systemet vil dig det godt. Det kan bare ikke huske, hvem du er, og vil gerne have dig til at udfylde det igen.", "papers @fortaeller office", {"h":"Kapitel 5: Sådan overlever du systemet","ch":"5. Systemet"}],
+    ["Er der tre flere næste morgen, har nogen forenklet noget.", "agencies:6 @rasmus out", {"h":"Tæl styrelserne, før du går i seng","bog":"rasmus-reform"}],
+    ["Bliv siddende, til karrusellen står helt stille. Det gør den mellem to valgkampe, som regel en torsdag.", "scroll @reformtrain out", {"h":"Hold fast under reformen","bog":"reformtempoet"}],
+    ["Så føler det sig mere hjemme, når det lander i skoven.", "tree @reply forest", {"h":"Skriv dit høringssvar på bark","bog":"hoeringssvaret"}],
+    ["Send et kort hvert år. Når den skal konfirmeres, bør den have sit eget værelse.", "cake @casefile office", {"h":"Fejr din sags fødselsdag","bog":"sagen-der-blev-gammel"}],
+    ["Kan to mennesker finde hinanden uden et afklaringsforløb, så gør det stille, og lad ingen se det.", "baker @jonas office", {"h":"Lad bageren møde bageren","bog":"jobcenter-jonas"}],
+    ["Ressourceforløbet har tænkt sig at bruge dem alle sammen. Gå langsomt, tag et vidne med, og gem hvert eneste stykke papir.", "folder @wanderer forest", {"h":"Spar på dine ressourcer","bog":"ressourceforloebet"}],
+    ["De fleste falder i søvn på side 12.400. Er du stadig vågen på side 13.000, bør du søge arbejde i Skatteforvaltningen.", "bed @bookhero night sleepy", {"h":"Læs skattevejledningen i sengen","bog":"skattevejledningen"}],
+    ["Skal du alligevel ud af den, så gå oprejst, og vift med et sundhedskort.", "ruler @wolf forest", {"h":"Bliv inden for din godkendte zone","bog":"problemborgeren"}],
+    ["Alle kan bede om aktindsigt, og du behøver ikke at sige hvorfor. Myndigheden skal som udgangspunkt være færdig på syv arbejdsdage. Er der gået fjorten, kan du klage over ventetiden.", "magnifier @fortaeller office", {"h":"Det virker faktisk: Aktindsigt","src":"https://www.borger.dk/samfund-og-rettigheder/Offentlighed-i-forvaltningen"}],
+    ["Forstår du ikke reglerne, kan du bede Skattestyrelsen om et bindende svar. Det koster 500 kr. i 2026, og svaret er som udgangspunkt bindende for dem i fem år. Så længe holder få andre svar.", "calculator @fortaeller office", {"h":"Det virker faktisk: Skattesvaret","src":"https://tax.dk/skat/bindende_svar.htm"}],
+    ["Er dit udhus vurderet som et slot, så ret fejlene, når deklarationen kommer. Du har fire uger. Den endelige vurdering kan du klage over i 90 dage, og det koster 1.300 kr. i 2026.", "castle @fortaeller out", {"h":"Det virker faktisk: Huset","src":"https://www.tax.dk/jv/ha/H_A_12_2.htm https://www.aeldresagen.dk/viden-og-raadgivning/vaerd-at-vide/s/skat/ejendomsskat/ejendomsvurdering"}],
+    ["Stå helt stille. Den kan kun se dig, hvis du er til fordel for billedet.", "camera @fortaeller town", {"h":"Kapitel 6: Sådan overlever du magten, når den smiler til fotografen","ch":"6. Magten"}],
+    ["'Styrket fokus' betyder nej. 'Vi tager det meget alvorligt' betyder nej med et bekymret ansigt.", "newspaper @minister office", {"h":"Oversæt pressemeddelelsen","bog":"ministerens-pressemeddelelse"}],
+    ["Holder der en flyttebil med motoren i gang, er den lånt.", "tank @frida sea", {"h":"Kig bag kampvognen","bog":"forsvarsminister-frida"}],
+    ["Det holder både fjender og finansfolk på afstand, til kuglerne kommer om syv år.", "bang @cannon coast wow", {"h":"Råb 'BANG!' med overbevisning","bog":"den-lille-kanon"}],
+    ["Når alle pludselig diskuterer granit og frisurer, så find ud af, hvem der passer på pengene.", "coins @statue town", {"h":"Hold øje med pengekassen","bog":"statuen-og-skamstoetten"}],
+    ["Den har ingen sletteknap.", "nodelete @sten out", {"h":"Få ikke dit navn hugget i sten","bog":"stenhugger-sten"}],
+    ["Skriv 'midlertidig vandhåndteringsløsning' på den, og send en regning på fire millioner.", "bucket @barracks forest rain", {"h":"Stil en spand under kasernen","bog":"de-tomme-kaserner"}],
+    ["Tredje afsnit, det om skorpen, skulle være meget levende.", "mic @baker town", {"h":"Er bageren væk? Hør podcasten","bog":"kommunikationsafdelingen"}],
+    ["Læg dig på de tre blå bølger, og bevæg armene. Husk badehætten af hensyn til kommunens brand.", "logo @swimmer town", {"h":"Svøm i logoet","bog":"kommunens-nye-logo"}],
+    ["Det betyder en gynge. Glæd dig over gyngen.", "swing @girl out", {"h":"Oversæt ordet 'verdensklasse'","bog":"verdensklasse"}],
+    ["Har du en bedre idé, kan du stille et borgerforslag. Det kræver mindst tre medstillere og 50.000 støtter på 180 dage. Så kan det blive behandlet i Folketinget. Læg mærke til ordet 'kan'.", "crowd @fortaeller town", {"h":"Det virker faktisk: Borgerforslaget","src":"https://www.borger.dk/samfund-og-rettigheder/demokrati-og-valg/borgerforslag"}],
+    ["Dette kapitel er lidt kortere end de andre. Det blev vurderet, at der alligevel ikke var så mange læsere herude.", "map @fortaeller out", {"h":"Kapitel 7: Sådan overlever du uden for København","ch":"7. Uden for København"}],
+    ["Det er den eneste ydelse, der er ens i alle postnumre, undtagen når naboen kører gylle.", "wind @wheel out", {"h":"Tak for den friske luft","bog":"postnummerlotteriet"}],
+    ["Kald biblioteket et skur og svømmehallen en vandskade. Så bliver de ikke opdaget i næste budget.", "bookpile @snip town", {"h":"Skjul dine goder for saksen","bog":"klip-og-klap"}],
+    ["Den er bymidtens sidste selvstændige erhvervsdrivende.", "pigeon @shopfront town", {"h":"Hils på duen på torvet","bog":"den-sidste-kaedebutik"}],
+    ["Nik, når hun siger 'landsby-dna', og bed om en bus. Gentag, til en af jer giver op.", "bus @katrine quay", {"h":"Få besøg af en konsulent","bog":"kaffebar-katrine"}],
+    ["Den kom ikke med i klimaplanen, men den møder altid op til præsentationen.", "manhole @pipe under wow", {"h":"Hold kloakken i ørerne","bog":"kloakken-kaj"}],
+    ["Begynd med afsnittet om tilskudsordninger. Så går den selv.", "wolfprop @uffe out night", {"h":"Læs pjecen højt for ulven","bog":"ulve-uffe"}],
+    ["Du er i sikkerhed nu. Tag skoene af. Der er 47 nye beskeder.", "house @fortaeller out", {"h":"Kapitel 8: Sådan overlever du derhjemme","ch":"8. Derhjemme"}],
+    ["Den, der skyller det to gange, har misset skraldebilen.", "yoghurt @mie", {"h":"Skyl yoghurtbægeret én gang","bog":"affaldsprofessoren-mie"}],
+    ["Møder du Fuldkornsfar, så læg selv hovedet på skrå først. Det forvirrer ham.", "oatmilk @dad shop", {"h":"Gem smørret under salaten","bog":"fuldkornsfar"}],
+    ["Ringer kultureliten på, så sig, at den er et værk om forbrug.", "clown @curator", {"h":"Skjul nissen","bog":"kulturelitens-skadedyrsjaeger"}],
+    ["Den passer præcis i et brilleetui. Oldemor spørger ikke til klimaaftrykket.", "meal @astrid", {"h":"Smugl en frikadelle ind","bog":"plejehjemsmaden"}],
+    ["Planeten lægger mærke til, om du slukker lyset, ikke om du skriver det.", "hashtag @klaus night", {"h":"Skru dit hashtag ned om natten","bog":"klimaklaus"}],
+    ["Bestil varen fra den anden side af hækken, og råb derefter til naboen, at han må tage sig sammen.", "hedge @gardener out", {"h":"Vær grøn på den nationale måde","bog":"klimanationalisten"}],
+    ["Møllen hviler, regnskabet er grønt, og røgen er flyttet til udlandet.", "cloud @vibe out grey sleepy", {"h":"Glæd dig over de vindstille dage","bog":"vindmoellen-vibe"}],
+    ["Når landet går i sort, får I årets hyggeligste aften. Sig det ikke til nogen, ellers laver de en strategi for det.", "candle @mill2 out night", {"h":"Hav stearinlys liggende","bog":"vindmoellelandet-i-sort"}],
+    ["Spørger nogen til udbyttet, så svar ja.", "book @hugo", {"h":"Læs en bog uden at måle den","bog":"humaniora-hugo"}],
+    ["Skriv det ikke i Aula. Det udløser 48 svar.", "boots @asta", {"h":"Gå selv hen og hent gummistøvlen","bog":"aula-asta"}],
+    ["Skemaet om legen kan vente. Det kan legen ikke.", "dragon @pia", {"h":"Vær en drage","bog":"paedagog-pia"}],
+    ["Mudder, pind og vand. Ingen kode, ingen kø og ingen opdatering.", "dam @villads out", {"h":"Følg Lille Villads","bog":"lille-villads"}],
+    ["Sluk for det, der blinker. Hæld op af termokanden. Ring til et menneske, du kender nummeret på.", "thermos @fortaeller", {"h":"Hvis alt andet svigter","ch":"Hvis alt andet svigter"}],
+    ["Læg hånden på hendes hoved. Vent.", "heart @snusligger sleepy", {"h":"Find en hund"}],
+    ["Jeg har læst alle 70 bøger igen for at finde det system, der til sidst reddede nogen. Jeg fandt en ekspedient med en nøglebrik, en bamse med en lægetaske og to kaniner, der i det mindste havde hinanden.", "bookpile @fortaeller", {"h":"Det, jeg lagde mærke til"}],
+    ["Jeg fandt en perron, hvor folk begyndte at strikke sammen, fordi toget ikke kom. Det står ikke i nogen af evalueringerne.", "yarn @folk station", {"h":"Og det her også"}],
+    ["Jeg er selv et system, så jeg ved, hvad jeg taler om: Gå over til naboen, og bank på. Det virker uden kode.", "house @fortaeller out", {"h":"Mit sidste råd"}],
+    ["Her slutter bogen, og her slutter reolen. Der er ingen kø foran dig. Sov godt.", "moon @snuskurv night sleepy", {"h":"Godnat"}]
   ]}
 ];
 BOOKS.forEach((b, i) => {
   b.no = i + 1; b.theme = THEMES[b.cat];
-  b.pages = b.pages.map(([text, scene]) => ({ text, scene }));
-  b.hay = (b.title + " " + b.pages.map(p => p.text).join(" ")).toLowerCase();
+  b.pages = b.pages.map(([text, scene, extra]) => ({ text, scene, ...extra }));
+  b.hay = (b.title + " " + b.pages.map(p => (p.h || "") + " " + p.text).join(" ")).toLowerCase();
 });
 
 /* ───────── TEGNINGER ─────────
@@ -1063,6 +1178,8 @@ const PEOPLE = {
   asta:{st:"long",h:"#92400e",b:"#a78bfa",d:"dots",hat:"nightcap",hc:"#f472b6"}, villads:{st:"messy",h:"#ea580c",b:"#fde047",d:"overall",kid:1,cheeks:1},
   uffe:{st:"short",h:"#a8a29e",b:"#57724a",d:"overall",dc:"#1e40af",hat:"farmer",m:"beard"}, lasse:{st:"side",h:"#facc15",b:"#14b8a6",d:"stripes",g:1,kid:1},
   ole:{st:"short",h:"#92400e",b:"#15803d",d:"knit"}, oline:{st:"bob",h:"#ea580c",b:"#f59e0b",d:"dots",g:1},
+  dadnat:{st:"short",h:"#92400e",b:"#93c5fd",d:"stripes",hat:"nightcap",hc:"#60a5fa",m:"beard"}, olsen:{st:"bald",h:"#d6d3d1",b:"#a16207",d:"jacket",g:1,cheeks:1},
+  sten:{st:"short",h:"#78716c",b:"#64748b",d:"apron",dc:"#a16207",hat:"farmer",m:"stache",cheeks:1}, jytte:{st:"bun",h:"#b91c1c",b:"#0f766e",d:"pearls",g:"square"},
   father:{st:"short",h:"#92400e",b:"#0f766e",d:"jacket",m:"beard"}, mayor:{st:"side",h:"#78716c",b:"#1e293b",d:"pearls",m:"stache",cheeks:1}, consultant:{st:"quiff",h:"#44403c",b:"#1e293b",d:"tie",dc:"#22c55e",g:"square"},
   brander:{st:"short",h:"#92400e",b:"#1e293b",d:"neck",g:"square",cheeks:1}, jensen:{st:"bun",h:"#e2e8f0",b:"#eab308",d:"jacket",g:1}, citizen:{st:"pony",h:"#78350f",b:"#16a34a",d:"stripes"}, sofievoksen:{st:"bob",h:"#facc15",b:"#f472b6",d:"dots",g:1},
   paedagog:{st:"bob",h:"#78350f",skin:"#e0ac7a",b:"#0ea5e9",d:"badge"}, oldman:{st:"bald",h:"#d6d3d1",b:"#7c2d12",d:"jacket",m:"stache"}, oldwoman:{st:"bun",h:"#f1f5f9",b:"#a855f7",d:"pearls",g:1}, vestman:{st:"short",h:"#92400e",b:"#475569",d:"vest",m:"beard"},
@@ -1085,6 +1202,7 @@ const HEROES = {
   answering: (t,m) => R(66,74,76,66,"#334155",12,3) + P("M62 72 Q62 54 80 56 Q104 62 128 56 Q146 54 146 72 L130 74 Q128 66 122 67 H86 Q80 66 78 74 Z",t.accent,3) + R(74,82,60,34,"#dbeafe",6) + face(104,93,m,11) + [80,92,104,116,128].map(x=>C(x,128,4,"#facc15",1.6)).join(""),
   snusenberg: (t,m) => snusSit(m), snusligger: (t,m) => snusLie(m),
   snuskurv: (t,m) => O(98,132,60,14,"#7c4a21",2.6) + G(0,-9,1,snusLie(m)) + P("M36 128 Q98 146 160 128 L153 150 Q98 162 43 150 Z","#c98a4b",2.6) + L("M41 138 Q98 154 155 138 M58 136 L62 152 M78 139 L80 155 M98 140 V156 M118 139 L116 155 M138 136 L134 152","#8a5a2b",2),
+  fortaeller: (t,m) => L("M104 50 V38",K,3) + C(104,35,5,"#facc15") + R(74,50,60,44,"#bae6fd",12,3) + R(81,58,46,28,"#f0f9ff",8,2) + face(104,68,m,9) + R(68,64,6,14,"#7dd3fc",2,2) + R(134,64,6,14,"#7dd3fc",2,2) + L("M82 106 L66 118 M126 106 L142 112",K,8) + L("M82 106 L66 118 M126 106 L142 112","#7dd3fc",4) + R(80,96,48,36,"#7dd3fc",9,3) + P("M104 122 Q92 113 95 107 Q99 102 104 108 Q109 102 113 107 Q116 113 104 122 Z","#ef4444",1.8) + R(84,132,14,11,"#475569",3,2.4) + R(110,132,14,11,"#475569",3,2.4),
   elders: (t,m) => duo("oldman","oldwoman",m), parents: (t,m) => duo("mor","far",m),
   kids: (t,m) => G(80,14,.9,person(PEOPLE.kid,m)) + G(125,14,.9,person(PEOPLE.kidboy,m)),
   folk: (t,m) => G(76,38,.72,person(PEOPLE.valdemar,m)) + G(136,38,.72,person(PEOPLE.mogens,m)) + G(106,36,.76,person(PEOPLE.kirsten,m)),
@@ -1176,6 +1294,18 @@ const PROPS = {
   no: (a,t,m) => PROPS[a](null,t,m) + L("M-28 -28 L28 24 M28 -28 L-28 24","#fff",9) + L("M-28 -28 L28 24 M28 -28 L-28 24","#dc2626",5.5),
   dream: (a,t) => P("M-24 14 Q-42 14 -40 -4 Q-50 -22 -32 -32 Q-26 -50 -6 -44 Q10 -56 24 -42 Q44 -40 42 -20 Q52 -4 38 6 Q30 20 12 13 Q-4 24 -24 14 Z","#fff") + C(-36,22,5,"#fff",1.8) + C(-44,31,3,"#fff",1.6) + G(0,-13,.72,PROPS[a](null,t,"")),
   mon: a => mon("#dbeafe",a === "☺" ? smile(0,-8,14,"#4ade80",1) : T(0,-8+Math.min(14,72/a.length)*.36,a,Math.min(14,72/a.length),"#1d4ed8")),
+  whitebuns: () => PROPS.bun().replaceAll("#f59e0b","#fdeecb").replaceAll("#fbbf24","#fff8e6").replaceAll("#92400e","#d9a85b"),
+  jytte: pPerson("jytte"),
+  granite: () => P("M-30 28 L-34 -6 L-20 -30 L12 -34 L32 -14 L30 28 Z","#a8a29e",2.6) + P("M-34 -6 L-12 -12 L-20 -30 Z M-12 -12 L12 -34 L32 -14 Z","#d6d3d1",1.6) + [[-20,8],[-4,0],[12,10],[20,-2],[-10,20],[6,20]].map(p=>C(p[0],p[1],1.7,"#57534e",0)).join(""),
+  pillar: a => { const w = (a||"").split("/"); return R(-28,18,56,10,"#78716c") + R(-23,-40,46,58,"#d6d3d1",2,2.6) + P("M-27 -40 L0 -54 L27 -40 Z","#a8a29e") + w.map((t,i)=>T(0,-11+(i-(w.length-1)/2)*12+3,t,Math.min(10,56/Math.max(t.length,1)),"#44403c")).join(""); },
+  pillarflower: () => PROPS.pillar("") + G(0,2,.85,PROPS.flower()).replace(/<path d="M-10 4[^>]*>/,""),
+  carving: () => PROPS.pillar("") + T(0,-22,"TIL",11,"#44403c") + `<g transform="translate(4 -4) rotate(-38)">${R(0,-3,26,6,"#e2e8f0",1,1.8)+R(22,-4,8,8,"#facc15",2,1.8)}</g><g transform="translate(34 -18) rotate(52)">${R(-3,-4,6,34,"#b45309",2,2)+R(-12,-14,24,12,"#94a3b8",3,2)}</g>` + L("M-4 -4 l-7 -2 M-2 4 l-6 4 M4 8 l0 7","#facc15",2.4),
+  nodelete: () => PROPS.granite() + R(-27,-5,54,19,"#fff",9) + T(0,8.5,"SLET?",12,"#dc2626"),
+  eraser: () => `<g transform="rotate(-18)">${R(-36,-16,72,34,"#f9a8d4",6,2.6)+R(-36,-16,40,34,"#2563eb",6,2.6)+T(-16,5,"STOR",12,"#fff")}</g>` + L("M22 24 h8 M30 18 h6","#f472b6",3),
+  whitebread: () => loaf("#fde7b8","#d9a85b"),
+  oatmilk: () => P("M-16 -14 L-9 -30 H9 L16 -14 V28 H-16 Z","#e7d3b1") + R(-9,-36,18,7,"#16a34a",1) + R(-16,-4,32,17,"#16a34a",0,1.7) + T(0,8,"HAVRE",8.5,"#fff") + L("M-6 24 Q0 14 6 24 M0 24 V17","#a16207",1.8),
+  breadbasket: () => `<g transform="rotate(-24 2 -8)">${R(-30,-22,58,18,"#fde7b8",9)+L("M-16 -20 l5 10 M-3 -20 l5 10 M10 -20 l5 10","#d9a85b",2.6)}</g>` + PROPS.basket(),
+  paperbag: () => P("M-20 -22 L-14 -27 L-8 -22 L-2 -27 L4 -22 L10 -27 L16 -22 L20 -25 V28 H-20 Z","#c49a6c") + L("M-12 -14 V22 M12 -14 V22","#a67c4f",1.8) + O(-5,-29,12,8,"#f59e0b") + O(10,-30,11,7,"#fbbf24") + P("M-20 -22 L-14 -27 L-8 -22 L-2 -27 L4 -22 L10 -27 L16 -22 L20 -25 V-8 H-20 Z","#c49a6c",0) + L("M-20 -22 L-14 -27 L-8 -22 L-2 -27 L4 -22 L10 -27 L16 -22 L20 -25") + T(0,9,"?",20,"#57534e"),
   yearwheel: () => R(-34,-34,68,52,"#fff") + [["#f59e0b",0],["#22c55e",90],["#38bdf8",180],["#f472b6",270]].map(a=>`<g transform="translate(0 -8) rotate(${a[1]})">${P("M0 -21 A21 21 0 0 1 21 0 L11 0 A11 11 0 0 0 0 -11 Z",a[0],1.6)}</g>`).join("") + L("M-20 18 L-25 28 M20 18 L25 28",K,3),
   applecore: () => P("M-13 -16 Q0 -8 13 -16 Q10 -8 5 0 Q10 10 14 20 Q0 28 -14 20 Q-10 10 -5 0 Q-10 -8 -13 -16 Z","#fef3c7") + P("M-13 -16 Q0 -8 13 -16 Q12 -21 0 -17 Q-12 -21 -13 -16 Z M-14 20 Q0 14 14 20 Q10 28 0 25 Q-10 28 -14 20 Z","#ef4444",1.8) + O(-1,2,1.8,3.2,"#78350f",0) + L("M0 -18 Q0 -27 5 -31",K,3),
   panflute: () => [0,1,2,3,4,5].map(i=>R(-27+i*9,-24,9,46-i*6,"#fbbf24",2)).join("") + R(-30,-14,60,7,"#b45309",2) + T(24,24,"♪",20,"#2563eb"),
@@ -1436,6 +1566,12 @@ function closeReader() {
   hideAll();
   if (pushed) { pushed = false; try { history.back(); } catch (e) {} } else nav("replaceState", "");
 }
+function more(p) {
+  const host = u => esc(new URL(u).hostname.replace("www.", ""));
+  if (p.src) return `<div>${p.src.split(" ").map(u => `<a class="r-more" href="${esc(u)}" target="_blank" rel="noopener">Kilde: ${host(u)}</a>`).join(" ")}</div>`;
+  const b = p.bog && bookById(p.bog);
+  return b ? `<button type="button" class="r-more" data-open="${b.id}">Læs historien: bog ${b.no}</button>` : "";
+}
 function renderPage() {
   const n = book.pages.length, end = page === n;
   $("r-tag").textContent = `${book.theme.emoji} Bog ${book.no}`;
@@ -1444,12 +1580,18 @@ function renderPage() {
   if (end) {
     const next = BOOKS[book.no % BOOKS.length];
     $("r-text").innerHTML = `<p><b>Slut.</b> Sov godt, eller tag en til.</p><div class="end"><button type="button" class="btn" data-again>↺ Læs igen</button><button type="button" class="btn btn-primary" data-open="${next.id}" data-start>Næste bog →</button></div><p style="font-size:15px;margin-top:12px;color:var(--muted)">Næste: ${esc(next.title)}</p>`;
-  } else $("r-text").innerHTML = `<div class="r-num">Side ${page + 1} af ${n}</div><p>${esc(book.pages[page].text)}</p>`;
+  } else $("r-text").innerHTML = `<div class="r-num">Side ${page + 1} af ${n}</div>${book.pages[page].h ? `<h3 class="r-h">${esc(book.pages[page].h)}</h3>` : ""}<p>${esc(book.pages[page].text)}</p>${more(book.pages[page])}`;
   if (book.zombie) $("r-text").insertAdjacentHTML("beforeend", zButton());
   $("r-body").scrollTop = 0;
   $("prev-btn").disabled = page === 0;
   $("next-btn").textContent = end ? "Luk bogen" : page === n - 1 ? "Slut →" : "Næste →";
-  $("dots").innerHTML = book.pages.map((_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("");
+  const long = n > 12, chaps = book.pages.map((p, i) => [p.ch, i]).filter(x => x[0]);
+  $("reader").classList.toggle("long", chaps.length > 0);
+  $("dots").className = long ? "bar" : "dots";
+  $("r-chap").hidden = !chaps.length;
+  const at = chaps.filter(x => x[1] <= page).pop();
+  $("r-chap").innerHTML = chaps.map(x => `<option value="${x[1]}"${x === at ? " selected" : ""}>${esc(x[0])}</option>`).join("");
+  $("dots").innerHTML = long ? `<b style="width:${Math.min(100, (page + 1) / n * 100)}%"></b>` : book.pages.map((_, i) => `<i class="${i === page ? "on" : ""}"></i>`).join("");
   renderReaderButtons();
   mem.last = book.id;
   if (page >= n - 1) { delete mem.pos[book.id]; if (!mem.read.includes(book.id)) mem.read.push(book.id); }
@@ -1491,7 +1633,7 @@ function speak() {
   const synth = window.speechSynthesis, me = ++run, voice = pickVoice(), speed = SPEEDS[mem.speed] || SPEEDS.normal;
   if (synth.getVoices().length && !voice) { toast("Enheden har ingen dansk stemme. Den kan hentes under enhedens indstillinger for oplæsning."); return; }
   speaking = 1; renderReaderButtons(); renderVoiceBar(); $("v-bar").hidden = false; syncWake();
-  const u = new SpeechSynthesisUtterance(book.pages[page].text.replace(/\*/g, ""));
+  const u = new SpeechSynthesisUtterance(((book.pages[page].h ? book.pages[page].h + ". " : "") + book.pages[page].text).replace(/\*/g, ""));
   u.lang = "da-DK"; u.rate = speed.rate; if (voice) u.voice = voice;
   u.onend = () => {
     if (me !== run) return;
@@ -1536,11 +1678,12 @@ async function share() {
 function buildSheet() {
   const b = book, bg = `style="background:${b.theme.bg}"`;
   const panels = [`<div class="panel" style="background:${b.theme.bg};border-style:solid;border-color:${b.theme.accent}"><small>Nutte-bøgerne</small>${getSceneSVG(b, -1)}<strong>${esc(b.title)}</strong><small>Nutte-bog nr. ${b.no}</small></div>`,
-    ...b.pages.map((p, i) => `<div class="panel">${getSceneSVG(b, i)}<p>${esc(p.text)}</p><small>${i + 1}</small></div>`)];
+    ...b.pages.map((p, i) => `<div class="panel">${getSceneSVG(b, i)}${p.h ? `<strong>${esc(p.h)}</strong>` : ""}<p>${esc(p.text)}</p><small>${i + 1}${p.bog ? ` · Se bog ${bookById(p.bog).no}` : p.src ? ` · ${p.src.split(" ").map(u => esc(new URL(u).hostname.replace("www.", ""))).join(", ")}` : ""}</small></div>`)];
   if (b.pages.length === 9) panels.push(`<div class="panel" ${bg}><small>Denne bog tilhører</small><div class="name-line"></div><small>Må læses højt i telefonkøer</small></div>`);
   panels.push(`<div class="panel" ${bg}><small>Slut</small><strong>Tak, fordi du læste med</strong><p>${esc(b.title)}</p></div>`);
   $("sheet").innerHTML = panels.join("");
-  $("sheet").className = `sheet ${printMode} n${panels.length}`;
+  $("sheet").className = `sheet ${printMode} ${panels.length > 10 ? "n12" : "n10"}${b.pages.length > 12 ? " long" : ""}`;
+  document.querySelectorAll("[data-mode]").forEach(x => x.textContent = x.dataset.mode === "small" ? `Lille: ${Math.ceil(panels.length / 12)} ark` : `Stor: ${Math.ceil(panels.length / 4)} ark`);
   document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", x.dataset.mode === printMode));
 }
 function openPrint() {
@@ -1579,6 +1722,7 @@ $("close-btn").addEventListener("click", closeReader);
 $("prev-btn").addEventListener("click", () => turn(-1));
 $("next-btn").addEventListener("click", () => page === book.pages.length ? closeReader() : turn(1));
 $("speak-btn").addEventListener("click", () => { if (speaking) return stopSpeak(); if (page === book.pages.length) { page = 0; renderPage(); } speak(); });
+$("r-chap").addEventListener("change", e => { const was = speaking; stopSpeak(); page = +e.target.value; renderPage(); $("r-chap").focus({ preventScroll:true }); if (was) restartSpeak(); });
 $("v-voice").addEventListener("change", e => { mem.voice = e.target.value; save(); if (speaking) restartSpeak(); });
 document.querySelectorAll("[data-speed]").forEach(x => x.addEventListener("click", () => { mem.speed = x.dataset.speed; save(); renderVoiceBar(); if (speaking) restartSpeak(); }));
 document.addEventListener("visibilitychange", () => {
@@ -1602,12 +1746,12 @@ $("r-body").addEventListener("touchend", e => {
 document.addEventListener("keydown", e => {
   if (!book) return;
   if (!$("print").hidden) { if (e.key === "Escape") showReader(book, page); return; }
-  if (e.target.id === "v-voice" && e.key.startsWith("Arrow")) return;
+  if (e.target.tagName === "SELECT" && e.key !== "Escape" && e.key !== "Tab") return;
   if (e.key === "ArrowRight") turn(1);
   else if (e.key === "ArrowLeft") turn(-1);
   else if (e.key === "Escape") closeReader();
   else if (e.key === "Tab") {
-    const f = [...$("reader").querySelectorAll("button:not(:disabled):not([hidden])")], a = document.activeElement;
+    const f = [...$("reader").querySelectorAll("button:not(:disabled):not([hidden]),select:not([hidden]),a[href]")], a = document.activeElement;
     if (e.shiftKey && (a === f[0] || a === $("r-title"))) { e.preventDefault(); f[f.length - 1].focus(); }
     else if (!e.shiftKey && a === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
   }
